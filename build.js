@@ -12,7 +12,7 @@ global.window = globalThis;
 require('./data.js'); require('./tracks.js');
 // MusicBrainz から取り込んだデータ（node tools/mbimport.js で作る。無ければ手入力のデータだけ）
 if (fs.existsSync(path.join(__dirname, 'data.mb.js'))) require('./data.mb.js');
-require('./covers.js');
+require('./covers.js'); require('./net.js');
 const D = window.DB;
 const ROOT = 'miles'; // TOPページに出すミュージシャン兼「何ステップ」の起点
 
@@ -55,7 +55,9 @@ const I18N = {
     tIndex: 'Index of Musicians, Groups, Albums & Songs', dIndex: n => `Index of ${n} jazz musicians, their albums and songs.`,
     country: 'Country', countries: 'Countries', countryWord: 'Country', otherCountries: 'Other countries', countryNote: n => `${pl(n, 'musician')} · number = albums in DB`, ledAlbums: 'Albums led by these musicians',
     tCountry: c => `Jazz Musicians from ${c}`, dCountry: (c, n, names) => `${pl(n, 'jazz musician')} from ${c} in SessionMap: ${names}.`,
-    tHome: 'SessionMap — The jazz discography linked by musicians'
+    tHome: 'SessionMap — The jazz discography linked by musicians',
+    mapTitle: 'Session map', mapSub: n => `the ${n} musicians they recorded with most`, mapCenter: 'Center of the map', openPage: 'Open their page', mapBack: 'Back',
+    heroTitle: 'Follow the sessions', heroLede: 'Each line is albums two musicians recorded together. Click a name to move the map, and keep going.'
   }
 };
 const lang = 'en';
@@ -121,6 +123,10 @@ for (const m of Object.values(M)) mSlug[m.id] = uniq(mSlug, slugify(m.name));
 for (const r of Object.values(R)) rSlug[r.id] = uniq(rSlug, slugify(r.title));
 for (const g of Object.values(G)) gSlug[g.id] = uniq(gSlug, slugify(g.name));
 const pA = id => `artist/${mSlug[id]}.html`, pR = id => `album/${rSlug[id]}.html`, pG = id => `group/${gSlug[id]}.html`, pS = k => `song/${k}.html`;
+// 共演ネットワーク図のデータ（全ページ共通の assets/graph.js に書き出し、ブラウザで描く）
+const GRAPH = SessionNet.build(Object.values(M).map(m => ({id: m.id, name: m.name, inst: m.inst.split(/,\s*/)[0] || '', count: [...m.lead, ...m.grp, ...m.side].length, path: pA(m.id)})), Object.values(R).map(r => r.people.map(p => p.id)));
+const GIX = new Map(GRAPH.n.map((x, i) => [x[0], i]));
+const hasNet = id => GIX.has(id) && GRAPH.a[GIX.get(id)].length > 1;
 const rel = target => { const r = P.relative(P.dirname(cur), target); return r || P.basename(target); };
 const href = p => rel(p);
 const abs = p => `${SITE}/${p}`;
@@ -172,15 +178,33 @@ const INSTS = Object.keys(INST).filter(k => playersOf(k).length);
 const coRows = (list, max, sub) => `<div class="co">${list.map(([cid, n]) => `<a class="cr" href="${href(pA(cid))}"><span class="nm">${esc(M[cid].name)}<small>${esc(sub(cid))}</small></span><span class="tr"><i style="width:${(n / max * 100).toFixed(1)}%"></i></span><span class="n">${n}</span></a>`).join('')}</div>`;
 const list3 = arr => arr.slice(0, 6).join(', ') + (arr.length > 6 ? ', …' : '');
 
+// ---- 共演ネットワーク図 ----
+const netKey = `<div class="netkey"><span><i style="background:var(--red)"></i>Horns and voice</span><span><i style="background:var(--blue)"></i>Piano, guitar and bass</span><span><i style="background:var(--mus)"></i>Drums and percussion</span></div>`;
+const netSection = id => hasNet(id) ? `<section class="band netb" id="map"><div class="in">
+    <h2 class="disp">${esc(L('mapTitle'))} <small>${esc(L('mapSub', Math.min(14, GRAPH.a[GIX.get(id)].length)))}</small></h2>
+    <div data-net="${esc(id)}" data-mode="page"></div>${netKey}
+  </div></section>` : '';
+const heroBody = () => `<section class="band hero"><div class="in hgrid">
+  <div class="hhead">
+    <h1 class="disp">${esc(L('heroTitle'))}</h1>
+    <p class="lede">${esc(L('heroLede'))}</p>
+  </div>
+  <div data-net="${esc(ROOT)}" data-mode="explore"></div>
+  <div class="hpanel">
+    <div class="here"><div class="k">${esc(L('mapCenter'))}</div><h2 class="disp nm" id="here-nm">${esc(M[ROOT].name)}</h2><p class="sub" id="here-sub">${esc(M[ROOT].inst.split(/,\s*/)[0])} · ${esc(L('worksShort', recsOf(ROOT).length))}</p><a class="go" id="here-go" href="${href(pA(ROOT))}">${esc(L('openPage'))}</a><button class="back" id="here-back" type="button" hidden>${esc(L('mapBack'))}</button></div>
+    ${netKey}
+  </div>
+</div></section>`;
+
 // ---- 各ページの本文 ----
-const artistBody = id => {
+const artistBody = (id, home = false) => {
   const m = M[id], co = coOf(id), max = co.length ? co[0][1] : 1;
   const lead = byYear(m.lead), grp = byYear(m.grp), side = byYear(m.side);
   const roleIn = r => esc(r.people.find(p => p.id === id).role);
   return `
   <section class="band top"><div class="in">
     <div class="nameline">
-      <h1 class="disp"><a class="restart" href="${href(pA(id))}" data-restart>${esc(m.name)}</a></h1>
+      <${home ? 'h2' : 'h1'} class="disp"><a class="restart" href="${href(pA(id))}" data-restart>${esc(m.name)}</a></${home ? 'h2' : 'h1'}>
       ${wikiTitle(id) ? `<a class="wiki" href="${esc(wikiUrl(wikiTitle(id)))}"${wikiLang(wikiTitle(id))[0] === 'en' ? ` data-wiki="${esc(wikiTitle(id))}"` : ` hreflang="${wikiLang(wikiTitle(id))[0]}"`} target="_blank" rel="noopener">Wikipedia</a>` : ''}
       ${flags(m.cc)}
     </div>
@@ -188,6 +212,7 @@ const artistBody = id => {
     <div class="stats"><div><b>${instKeys(m).map(k => INST[k] ? `<a href="${href(pI(k))}" title="${esc(instName(k))}">${esc(k)}</a>` : esc(k)).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div>
     ${m.groups.length ? `<div class="chips"><span>${esc(L('memberOf'))}</span>${m.groups.map(g => `<a href="${href(pG(g))}">${esc(G[g].name)} <small>${esc(G[g].members.find(p => p.id === id).years)}</small></a>`).join('')}</div>` : ''}
   </div></section>
+  ${home ? '' : netSection(id)}
   <section class="band" id="lead"><div class="in">
     <h2 class="disp">${esc(L('leadWorks'))} <small>${esc(L('nAlbums', lead.length))}</small></h2>
     ${lead.length ? covers(lead, r => r.lead.length > 1 ? `with ${esc(r.lead.filter(x => x !== id).map(nameOf).join(', '))}` : '') : `<p class="empty">${esc(L('noLead'))}</p>`}
@@ -421,7 +446,7 @@ const ldSong = key => ({'@context': 'https://schema.org', '@type': 'MusicComposi
 
 // ---- ページ枠 ----
 const CSS_HREF = 'assets/style.css';
-const shell = ({p, title, desc, body, label, ld, home = false, lead}) => {
+const shell = ({p, title, desc, body, label, ld, home = false, lead, net = false}) => {
   const asset = f => rel(`assets/${f}`);
   const json = ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : '';
   return `<!DOCTYPE html>
@@ -462,7 +487,9 @@ ${json}
 <script src="${asset('covers.js')}"></script>
 <script src="${asset('covers-meta.js')}"></script>
 <script src="${asset('search.js')}"></script>
-<script src="${asset('app.js')}"></script>
+${net ? `<script src="${asset('net.js')}"></script>
+<script src="${asset('graph.js')}"></script>
+` : ''}<script src="${asset('app.js')}"></script>
 </body>
 </html>
 `;
@@ -483,14 +510,14 @@ const ctx = {M, G};
   // TOP: 紹介文 + 起点ミュージシャンのページ
   cur = 'index.html';
   page({p: 'index.html', title: L('tHome'), desc: `${L('intro')} ${L('dIndex', Object.keys(M).length)}`, label: M[ROOT].name, home: true,
-    body: artistBody(ROOT),
+    body: heroBody() + artistBody(ROOT, true), net: true,
     ld: {'@context': 'https://schema.org', '@type': 'WebSite', name: 'SessionMap', url: abs('index.html'), inLanguage: lang}});
   cur = 'list.html';
   page({p: 'list.html', title: L('tIndex'), desc: L('dIndex', Object.keys(M).length), label: L('index'), body: indexBody()});
   for (const id of Object.keys(M)) {
     cur = pA(id);
     const m = M[id];
-    page({p: pA(id), title: L('tArtist', m.name), desc: L('dArtist', m, m.lead.length, m.grp.length, m.side.length, coOf(id).length), label: m.name, body: artistBody(id), ld: ldArtist(id)});
+    page({p: pA(id), title: L('tArtist', m.name), desc: L('dArtist', m, m.lead.length, m.grp.length, m.side.length, coOf(id).length), label: m.name, body: artistBody(id), ld: ldArtist(id), net: hasNet(id)});
   }
   for (const id of Object.keys(G)) {
     cur = pG(id);
@@ -538,6 +565,9 @@ const css = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').match(/<
 fs.writeFileSync(path.join(OUT, 'assets', 'style.css'), css + fs.readFileSync(path.join(__dirname, 'site.css'), 'utf8'));
 fs.copyFileSync(path.join(__dirname, 'covers.js'), path.join(OUT, 'assets', 'covers.js'));
 fs.copyFileSync(path.join(__dirname, 'app.js'), path.join(OUT, 'assets', 'app.js'));
+fs.copyFileSync(path.join(__dirname, 'net.js'), path.join(OUT, 'assets', 'net.js'));
+// パスは言語ルートからの相対（app.js が root を付ける）
+fs.writeFileSync(path.join(OUT, 'assets', 'graph.js'), `window.GRAPH=${JSON.stringify(GRAPH)};\n`);
 // 国旗: データに出てくる国の分だけコピー（SVG が無ければ生成を止める）
 fs.mkdirSync(path.join(OUT, 'assets', 'flags'), {recursive: true});
 for (const c of COUNTRIES) {

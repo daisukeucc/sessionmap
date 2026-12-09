@@ -13,6 +13,7 @@ The jazz discography linked by musicians.
 | `data.mb.js` | MusicBrainz から取り込んだ作品・参加者・曲目（`tools/mbimport.js` が生成。手で編集しない） |
 | `mb/` | 取り込む作品の一覧（`albums.json`）と MBID ↔ サイト内 id の対応表（`ids.json`）。`mb/cache/` は API 応答のキャッシュ（Git 管理外） |
 | `covers.js` | ジャケット画像の検索・照合ロジック |
+| `net.js` | 共演ネットワーク図（トップの図とミュージシャンのページの図）。グラフの作成と描画。外部ライブラリなし |
 | `build.js` | 静的サイト生成スクリプト（`dist/` に出力） |
 | `app.js` / `site.css` | 静的サイト用のクライアント処理と追加スタイル |
 | `index.html` | 1ファイル版（URLの `#` で画面を切り替える旧方式。スタイルの元でもある） |

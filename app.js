@@ -80,6 +80,28 @@ document.addEventListener('click', e => {
   window.scrollTo({top: el.getBoundingClientRect().top + scrollY - (hd ? hd.offsetHeight : 0)});
 });
 
+// ---- 共演ネットワーク図（net.js / graph.js を読み込んだページだけ）----
+if (window.SessionNet && window.GRAPH) document.querySelectorAll('[data-net]').forEach(box => {
+  const G = window.GRAPH, mode = box.dataset.mode, info = id => G.n.find(x => x[0] === id);
+  const hist = [];
+  let cur = box.dataset.net, going = false;
+  const nm = document.getElementById('here-nm'), sub = document.getElementById('here-sub'), link = document.getElementById('here-go'), back = document.getElementById('here-back');
+  const api = SessionNet.mount(box, G, cur, {
+    mode, k: mode === 'explore' ? 16 : 14, href: go,
+    height: mode === 'explore' ? W => W < 600 ? W * 1.3 : Math.min(580, Math.max(440, W * .6)) : undefined,
+    onCenter: id => {
+      if (!going) hist.push(cur);
+      going = false; cur = id;
+      const [, name, inst, cnt, p] = info(id);
+      if (nm) nm.textContent = name;
+      if (sub) sub.textContent = `${inst} · ${cnt} album${cnt === 1 ? '' : 's'}`;
+      if (link) link.href = go(p);
+      if (back) back.hidden = !hist.length;
+    }
+  });
+  if (back && api) back.addEventListener('click', () => { if (!hist.length) return; going = true; api.center(hist.pop()); });
+});
+
 // ---- 検索 ----
 const q = document.getElementById('q'), res = document.getElementById('res');
 const IDX = window.SEARCH || [];
