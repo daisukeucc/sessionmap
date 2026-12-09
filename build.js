@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const P = path.posix;
 
-const SITE = (process.env.SITE_URL || 'https://example.com').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://sessionmap.net').replace(/\/$/, '');
 const OUT = path.join(__dirname, 'dist');
 global.window = globalThis;
 require('./data.js'); require('./tracks.js');
