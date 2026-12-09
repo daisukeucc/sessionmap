@@ -9,20 +9,23 @@ const P = path.posix;
 const SITE = (process.env.SITE_URL || 'https://example.com').replace(/\/$/, '');
 const OUT = path.join(__dirname, 'dist');
 global.window = globalThis;
-require('./data.js'); require('./tracks.js'); require('./covers.js');
+require('./data.js'); require('./tracks.js');
+// MusicBrainz から取り込んだデータ（node tools/mbimport.js で作る。無ければ手入力のデータだけ）
+if (fs.existsSync(path.join(__dirname, 'data.mb.js'))) require('./data.mb.js');
+require('./covers.js');
 const D = window.DB;
 const ROOT = 'miles'; // TOPページに出すミュージシャン兼「何ステップ」の起点
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const slugify = s => s.replace(/['’]/g, '').replace(/&/g, ' and ').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const slugify = s => s.replace(/['’]/g, '').replace(/&/g, ' and ').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const isoDur = s => s ? `PT${Math.floor(s / 60)}M${s % 60}S` : undefined;
 
 // ---- 文言 ----
 const I18N = {
   en: {
     search: 'Search musicians, albums, songs', searchLabel: 'Search', index: 'Index', switchTo: '日本語', switchLabel: '日本語', trail: 'Your path',
-    footer: 'Sample data: hand-entered, selected albums and key personnel only; tracklists from iTunes / MusicBrainz. Click any name, album or song to follow album → players → their albums, and on.',
+    footer: 'Data: hand-entered entries plus personnel and tracklists from MusicBrainz (CC0). Click any name, album or song to follow album → players → their albums, and on.',
     // TOPページの検索結果向け説明文（meta description）にだけ使う
     intro: 'A jazz discography you browse by following links between albums, musicians, groups and songs. Start with Miles Davis.',
     inst: 'Instruments', leadWorks: 'As leader', groupWorks: 'With groups', sideWorks: 'As sideman', coPlayers: 'Played with', memberOf: 'Groups',
@@ -148,7 +151,7 @@ const mlink = id => `<a href="${href(pA(id))}">${esc(M[id].name)}</a>`;
 const glink = id => `<a href="${href(pG(id))}">${esc(G[id].name)}</a>`;
 const nlink = id => G[id] ? glink(id) : M[id] ? mlink(id) : esc(id);
 const cover = (r, big) => { const h = hash(r.id); return `<span class="cov p${h % 7} v${(h >> 3) % 5}${big ? ' big' : ''}" data-r="${esc(r.id)}"><span class="ld">${esc(leaderNames(r))}</span><span class="t">${esc(r.title)}</span></span>`; };
-const pY = y => `year/${y}.html`, pL = l => `label/${slugify(l)}.html`, pC = c => `country/${slugify(CNAME[c] || c)}.html`;
+const pY = y => `year/${y}.html`, pL = l => `label/${slugify(l)}.html`, pC = c => `country/${slugify(cName(c))}.html`;
 // カードはジャケット（作品へのリンク）と、年・レーベルのリンクを分けて持つ（リンクの入れ子を避ける）
 const card = (r, note) => `<div class="cw"><a class="cwa" href="${href(pR(r.id))}">${cover(r)}</a><span class="cap">${ylink(r.year, `<b>${esc(r.year)}</b>`)} · ${llink(r.label)}${note ? `<br>${note}` : ''}</span></div>`;
 const covers = (list, note) => `<div class="covers">${list.map(r => card(r, note && note(r))).join('')}</div>`;
@@ -158,7 +161,7 @@ const stat = (n, k) => `<div><b>${n}</b>${esc(L(k))}</div>`;
 const jstat = (n, k, id) => n ? `<a href="#${id}" data-jump="${id}"><b>${n}</b>${esc(L(k))}</a>` : stat(n, k);
 // 楽器の略号 → 名前（楽器ページの見出しとURLに使う）
 const INST = {tp: 'Trumpet', flh: 'Flugelhorn', tb: 'Trombone', frh: 'French horn', tuba: 'Tuba', ss: 'Soprano saxophone', sopranino: 'Sopranino saxophone', as: 'Alto saxophone', ts: 'Tenor saxophone', bs: 'Baritone saxophone',
-  fl: 'Flute', bcl: 'Bass clarinet', whistle: 'Whistle', p: 'Piano', key: 'Keyboards', org: 'Organ', vib: 'Vibraphone', g: 'Guitar', b: 'Bass', ds: 'Drums', perc: 'Percussion',
+  sax: 'Saxophone', fl: 'Flute', cl: 'Clarinet', bcl: 'Bass clarinet', whistle: 'Whistle', p: 'Piano', ep: 'Electric piano', key: 'Keyboards', org: 'Organ', vib: 'Vibraphone', g: 'Guitar', b: 'Bass', ds: 'Drums', perc: 'Percussion',
   vln: 'Violin', cello: 'Cello', harp: 'Harp', vo: 'Vocals', arr: 'Arranger', cond: 'Conductor', multi: 'Multi-instruments'};
 const instKeys = m => m.inst.split(/,\s*/).filter(Boolean);
 const pI = k => `instrument/${slugify(instName(k))}.html`;
@@ -182,7 +185,7 @@ const artistBody = id => {
       ${flags(m.cc)}
     </div>
     ${native(m.native)}
-    <div class="stats"><div><b>${instKeys(m).map(k => `<a href="${href(pI(k))}" title="${esc(instName(k))}">${esc(k)}</a>`).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div>
+    <div class="stats"><div><b>${instKeys(m).map(k => INST[k] ? `<a href="${href(pI(k))}" title="${esc(instName(k))}">${esc(k)}</a>` : esc(k)).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div>
     ${m.groups.length ? `<div class="chips"><span>${esc(L('memberOf'))}</span>${m.groups.map(g => `<a href="${href(pG(g))}">${esc(G[g].name)} <small>${esc(G[g].members.find(p => p.id === id).years)}</small></a>`).join('')}</div>` : ''}
   </div></section>
   <section class="band" id="lead"><div class="in">
@@ -224,7 +227,7 @@ const instBody = k => {
 
 // 国籍（ISO国コード → 英語の国名）
 const CNAME = {US: 'United States', JP: 'Japan', BR: 'Brazil', GB: 'United Kingdom', FR: 'France', AT: 'Austria', CZ: 'Czech Republic', IE: 'Ireland', CA: 'Canada', PA: 'Panama'};
-const cName = c => CNAME[c] || c;
+const cName = c => CNAME[c] || new Intl.DisplayNames(['en'], {type: 'region'}).of(c);
 // 国旗（flag-icons, MIT License の SVG を同梱）。国名はマウスを載せたとき・読み上げ用に付ける
 const flagImg = (c, cls = '') => `<img class="flagimg${cls ? ' ' + cls : ''}" src="${href(`assets/flags/${c.toLowerCase()}.svg`)}" alt="" width="40" height="30">`;
 const flags = cc => cc.length ? `<span class="flags">${cc.map(c => `<a class="flag" href="${esc(href(pC(c)))}" title="${esc(cName(c))}" aria-label="${esc(cName(c))}">${flagImg(c)}</a>`).join('')}</span>` : '';

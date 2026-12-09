@@ -1,0 +1,310 @@
+// MusicBrainz から作品・参加者・曲目を取り込み、data.mb.js を作る。
+//
+//   node tools/mbimport.js artist "Gary Bartz" [--max 20]   リーダー作（アルバム）を最大 N 作追加
+//   node tools/mbimport.js artist <artist MBID> [--max 20]
+//   node tools/mbimport.js album <release-group MBID>       1作だけ追加
+//   node tools/mbimport.js expand [--max 5] [--limit 30]    取り込んだ作品の参加者のうち、まだリーダー作が無い人の作品を追加
+//   node tools/mbimport.js build                            キャッシュから data.mb.js を作り直す（通信なし）
+//
+// - API は 1 秒に 1 回まで（MusicBrainz の規約）。応答は mb/cache/ に保存し、2 回目以降は通信しない
+// - 取り込む作品の一覧は mb/albums.json、MBID とサイト内 id の対応は mb/ids.json（どちらもコミットする）
+// - 手入力の data.js / tracks.js が優先。同じ名前の人・同じタイトルと年の作品は手入力側に合わせる
+// - 連絡先を User-Agent に入れる場合は MB_CONTACT=you@example.com を付けて実行（MusicBrainz の推奨）
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const MB = path.join(ROOT, 'mb');
+const CACHE = path.join(MB, 'cache');
+const ALBUMS = path.join(MB, 'albums.json');
+const IDS = path.join(MB, 'ids.json');
+const OUT = path.join(ROOT, 'data.mb.js');
+const UA = `SessionMap/0.1 ( ${process.env.MB_CONTACT || 'local build'} )`;
+
+const readJson = (f, d) => fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : d;
+const writeJson = (f, v) => { fs.mkdirSync(path.dirname(f), {recursive: true}); fs.writeFileSync(f, JSON.stringify(v, null, 1) + '\n'); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const slugify = s => s.replace(/['’]/g, '').replace(/&/g, ' and ').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const norm = s => String(s).toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '');
+
+// ---- 通信（キャッシュ付き・1 秒 1 回・混雑時は待って再試行）----
+let last = 0;
+const cacheFile = url => path.join(CACHE, url.replace(/^https:\/\/[^/]+\//, '').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 200) + '.json');
+async function get(url) {
+  const f = cacheFile(url);
+  if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, 'utf8'));
+  for (let i = 0; i < 8; i++) {
+    const wait = last + 1100 - Date.now();
+    if (wait > 0) await sleep(wait);
+    last = Date.now();
+    let res, body;
+    try { res = await fetch(url, {headers: {'User-Agent': UA, Accept: 'application/json'}}); body = await res.text(); } catch (e) { body = ''; res = {status: 0}; }
+    if (res.status === 200) { fs.mkdirSync(CACHE, {recursive: true}); fs.writeFileSync(f, body); return JSON.parse(body); }
+    if (res.status === 404) throw new Error(`見つかりません: ${url}`);
+    await sleep(2000 * (i + 1)); // 503（混雑・頻度超過）や通信エラー
+  }
+  throw new Error(`取得できませんでした: ${url}`);
+}
+const ws = (p, q) => get(`https://musicbrainz.org/ws/2/${p}?fmt=json&${q}`);
+
+// ---- 楽器名 → サイトの略号（build.js の INST に合わせる。無いものは MusicBrainz の名前のまま）----
+const INST = {
+  trumpet: 'tp', cornet: 'tp', flugelhorn: 'flh', trombone: 'tb', 'valve trombone': 'tb', 'bass trombone': 'tb', horn: 'frh', 'french horn': 'frh', tuba: 'tuba',
+  'soprano saxophone': 'ss', 'sopranino saxophone': 'sopranino', 'alto saxophone': 'as', 'tenor saxophone': 'ts', 'baritone saxophone': 'bs', saxophone: 'sax',
+  flute: 'fl', 'alto flute': 'fl', piccolo: 'fl', clarinet: 'cl', 'bass clarinet': 'bcl', oboe: 'oboe', bassoon: 'bassoon', whistle: 'whistle',
+  piano: 'p', 'grand piano': 'p', 'electric piano': 'ep', 'rhodes piano': 'ep', 'fender rhodes': 'ep', keyboard: 'key', synthesizer: 'key', clavinet: 'key',
+  organ: 'org', 'hammond organ': 'org', 'electronic organ': 'org', vibraphone: 'vib', marimba: 'vib', celesta: 'p',
+  guitar: 'g', 'electric guitar': 'g', 'acoustic guitar': 'g', 'classical guitar': 'g', 'twelve-string guitar': 'g',
+  bass: 'b', 'double bass': 'b', 'bass guitar': 'b', 'electric bass guitar': 'b', 'acoustic bass guitar': 'b', 'fretless bass': 'b',
+  drums: 'ds', 'drums (drum set)': 'ds', 'drum set': 'ds', percussion: 'perc', congas: 'perc', bongos: 'perc', 'conga': 'perc', tambourine: 'perc', cowbell: 'perc', cuíca: 'perc', berimbau: 'perc', shaker: 'perc', timbales: 'perc',
+  membranophone: 'perc', idiophone: 'perc', cymbal: 'perc', 'finger cymbals': 'perc', maracas: 'perc', bells: 'perc', gong: 'perc', 'hand drums': 'perc', 'tabla': 'perc', 'thumb piano': 'perc', kalimba: 'perc', 'wood block': 'perc', 'tubular bells': 'perc',
+  violin: 'vln', viola: 'vln', cello: 'cello', harp: 'harp'
+};
+const instKey = a => INST[a.toLowerCase()] || a.toLowerCase();
+// 担当の並び: 主な楽器（回数順）→ 打楽器 → 略号の無い楽器（どれも回数順）。打楽器は曲ごとに細かく記載されがちなので後ろへ
+const MAIN = new Set(Object.values(INST).filter(k => k !== 'perc').concat(['vo', 'arr', 'cond']));
+const tier = k => MAIN.has(k) ? 0 : k === 'perc' ? 1 : 2;
+const order = m => [...m].sort((a, b) => tier(a[0]) - tier(b[0]) || b[1] - a[1]).map(x => x[0]);
+// 演奏者として数える関係（制作・録音などのスタッフは参加者に入れない）
+const roleOf = rel => {
+  if (rel['target-type'] !== 'artist') return [];
+  if (rel.type === 'instrument') return (rel.attributes || []).filter(a => !['additional', 'guest', 'solo'].includes(a)).map(instKey);
+  if (rel.type === 'vocal') return ['vo'];
+  if (rel.type === 'arranger' || rel.type === 'instrument arranger' || rel.type === 'orchestrator') return ['arr'];
+  if (rel.type === 'conductor') return ['cond'];
+  return [];
+};
+
+// ---- 作品の選び方: 公式盤のうち最も古いもの。演奏者の記載が無ければ次に古い盤を見る ----
+const SKIP_TYPES = ['Compilation', 'DJ-mix', 'Remix', 'Demo', 'Mixtape/Street', 'Interview', 'Audiobook', 'Spokenword'];
+const REL_INC = 'inc=artist-credits+labels+recordings+release-groups+artist-rels+recording-level-rels';
+const performers = rel => [...(rel.relations || []), ...rel.media.flatMap(m => (m.tracks || []).flatMap(t => t.recording.relations || []))].filter(r => roleOf(r).length).length;
+async function pickRelease(rgid) {
+  const list = (await ws('release', `release-group=${rgid}&limit=100&inc=media`)).releases;
+  const cands = list.filter(r => (r.status || 'Official') === 'Official').sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
+  let best = null;
+  for (const c of cands.slice(0, 3)) {
+    const r = await ws(`release/${c.id}`, REL_INC);
+    if (!best) best = r;
+    if (performers(r)) return r;
+  }
+  return best;
+}
+
+async function addAlbum(rgid, albums) {
+  if (albums.includes(rgid)) return false;
+  const r = await pickRelease(rgid);
+  if (!r) { console.log(`  （公式盤が無いので飛ばしました: ${rgid}）`); return false; }
+  if (!performers(r)) { console.log(`  - ${r.title}（演奏者の記載が無いので飛ばしました）`); return false; }
+  albums.push(rgid);
+  console.log(`  + ${r['release-group']['first-release-date'] || r.date || '????'} ${r.title}`);
+  return true;
+}
+
+async function resolveArtist(q) {
+  if (/^[0-9a-f-]{36}$/.test(q)) return (await ws(`artist/${q}`, '')).id;
+  const hits = (await ws('artist/', `limit=5&query=${encodeURIComponent(`artist:"${q}"`)}`)).artists;
+  const a = hits.find(x => norm(x.name) === norm(q) && x.score >= 90) || hits[0];
+  if (!a) throw new Error(`アーティストが見つかりません: ${q}`);
+  console.log(`${a.name}${a.disambiguation ? ` (${a.disambiguation})` : ''}  https://musicbrainz.org/artist/${a.id}`);
+  return a.id;
+}
+
+async function addArtist(mbid, max, albums) {
+  const rgs = [];
+  for (let off = 0; ; off += 100) {
+    const d = await ws('release-group', `artist=${mbid}&type=album&limit=100&offset=${off}`);
+    rgs.push(...d['release-groups']);
+    if (off + 100 >= d['release-group-count']) break;
+  }
+  const picks = rgs.filter(g => !(g['secondary-types'] || []).some(t => SKIP_TYPES.includes(t)) && g['first-release-date'])
+    .sort((a, b) => a['first-release-date'].localeCompare(b['first-release-date']));
+  let n = 0;
+  for (const g of picks) {
+    if (n >= max) break;
+    if (await addAlbum(g.id, albums)) n++;
+  }
+  return n;
+}
+
+// ---- data.mb.js の生成（キャッシュだけを使う）----
+async function build() {
+  global.window = globalThis;
+  for (const f of ['data.js', 'tracks.js']) delete require.cache[require.resolve(path.join(ROOT, f))];
+  require(path.join(ROOT, 'data.js')); require(path.join(ROOT, 'tracks.js'));
+  const D = window.DB;
+  const albums = readJson(ALBUMS, []);
+  const ids = readJson(IDS, {artists: {}, groups: {}, albums: {}});
+  const flagOk = c => fs.existsSync(path.join(ROOT, 'flags', c.toLowerCase() + '.svg'));
+  const handByName = {};
+  for (const [id, [name]] of Object.entries(D.musicians)) handByName[norm(name)] = id;
+  const handLabels = {};
+  for (const h of D.records) handLabels[norm(h[3])] ||= h[3];
+  const handGroupByName = {};
+  for (const [id, [name]] of Object.entries(D.groups || {})) handGroupByName[norm(name)] = id;
+  const usedIds = new Set([...Object.keys(D.musicians), ...Object.keys(D.groups || {}), ...Object.values(ids.artists), ...Object.values(ids.groups)]);
+  const usedRids = new Set([...D.records.map(r => r[0]), ...Object.values(ids.albums)]);
+  const fresh = (base, used) => { base = base || 'x'; let s = base, i = 2; while (used.has(s)) s = `${base}-${i++}`; used.add(s); return s; };
+
+  const out = {musicians: {}, groups: {}, wiki: {}, records: [], tracks: {}};
+  const info = {}; // artist mbid -> {name, type, country}
+  const roles = {}; // musician id -> Map(inst -> 件数)
+  const missingFlags = new Set();
+
+  const artistId = (a, type) => {
+    if (type === 'Group' || type === 'Orchestra' || type === 'Choir') {
+      if (!ids.groups[a.id]) ids.groups[a.id] = handGroupByName[norm(a.name)] || fresh(slugify(a.name) || 'mb-' + a.id.slice(0, 8), usedIds);
+      return ids.groups[a.id];
+    }
+    if (!ids.artists[a.id]) ids.artists[a.id] = handByName[norm(a.name)] || fresh(slugify(a.name) || 'mb-' + a.id.slice(0, 8), usedIds);
+    return ids.artists[a.id];
+  };
+
+  // 参加者の情報（国籍・Wikipedia）を集めるため、artist の詳細はここで取得（キャッシュ済みなら通信なし）
+  for (const rgid of albums) {
+    const r = await pickRelease(rgid);
+    const rg = r['release-group'];
+    const year = +(rg['first-release-date'] || r.date || '0').slice(0, 4);
+    const title = rg.title;
+    // レーベル: 手入力にあるレーベル名（表記もそちらに合わせる）> レーベルコードのあるもの > 最初のもの
+    const labs = (r['label-info'] || []).map(l => l.label).filter(Boolean);
+    const known = labs.map(l => handLabels[norm(l.name)]).find(Boolean);
+    const label = known || (labs.find(l => l['label-code']) || labs[0] || {name: ''}).name;
+
+    // 手入力の作品と同じなら、手入力を優先して飛ばす（id の対応だけ記録）
+    const hand = D.records.find(h => norm(h[1]) === norm(title) && Math.abs(h[2] - year) <= 1);
+    if (hand) { ids.albums[rgid] = hand[0]; continue; }
+    const rid = ids.albums[rgid] ||= fresh(slugify(title) || 'mb-' + rgid.slice(0, 8), usedRids);
+
+    // 参加者: 作品全体の関係 + 各曲の関係。担当は登場回数の多い順
+    const ppl = new Map(); // id -> Map(inst -> 件数)
+    const rels = [...(r.relations || []), ...r.media.flatMap(m => (m.tracks || []).flatMap(t => t.recording.relations || []))];
+    for (const rel of rels) {
+      const ks = roleOf(rel);
+      if (!ks.length) continue;
+      const a = rel.artist;
+      info[a.id] ||= {name: a.name, type: a.type};
+      const id = artistId(a, a.type);
+      if (ids.groups[a.id] === id) continue; // グループ名義の演奏クレジットは参加者に入れない
+      const m = ppl.get(id) || new Map();
+      for (const k of ks) m.set(k, (m.get(k) || 0) + 1);
+      ppl.set(id, m);
+    }
+    // リーダー: クレジットのアーティスト（"Various Artists" などは除く）
+    const lead = [];
+    for (const c of r['artist-credit'] || []) {
+      const a = c.artist;
+      if (a.id === '89ad4ac3-39f7-470e-963a-56509c546377') continue;
+      info[a.id] ||= {name: a.name, type: a.type};
+      lead.push(artistId(a, a.type));
+    }
+    if (!lead.length || !ppl.size) { console.log(`  （演奏者の記載が無いので出力しません: ${title}）`); continue; }
+
+    // グループ名義なら、この作品の参加者をメンバーとして登録（手入力のグループはそのまま）
+    for (const c of r['artist-credit'] || []) {
+      const gid = ids.groups[c.artist.id];
+      if (!gid || D.groups && D.groups[gid]) continue;
+      const g = out.groups[gid] ||= {name: c.artist.name, mem: new Map()};
+      for (const [pid, m] of ppl) if (!g.mem.has(pid)) g.mem.set(pid, [...m.keys()][0]);
+    }
+    for (const [id, m] of ppl) { const t = roles[id] ||= new Map(); for (const [k, n] of m) t.set(k, (t.get(k) || 0) + n); }
+    const pstr = [...ppl].map(([id, m]) => `${id}:${order(m).join(', ')}`).join(';');
+    out.records.push([rid, title, year, label, lead.join(','), pstr]);
+    out.tracks[rid] = r.media.flatMap(m => (m.tracks || []).map(t => {
+      const note = t.recording.disambiguation;
+      return [t.title, Math.round((t.length || t.recording.length || 0) / 1000), ...(note ? [note] : [])];
+    }));
+  }
+
+  // ミュージシャン（手入力にいない人だけ）: 国籍と Wikipedia 記事名を MusicBrainz / Wikidata から
+  const newPeople = Object.entries(ids.artists).filter(([, id]) => !D.musicians[id] && roles[id]);
+  const wikidata = {};
+  for (const [mbid, id] of newPeople) {
+    const a = await ws(`artist/${mbid}`, 'inc=url-rels');
+    const cc = a.country && a.country !== 'XW' && a.country !== 'XE' ? a.country : '';
+    if (cc && !flagOk(cc)) missingFlags.add(cc);
+    const inst = order(roles[id]).slice(0, 3).join(', ');
+    // 英字の無い名前（日本語など）は、並べ替え用の英字表記を英語名にして、元の表記を母語での表記に回す
+    const latin = /[a-z]/i.test(a.name) || !/[a-z]/i.test(a['sort-name']) ? null : a['sort-name'].split(/,\s*/).reverse().join(' ');
+    out.musicians[id] = [latin || a.name, inst, cc && flagOk(cc) ? cc : '', ...(latin ? [a.name] : [])];
+    const wp = (a.relations || []).find(x => x.type === 'wikipedia' && /\/\/en\.wikipedia\.org\/wiki\//.test(x.url.resource));
+    const wd = (a.relations || []).find(x => x.type === 'wikidata');
+    if (wp) { const t = decodeURIComponent(wp.url.resource.split('/wiki/')[1]).replace(/_/g, ' '); if (t !== a.name) out.wiki[id] = t; }
+    else if (wd) wikidata[wd.url.resource.split('/').pop()] = id;
+    else out.wiki[id] = ''; // 記事が見つからない人はリンクを出さない（同名の別人へのリンクを避ける）
+  }
+  const qids = Object.keys(wikidata);
+  for (let i = 0; i < qids.length; i += 50) {
+    const chunk = qids.slice(i, i + 50);
+    const d = await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&sitefilter=enwiki&ids=${chunk.join('|')}`);
+    for (const q of chunk) {
+      const id = wikidata[q], t = d.entities?.[q]?.sitelinks?.enwiki?.title;
+      if (!t) out.wiki[id] = ''; else if (t !== out.musicians[id][0]) out.wiki[id] = t;
+    }
+  }
+  // 手入力のミュージシャン・グループに無い人が残っていないか（担当の無いリーダーなど）
+  for (const [, , , , leads] of out.records) for (const id of leads.split(',')) {
+    if (D.musicians[id] || out.musicians[id] || D.groups?.[id] || out.groups[id]) continue;
+    const [mbid] = Object.entries(ids.artists).find(([, v]) => v === id) || [];
+    const a = mbid && await ws(`artist/${mbid}`, '');
+    out.musicians[id] = [a ? a.name : id, '', a && a.country && flagOk(a.country) ? a.country : ''];
+  }
+
+  writeJson(IDS, ids);
+  // 手入力の人と姓が同じ新しい人（同一人物の表記ゆれかもしれない）。同じ人なら mb/ids.json の artists で
+  // その MBID の値を手入力の id に書き換えて build し直す
+  const sur = n => n.toLowerCase().replace(/,? (iii|ii|jr\.?|sr\.?)$/, '').split(' ').pop();
+  const first = n => norm(n.split(' ')[0]).slice(0, 3);
+  for (const [id, [n]] of Object.entries(out.musicians)) for (const [hid, [hn]] of Object.entries(D.musicians))
+    if (sur(n) === sur(hn) && first(n) === first(hn)) console.log(`同じ人かも: ${n}（${id}） / 手入力の ${hn}（${hid}）`);
+  const groups = Object.fromEntries(Object.entries(out.groups).map(([id, g]) => [id, [g.name, [...g.mem].map(([pid, k]) => `${pid}:${k}:`).join(';')]]));
+  const js = `// MusicBrainz（https://musicbrainz.org, CC0）から取り込んだデータ。手で編集しない: node tools/mbimport.js build で作り直す
+// 形は data.js / tracks.js と同じ。手入力のデータに追加する（同じ id は手入力が優先）
+(function (D) {
+  const add = (to, from) => { for (const [k, v] of Object.entries(from)) if (!(k in to)) to[k] = v; };
+  add(D.musicians, ${JSON.stringify(out.musicians, null, 1)});
+  add(D.groups ||= {}, ${JSON.stringify(groups, null, 1)});
+  add(D.wiki ||= {}, ${JSON.stringify(out.wiki, null, 1)});
+  const have = new Set(D.records.map(r => r[0]));
+  for (const r of ${JSON.stringify(out.records, null, 1)}) if (!have.has(r[0])) D.records.push(r);
+  add(D.tracks ||= {}, ${JSON.stringify(out.tracks)});
+})(window.DB);
+`;
+  fs.writeFileSync(OUT, js);
+  console.log(`data.mb.js: 作品 ${out.records.length}、ミュージシャン ${Object.keys(out.musicians).length}、グループ ${Object.keys(groups).length}`);
+  if (missingFlags.size) console.log(`国旗が無いので国籍を空にした国: ${[...missingFlags].join(', ')}（flags/ に flag-icons の SVG を足して build し直すと入ります）`);
+}
+
+// ---- 入口 ----
+(async () => {
+  const [cmd, arg] = process.argv.slice(2);
+  const opt = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? +process.argv[i + 1] : d; };
+  const albums = readJson(ALBUMS, []);
+  const save = () => writeJson(ALBUMS, albums);
+  if (cmd === 'artist' && arg) {
+    const id = await resolveArtist(arg);
+    const n = await addArtist(id, opt('max', 20), albums); save();
+    console.log(`${n} 作を追加`);
+  } else if (cmd === 'album' && arg) {
+    await addAlbum(arg, albums); save();
+  } else if (cmd === 'expand') {
+    // 参加者のうち、まだリーダー作が無い人（登場回数の多い順）の作品を足す
+    const ids = readJson(IDS, {artists: {}});
+    global.window = globalThis;
+    require(path.join(ROOT, 'data.js')); require(path.join(ROOT, 'tracks.js'));
+    if (fs.existsSync(OUT)) require(OUT);
+    const leads = new Set(window.DB.records.flatMap(r => r[4].split(',')));
+    const count = new Map();
+    for (const r of window.DB.records) for (const p of r[5].split(';')) { const id = p.split(':')[0]; count.set(id, (count.get(id) || 0) + 1); }
+    const byId = Object.fromEntries(Object.entries(ids.artists).map(([m, id]) => [id, m]));
+    const todo = [...count].filter(([id]) => !leads.has(id) && byId[id]).sort((a, b) => b[1] - a[1]).slice(0, opt('limit', 30));
+    for (const [id] of todo) {
+      console.log(`${window.DB.musicians[id]?.[0] || id}`);
+      await addArtist(byId[id], opt('max', 5), albums); save();
+    }
+  } else if (cmd !== 'build') {
+    console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(0, 8).join('\n'));
+    process.exit(1);
+  }
+  await build();
+})().catch(e => { console.error(e.message); process.exit(1); });

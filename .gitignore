@@ -13,3 +13,6 @@ node_modules/
 # 秘密情報（API キーなど）を置く場合
 .env
 .env.*
+
+# MusicBrainz の応答キャッシュ（node tools/mbimport.js で作り直せる）
+mb/cache/

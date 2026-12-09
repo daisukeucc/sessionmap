@@ -10,10 +10,30 @@ The jazz discography linked by musicians.
 |---|---|
 | `data.js` | ミュージシャン・グループ・作品（参加者）のデータ |
 | `tracks.js` | 曲目データ（iTunes / MusicBrainz から取得して整形）と曲名の表記ゆれ対応表 |
+| `data.mb.js` | MusicBrainz から取り込んだ作品・参加者・曲目（`tools/mbimport.js` が生成。手で編集しない） |
+| `mb/` | 取り込む作品の一覧（`albums.json`）と MBID ↔ サイト内 id の対応表（`ids.json`）。`mb/cache/` は API 応答のキャッシュ（Git 管理外） |
 | `covers.js` | ジャケット画像の検索・照合ロジック |
 | `build.js` | 静的サイト生成スクリプト（`dist/` に出力） |
 | `app.js` / `site.css` | 静的サイト用のクライアント処理と追加スタイル |
 | `index.html` | 1ファイル版（URLの `#` で画面を切り替える旧方式。スタイルの元でもある） |
+
+## MusicBrainz からの取り込み
+
+```bash
+node tools/mbimport.js artist "Gary Bartz" --max 20   # リーダー作を古い順に最大20作
+node tools/mbimport.js album <release-group MBID>      # 1作だけ
+node tools/mbimport.js expand --limit 30 --max 5       # 参加者のうちリーダー作がまだ無い30人について、各5作
+node tools/mbimport.js build                           # キャッシュから data.mb.js を作り直す（通信なし）
+```
+
+- API は1秒に1回までなので、1作あたり2〜4秒かかる。応答は `mb/cache/` に保存し、2回目以降は通信しない
+- 作品は公式盤のうち最も古いものを使い、演奏者（楽器・ボーカル・編曲・指揮）の記載が無い作品は取り込まない。コンピレーションは除く
+- 手入力の `data.js` が優先。同じ名前の人・同じタイトルで年の差が1年以内の作品は、手入力のほうを使う
+- 表記が違う同一人物（例: Juini Booth / Juni Booth）は、`mb/ids.json` の `artists` でその MBID の値を手入力の id に書き換えて `build` し直す。姓と名の頭が同じ人は `build` のときに「同じ人かも」と表示される
+- 国旗の SVG が無い国の人は国籍を空にする（表示された国の SVG を `flags/` に足して `build` し直す）
+- Wikipedia へのリンクは MusicBrainz / Wikidata に英語版の記事があるときだけ付ける
+- 連絡先を User-Agent に入れるときは `MB_CONTACT=連絡先 node tools/mbimport.js ...`（MusicBrainz の推奨）
+- `index.html`（1ファイル版）は `data.mb.js` を読み込まない。取り込んだデータは静的サイト（`build.js`）にだけ入る
 
 ## 生成
 
