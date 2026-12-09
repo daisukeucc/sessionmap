@@ -77,8 +77,22 @@ document.addEventListener('click', e => {
   const el = document.getElementById(a.dataset.jump), hd = document.querySelector('header');
   if (!el) return;
   e.preventDefault();
+  jumpBack();
   window.scrollTo({top: el.getBoundingClientRect().top + scrollY - (hd ? hd.offsetHeight : 0)});
 });
+
+// 数字から下へ移動したら、右下に「元の位置へ戻る」ボタンを出す（自分で上へ戻ったら消す）
+const jumpBack = (() => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'jumpback'; b.hidden = true; b.textContent = '↑ Back';
+  b.setAttribute('aria-label', 'Back to where you were');
+  document.body.appendChild(b);
+  let y0 = 0;
+  b.addEventListener('click', () => { b.hidden = true; window.scrollTo({top: y0}); });
+  addEventListener('scroll', () => { if (!b.hidden && scrollY <= y0 + 40) b.hidden = true; }, {passive: true});
+  addEventListener('hashchange', () => { b.hidden = true; });
+  return () => { y0 = scrollY; b.hidden = false; };
+})();
 
 // ---- 共演ネットワーク図（net.js / graph.js を読み込んだページだけ）----
 if (window.SessionNet && window.GRAPH) document.querySelectorAll('[data-net]').forEach(box => {

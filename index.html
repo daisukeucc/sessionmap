@@ -176,6 +176,9 @@ footer{color:var(--mute);font-size:13px}
 .netkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .netb h2 small{font:400 14px "Noto Sans JP",sans-serif;color:var(--mute);letter-spacing:0}
 .net a.hubn{cursor:pointer}.net a.hubn:hover .nl,.net a.hubn:focus-visible .nl{text-decoration:underline}
+.jumpback{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:30;font:700 14px "Noto Sans JP",sans-serif;padding:10px 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
+.jumpback[hidden]{display:none}
+.jumpback:hover{opacity:.85}
 </style>
 </head>
 <body>
@@ -809,8 +812,21 @@ document.addEventListener('click', e => {
   if (!a) return;
   e.preventDefault();
   const el = document.getElementById(a.dataset.jump);
-  if (el) window.scrollTo({top: el.getBoundingClientRect().top + scrollY - document.querySelector('header').offsetHeight});
+  if (el) { jumpBack(); window.scrollTo({top: el.getBoundingClientRect().top + scrollY - document.querySelector('header').offsetHeight}); }
 });
+
+// 数字から下へ移動したら、右下に「元の位置へ戻る」ボタンを出す（自分で上へ戻ったら消す）
+const jumpBack = (() => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'jumpback'; b.hidden = true; b.textContent = '↑ Back';
+  b.setAttribute('aria-label', 'Back to where you were');
+  document.body.appendChild(b);
+  let y0 = 0;
+  b.addEventListener('click', () => { b.hidden = true; window.scrollTo({top: y0}); });
+  addEventListener('scroll', () => { if (!b.hidden && scrollY <= y0 + 40) b.hidden = true; }, {passive: true});
+  addEventListener('hashchange', () => { b.hidden = true; });
+  return () => { y0 = scrollY; b.hidden = false; };
+})();
 
 // ロゴは TOP へ戻り、経路もそこから始め直す
 document.querySelector('.brand').addEventListener('click', e => {
