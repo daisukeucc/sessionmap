@@ -87,6 +87,7 @@
     return y;
   };
 
+  let softN = 0;
   const el = (tag, attrs, parent) => {
     const x = document.createElementNS(NS, tag);
     for (const k in attrs) x.setAttribute(k, attrs[k]);
@@ -143,6 +144,10 @@
       svg.setAttribute('height', H);
       svg.setAttribute('aria-label', `${g.n[c][1]} and the ${e.ids.length - 1} musicians they recorded with most`);
       svg.innerHTML = '';
+      // 点の縁をぼかすフィルター（図ごとに別の id）
+      const fid = 'ndsoft' + (++softN);
+      const flt = el('filter', {id: fid, x: '-60%', y: '-60%', width: '220%', height: '220%'}, el('defs', {}, svg));
+      el('feGaussianBlur', {stdDeviation: narrow ? 1 : 1.3}, flt);
       const max = Math.max(1, ...e.edges.map(x => x[2]));
       const LG = el('g', {class: 'lks'}, svg), NG = el('g', {class: 'nds'}, svg);
       const adj = e.ids.map(() => new Set());
@@ -165,7 +170,7 @@
           a.addEventListener('click', ev => { ev.preventDefault(); window.scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'}); });
         }
         const rings = i ? [] : [0, 1, 2].map(k => el('circle', {r, class: 'ring r' + k}, a)); // 中心の波紋（3 本を時間差で）
-        const ci = el('circle', {r}, a);
+        const ci = el('circle', {r, filter: `url(#${fid})`}, a);
         const t = el('text', {class: i ? narrow ? 'nl sm' : 'nl' : 'nl hubl'}, a);
         t.textContent = name;
         const w0 = (e.edges.find(x => x[0] === 0 && x[1] === i) || [])[2] || 0;
