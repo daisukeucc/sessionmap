@@ -131,7 +131,9 @@ td a{font-weight:700}
 .headrow{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-start;gap:10px 16px}
 .headrow>.namecol{min-width:0}
 .hmeta{display:flex;align-items:center;gap:10px 14px}
+.hmeta .flags{margin-right:6px}
 .hmeta .flagimg{width:40px;height:30px}
+@media (max-width:700px){.hmeta .flagimg{width:32px;height:24px}}
 @media (min-width:701px){.headrow>.hmeta{margin-left:10px}}
 .headrow>.hmeta{margin-bottom:calc(clamp(40px,7vw,76px) * .2 - 2px)}
 @media (max-width:700px){.headrow>.hmeta{margin-bottom:0}}
