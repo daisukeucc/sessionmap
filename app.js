@@ -84,7 +84,7 @@ document.addEventListener('click', e => {
 // 数字から下へ移動したら、移動先の見出しの行の中央に「元の位置へ戻る」ボタンを出す（自分で上へ戻ったら消す）
 const jumpBack = (() => {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'jumpback'; b.hidden = true; b.textContent = '↑ Back';
+  b.type = 'button'; b.className = 'jumpback'; b.hidden = true; b.innerHTML = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M6 11V1.5M1.5 6 6 1.5 10.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Back</span>';
   b.setAttribute('aria-label', 'Back to where you were');
   let y0 = 0;
   const hide = () => { b.hidden = true; if (b.parentElement) b.parentElement.classList.remove('hasback'); };
