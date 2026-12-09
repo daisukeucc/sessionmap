@@ -35,8 +35,8 @@
     return {ids, edges};
   };
 
-  // 楽器の系統 → 色（サイトのジャケットと同じ 3 色）
-  const fam = i => /^(ds|perc)$/.test(i) ? 'f3' : /^(p|ep|key|org|vib|g|b|cello|harp)$/.test(i) ? 'f2' : 'f1';
+  // 楽器の系統 → 色（Gary Bartz『Another Earth』の裏ジャケットの 4 色）
+  const fam = i => /^(ds|perc)$/.test(i) ? 'f3' : /^(g|b|cello|harp)$/.test(i) ? 'f4' : /^(p|ep|key|org|vib)$/.test(i) ? 'f2' : 'f1';
 
   // 配置: 中心からの距離は共演作の数で決め（多いほど近い）、楕円の上でその距離に引き寄せる。
   // 全員が反発し合い（名前は横に長いので、横方向の距離は短めに見積もる）、共演者どうしは弱く引き合う
