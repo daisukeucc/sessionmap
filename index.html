@@ -171,6 +171,7 @@ footer{color:var(--mute);font-size:13px}
 <footer class="band sec"><div class="in" id="foot"></div></footer>
 <script src="data.js"></script>
 <script src="tracks.js"></script>
+<script src="data.mb.js"></script>
 <script src="covers.js"></script>
 <script>
 {
@@ -190,7 +191,7 @@ const I18N = {
     tInst: n => `${n} – Jazz Musicians`, dInst: (n, c, names) => `${pl(c, 'jazz musician')} listed under ${n} in SessionMap: ${names}.`,
     switchTo: '日本語', switchLabel: '日本語に切り替え',
     search: 'Search musicians, albums, songs', searchLabel: 'Search', index: 'Index', trail: 'Your path',
-    footer: 'Sample data: hand-entered, selected albums and key personnel only; tracklists from iTunes / MusicBrainz. Click any name, album or song to follow album → players → their albums, and on.',
+    footer: 'Data: hand-entered entries plus personnel and tracklists from MusicBrainz (CC0). Click any name, album or song to follow album → players → their albums, and on.',
     inst: 'Instruments', leadWorks: 'As leader', groupWorks: 'With groups', sideWorks: 'As sideman', coPlayers: 'Played with', memberOf: 'Groups',
     nAlbums: n => pl(n, 'album'), asMember: 'as a member',
     noLead: 'No albums as leader in the database yet.', noSide: 'No sideman appearances in the database yet.',
@@ -336,7 +337,7 @@ const stat = (n, k) => `<div><b>${n}</b>${esc(L(k))}</div>`;
 const jstat = (n, k, id) => n ? `<a href="#" data-jump="${id}"><b>${n}</b>${esc(L(k))}</a>` : stat(n, k);
 // 楽器の略号 → 名前（楽器ページの見出しとURLに使う）
 const INST = {tp: 'Trumpet', flh: 'Flugelhorn', tb: 'Trombone', frh: 'French horn', tuba: 'Tuba', ss: 'Soprano saxophone', sopranino: 'Sopranino saxophone', as: 'Alto saxophone', ts: 'Tenor saxophone', bs: 'Baritone saxophone',
-  fl: 'Flute', bcl: 'Bass clarinet', whistle: 'Whistle', p: 'Piano', key: 'Keyboards', org: 'Organ', vib: 'Vibraphone', g: 'Guitar', b: 'Bass', ds: 'Drums', perc: 'Percussion',
+  sax: 'Saxophone', fl: 'Flute', cl: 'Clarinet', bcl: 'Bass clarinet', whistle: 'Whistle', p: 'Piano', ep: 'Electric piano', key: 'Keyboards', org: 'Organ', vib: 'Vibraphone', g: 'Guitar', b: 'Bass', ds: 'Drums', perc: 'Percussion',
   vln: 'Violin', cello: 'Cello', harp: 'Harp', vo: 'Vocals', arr: 'Arranger', cond: 'Conductor', multi: 'Multi-instruments'};
 const instKeys = m => m.inst.split(/,\s*/).filter(Boolean);
 const instName = k => INST[k] || k;
@@ -358,7 +359,7 @@ const artistView = id => {
       ${flags(m.cc)}
     </div>
     ${native(m.native)}
-    <div class="stats"><div><b>${instKeys(m).map(k => `<a href="#i-${esc(k)}" title="${esc(instName(k))}">${esc(k)}</a>`).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div>
+    <div class="stats"><div><b>${instKeys(m).map(k => INST[k] ? `<a href="#i-${esc(k)}" title="${esc(instName(k))}">${esc(k)}</a>` : esc(k)).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div>
     ${m.groups.length ? `<div class="chips"><span>${L('memberOf')}</span>${m.groups.map(g => `<a href="#g-${esc(g)}">${esc(G[g].name)} <small>${esc(G[g].members.find(p => p.id === id).years)}</small></a>`).join('')}</div>` : ''}
   </div></section>
   <section class="band" id="lead"><div class="in">
@@ -402,7 +403,7 @@ const instView = k => {
 // 年別・レーベル別の一覧（アルバムの年・レーベルのリンク先）
 // 国籍（ISO国コード → 英語の国名）
 const CNAME = {US: 'United States', JP: 'Japan', BR: 'Brazil', GB: 'United Kingdom', FR: 'France', AT: 'Austria', CZ: 'Czech Republic', IE: 'Ireland', CA: 'Canada', PA: 'Panama'};
-const cName = c => CNAME[c] || c;
+const cName = c => CNAME[c] || new Intl.DisplayNames(['en'], {type: 'region'}).of(c);
 // 国旗（flag-icons, MIT License の SVG を同梱）。国名はマウスを載せたとき・読み上げ用に付ける
 const flagImg = (c, cls = '') => `<img class="flagimg${cls ? ' ' + cls : ''}" src="${`flags/${c.toLowerCase()}.svg`}" alt="" width="40" height="30">`;
 const flags = cc => cc.length ? `<span class="flags">${cc.map(c => `<a class="flag" href="${esc('#c-' + c)}" title="${esc(cName(c))}" aria-label="${esc(cName(c))}">${flagImg(c)}</a>`).join('')}</span>` : '';

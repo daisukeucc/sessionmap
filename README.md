@@ -33,7 +33,7 @@ node tools/mbimport.js build                           # キャッシュから d
 - 国旗の SVG が無い国の人は国籍を空にする（表示された国の SVG を `flags/` に足して `build` し直す）
 - Wikipedia へのリンクは MusicBrainz / Wikidata に英語版の記事があるときだけ付ける
 - 連絡先を User-Agent に入れるときは `MB_CONTACT=連絡先 node tools/mbimport.js ...`（MusicBrainz の推奨）
-- `index.html`（1ファイル版）は `data.mb.js` を読み込まない。取り込んだデータは静的サイト（`build.js`）にだけ入る
+- `index.html`（1ファイル版）も `data.mb.js` を読み込む。アーティファクトを更新するときは `data.mb.js` と、増えた国旗も一緒に publish する
 
 ## 生成
 
