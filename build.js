@@ -138,6 +138,17 @@ const abs = p => `${SITE}/${clean(p)}`;
 // ---- 部品 ----
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 const nameOf = id => (M[id] || G[id] || {name: id}).name;
+// 同じ名前の別人がいるときは、ページのタイトルに楽器（それでも重なれば最初の作品の年）を添えて区別する
+const sameName = new Map();
+for (const m of Object.values(M)) sameName.set(m.name, [...(sameName.get(m.name) || []), m.id]);
+const tName = id => {
+  const m = M[id], others = sameName.get(m.name);
+  if (others.length < 2) return m.name;
+  const inst = k => instName((M[k].inst.split(/,\s*/)[0]) || '');
+  const year = k => Math.min(...[...M[k].lead, ...M[k].grp, ...M[k].side].map(r => +R[r]?.year || +r.year || 9999));
+  const tag = k => others.filter(o => inst(o) === inst(k)).length > 1 ? `${inst(k)}, ${year(k)}` : inst(k);
+  return `${m.name} (${tag(id)})`;
+};
 const leaderNames = r => r.lead.map(nameOf).join(' & ');
 // 販売サイトへのリンク（各サイトの検索結果を開く。Apple Music はジャケット検索で見つかれば作品ページに差し替える）
 // region: intl = 海外向け、jp = ブラウザが日本語設定のとき、all = 共通
@@ -510,7 +521,7 @@ const ctx = {M, G};
   for (const id of Object.keys(M)) {
     cur = pA(id);
     const m = M[id];
-    page({p: pA(id), title: L('tArtist', m.name), desc: L('dArtist', m, m.lead.length, m.grp.length, m.side.length, coOf(id).length), label: m.name, body: artistBody(id), ld: ldArtist(id), net: hasNet(id)});
+    page({p: pA(id), title: L('tArtist', tName(id)), desc: L('dArtist', m, m.lead.length, m.grp.length, m.side.length, coOf(id).length), label: m.name, body: artistBody(id), ld: ldArtist(id), net: hasNet(id)});
   }
   for (const id of Object.keys(G)) {
     cur = pG(id);

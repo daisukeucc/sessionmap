@@ -24,13 +24,18 @@ The jazz discography linked by musicians.
 node tools/mbimport.js artist "Gary Bartz" --max 20   # リーダー作を古い順に最大20作
 node tools/mbimport.js album <release-group MBID>      # 1作だけ
 node tools/mbimport.js expand --limit 30 --max 5       # 参加者のうちリーダー作がまだ無い30人について、各5作
+node tools/mbimport.js sideman "Paul Chambers" --max 10  # 参加作（演奏者として記録された作品）を最大10作
+node tools/mbimport.js list mb/leaders-1.txt --max 15  # 一覧の人をまとめて取り込む（1行1人。--sideman で参加作）
+node tools/mbimport.js more --min 3 --limit 50 --max 10  # 登場3回以上の人（多い順に50人）のリーダー作を各10作追加
 node tools/mbimport.js build                           # キャッシュから data.mb.js を作り直す（通信なし）
 ```
 
 - API は1秒に1回までなので、1作あたり2〜4秒かかる。応答は `mb/cache/` に保存し、2回目以降は通信しない
 - 作品は公式盤のうち最も古いものを使い、演奏者（楽器・ボーカル・編曲・指揮）の記載が無い作品は取り込まない。コンピレーションは除く
 - 手入力の `data.js` が優先。同じ名前の人・同じタイトルで年の差が1年以内の作品は、手入力のほうを使う
-- 表記が違う同一人物（例: Juini Booth / Juni Booth）は、`mb/ids.json` の `artists` でその MBID の値を手入力の id に書き換えて `build` し直す。姓と名の頭が同じ人は `build` のときに「同じ人かも」と表示される
+- 名前がラテン文字でない人（例: 日野皓正）は、MusicBrainz の並べ替え用の名前（Hino, Terumasa）から英語表記と id を作る
+- 同じ名前の別人は、ページのタイトルに楽器（それでも重なれば最初の作品の年）を添えて区別する
+- 表記が違う同一人物（例: Juini Booth / Juni Booth）や、MusicBrainz で別人にリンクされている演奏者は、`mb/ids.json` の `artists` でその MBID の値を手入力の id に書き換えて `build` し直す。姓と名の頭が同じ人は `build` のときに「同じ人かも」と表示される
 - 国旗の SVG が無い国の人は国籍を空にする（表示された国の SVG を `flags/` に足して `build` し直す）
 - Wikipedia へのリンクは MusicBrainz / Wikidata に英語版の記事があるときだけ付ける
 - 連絡先を User-Agent に入れるときは `MB_CONTACT=連絡先 node tools/mbimport.js ...`（MusicBrainz の推奨）

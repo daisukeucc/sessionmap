@@ -4,6 +4,9 @@
 //   node tools/mbimport.js artist <artist MBID> [--max 20]
 //   node tools/mbimport.js album <release-group MBID>       1作だけ追加
 //   node tools/mbimport.js expand [--max 5] [--limit 30]    取り込んだ作品の参加者のうち、まだリーダー作が無い人の作品を追加
+//   node tools/mbimport.js sideman <名前か MBID> [--max 10]   参加作（演奏者として記録された作品）を最大 N 作追加
+//   node tools/mbimport.js list <ファイル> [--max 15] [--sideman]  一覧の人をまとめて取り込む（1行1人）
+//   node tools/mbimport.js more [--min 3] [--limit 50] [--max 10]  登場の多い人のリーダー作をさらに足す
 //   node tools/mbimport.js build                            キャッシュから data.mb.js を作り直す（通信なし）
 //
 // - API は 1 秒に 1 回まで（MusicBrainz の規約）。応答は mb/cache/ に保存し、2 回目以降は通信しない
@@ -128,6 +131,53 @@ async function addArtist(mbid, max, albums) {
   return n;
 }
 
+// ---- 参加作: 演奏者として記録された録音から、その録音を含むアルバムをたどる ----
+// 録音1件ごとに収録アルバムを調べ、取り込んだアルバムの曲は「済み」にして同じアルバムを何度も調べないようにする
+const albumGroup = rg => rg && rg['primary-type'] === 'Album' && !(rg['secondary-types'] || []).some(t => SKIP_TYPES.includes(t));
+async function addSideman(mbid, max, albums) {
+  const a = await ws(`artist/${mbid}`, 'inc=recording-rels+release-rels');
+  const mine = (a.relations || []).filter(r => roleOf({...r, 'target-type': 'artist'}).length && r.direction === 'forward');
+  const rgSeen = new Set(albums);
+  // アルバム単位の記録（release-rels）は直接たどれる
+  const relIds = mine.filter(r => r.release).map(r => r.release.id);
+  // 録音単位の記録は日付の古い順（日付不明は後ろ）
+  const recs = [...new Map(mine.filter(r => r.recording).map(r => [r.recording.id, r])).values()]
+    .sort((x, y) => (x.begin || '9999').localeCompare(y.begin || '9999'));
+  const done = new Set();
+  let n = 0, tries = 0;
+  const tryRg = async rg => {
+    if (!albumGroup(rg) || rgSeen.has(rg.id)) return;
+    rgSeen.add(rg.id);
+    if (await addAlbum(rg.id, albums)) n++;
+  };
+  for (const id of relIds) {
+    if (n >= max) break;
+    const r = await ws(`release/${id}`, 'inc=release-groups');
+    await tryRg(r['release-group']);
+  }
+  for (const rel of recs) {
+    if (n >= max || tries >= max * 4) break;
+    if (done.has(rel.recording.id)) continue;
+    tries++;
+    const rec = await ws(`recording/${rel.recording.id}`, 'inc=releases+release-groups');
+    const rgs = (rec.releases || []).filter(r => (r.status || 'Official') === 'Official').map(r => r['release-group']).filter(albumGroup)
+      .sort((x, y) => (x['first-release-date'] || '9999').localeCompare(y['first-release-date'] || '9999'));
+    const rg = rgs.find(g => !rgSeen.has(g.id));
+    if (!rg) continue;
+    const before = albums.length;
+    await tryRg(rg);
+    // 取り込んだ（または調べた）アルバムの曲は済みにする
+    if (albums.length > before || rgSeen.has(rg.id)) {
+      const rel2 = await pickRelease(rg.id).catch(() => null);
+      for (const m of rel2?.media || []) for (const t of m.tracks || []) done.add(t.recording.id);
+    }
+  }
+  return n;
+}
+
+// 名前がラテン文字でない人（例: 日野皓正）は、並べ替え用の名前（Hino, Terumasa）から英語表記を作る
+const latinName = a => /[a-z]/i.test(a.name) || !/[a-z]/i.test(a['sort-name'] || '') ? a.name : a['sort-name'].split(/,\s*/).reverse().join(' ');
+
 // ---- data.mb.js の生成（キャッシュだけを使う）----
 async function build() {
   global.window = globalThis;
@@ -154,10 +204,10 @@ async function build() {
 
   const artistId = (a, type) => {
     if (type === 'Group' || type === 'Orchestra' || type === 'Choir') {
-      if (!ids.groups[a.id]) ids.groups[a.id] = handGroupByName[norm(a.name)] || fresh(slugify(a.name) || 'mb-' + a.id.slice(0, 8), usedIds);
+      if (!ids.groups[a.id]) ids.groups[a.id] = handGroupByName[norm(a.name)] || handGroupByName[norm(latinName(a))] || fresh(slugify(latinName(a)) || 'mb-' + a.id.slice(0, 8), usedIds);
       return ids.groups[a.id];
     }
-    if (!ids.artists[a.id]) ids.artists[a.id] = handByName[norm(a.name)] || fresh(slugify(a.name) || 'mb-' + a.id.slice(0, 8), usedIds);
+    if (!ids.artists[a.id]) ids.artists[a.id] = handByName[norm(a.name)] || handByName[norm(latinName(a))] || fresh(slugify(latinName(a)) || 'mb-' + a.id.slice(0, 8), usedIds);
     return ids.artists[a.id];
   };
 
@@ -286,6 +336,37 @@ async function build() {
     const id = await resolveArtist(arg);
     const n = await addArtist(id, opt('max', 20), albums); save();
     console.log(`${n} 作を追加`);
+  } else if (cmd === 'sideman' && arg) {
+    const id = await resolveArtist(arg);
+    const n = await addSideman(id, opt('max', 10), albums); save();
+    console.log(`${n} 作を追加（参加作）`);
+  } else if (cmd === 'list' && arg) {
+    // 1行1人（MBID か名前。タブの後ろは注記）。--sideman で参加作、無ければリーダー作
+    const lines = fs.readFileSync(arg, 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('#'));
+    for (const [i, line] of lines.entries()) {
+      const [q, note = ''] = line.split('\t');
+      console.log(`=== [${i + 1}/${lines.length}] ${note}`);
+      try {
+        const id = await resolveArtist(q);
+        const n = process.argv.includes('--sideman') ? await addSideman(id, opt('max', 10), albums) : await addArtist(id, opt('max', 15), albums);
+        save(); console.log(`${n} 作を追加`);
+      } catch (e) { console.log(`  （飛ばしました: ${e.message}）`); }
+    }
+  } else if (cmd === 'more') {
+    // 登場回数が --min 回以上の人（多い順に --limit 人）のリーダー作を、さらに最大 --max 作ずつ足す
+    const ids = readJson(IDS, {artists: {}});
+    global.window = globalThis;
+    require(path.join(ROOT, 'data.js')); require(path.join(ROOT, 'tracks.js'));
+    if (fs.existsSync(OUT)) require(OUT);
+    const count = new Map();
+    for (const r of window.DB.records) for (const p of [...r[4].split(','), ...r[5].split(';').map(x => x.split(':')[0])]) count.set(p, (count.get(p) || 0) + 1);
+    const byId = Object.fromEntries(Object.entries(ids.artists).map(([m, id]) => [id, m]));
+    const todo = [...count].filter(([id, c]) => c >= opt('min', 3) && byId[id]).sort((a, b) => b[1] - a[1]).slice(0, opt('limit', 50));
+    console.log(`対象 ${todo.length} 人`);
+    for (const [i, [id]] of todo.entries()) {
+      console.log(`=== [${i + 1}/${todo.length}] ${window.DB.musicians[id]?.[0] || id}`);
+      try { await addArtist(byId[id], opt('max', 10), albums); save(); } catch (e) { console.log(`  （飛ばしました: ${e.message}）`); }
+    }
   } else if (cmd === 'album' && arg) {
     await addAlbum(arg, albums); save();
   } else if (cmd === 'expand') {
@@ -304,7 +385,7 @@ async function build() {
       await addArtist(byId[id], opt('max', 5), albums); save();
     }
   } else if (cmd !== 'build') {
-    console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(0, 8).join('\n'));
+    console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(0, 11).join('\n'));
     process.exit(1);
   }
   await build();
