@@ -130,6 +130,8 @@ td a{font-weight:700}
 .nameline>.wiki{margin-bottom:calc(var(--h1) * .2 - 2px)}
 .headrow{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:flex-start;gap:14px 48px}
 .headrow>.namecol{min-width:0}
+.hmeta{display:flex;align-items:center;gap:10px 16px;margin-bottom:calc(clamp(40px,7vw,76px) * .2)}
+@media (max-width:700px){.hmeta{margin-bottom:0}}
 .headrow>.stats{margin-top:0;margin-bottom:calc(clamp(40px,7vw,76px) * .2 - 4px)}
 @media (max-width:700px){.headrow>.stats{margin-bottom:0}}
 .wiki{font-size:13px;font-weight:700;padding:5px 12px;border-radius:99px;border:1px solid currentColor;text-decoration:none;color:inherit;white-space:nowrap}
@@ -421,12 +423,11 @@ const artistView = (id, home = false) => {
     <div class="headrow"><div class="namecol">
     <div class="nameline">
       <${home ? 'h2' : 'h1'} class="disp"><a class="restart" href="#a-${esc(id)}" data-restart="${esc(id)}">${esc(m.name)}</a></${home ? 'h2' : 'h1'}>
-      ${wikiTitle(id) ? `<a class="wiki" href="${esc(wikiUrl(wikiTitle(id)))}"${wikiLang(wikiTitle(id))[0] === 'en' ? ` data-wiki="${esc(wikiTitle(id))}"` : ` hreflang="${wikiLang(wikiTitle(id))[0]}"`} target="_blank" rel="noopener">Wikipedia</a>` : ''}
-      ${flags(m.cc)}
     </div>
     ${native(m.native)}
     </div>
-    <div class="stats"><div><b>${instKeys(m).map(k => INST[k] ? `<a href="#i-${esc(k)}" title="${esc(instName(k))}">${esc(k)}</a>` : esc(k)).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div></div>
+    <div class="stats"><div><b>${instKeys(m).map(k => INST[k] ? `<a href="#i-${esc(k)}" title="${esc(instName(k))}">${esc(k)}</a>` : esc(k)).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div>
+    <div class="hmeta">${wikiTitle(id) ? `<a class="wiki" href="${esc(wikiUrl(wikiTitle(id)))}"${wikiLang(wikiTitle(id))[0] === 'en' ? ` data-wiki="${esc(wikiTitle(id))}"` : ` hreflang="${wikiLang(wikiTitle(id))[0]}"`} target="_blank" rel="noopener">Wikipedia</a>` : ''}${flags(m.cc)}</div></div>
     ${m.groups.length ? `<div class="chips"><span>${L('memberOf')}</span>${m.groups.map(g => `<a href="#g-${esc(g)}">${esc(G[g].name)} <small>${esc(G[g].members.find(p => p.id === id).years)}</small></a>`).join('')}</div>` : ''}
   </div></section>
   ${home ? '' : netSection(id)}
