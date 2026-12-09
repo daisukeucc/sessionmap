@@ -184,12 +184,6 @@ const netSection = id => hasNet(id) ? `<section class="band netb" id="map"><div 
     <h2 class="disp">${esc(L('mapTitle'))} <small>${esc(L('mapSub', Math.min(14, GRAPH.a[GIX.get(id)].length)))}</small></h2>
     <div data-net="${esc(id)}" data-mode="page"></div>${netKey}
   </div></section>` : '';
-const heroBody = () => `<section class="band netb hero"><div class="in">
-  <h1 class="disp">${esc(L('heroTitle'))}</h1>
-  <p class="lede">${esc(L('heroLede'))}</p>
-  <div data-net="${esc(ROOT)}" data-mode="explore"></div>
-  <div class="netfoot">${netKey}<button class="back" id="here-back" type="button" hidden>← ${esc(L('mapBack'))}</button></div>
-</div></section>`;
 
 // ---- 各ページの本文 ----
 const artistBody = (id, home = false) => {
@@ -505,7 +499,7 @@ const ctx = {M, G};
   // TOP: 紹介文 + 起点ミュージシャンのページ
   cur = 'index.html';
   page({p: 'index.html', title: L('tHome'), desc: `${L('intro')} ${L('dIndex', Object.keys(M).length)}`, label: M[ROOT].name, home: true,
-    body: heroBody() + artistBody(ROOT, true), net: true,
+    body: artistBody(ROOT), net: true,
     ld: {'@context': 'https://schema.org', '@type': 'WebSite', name: 'SessionMap', url: abs('index.html'), inLanguage: lang}});
   cur = 'list.html';
   page({p: 'list.html', title: L('tIndex'), desc: L('dIndex', Object.keys(M).length), label: L('index'), body: indexBody()});
