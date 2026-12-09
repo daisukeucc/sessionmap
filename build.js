@@ -192,13 +192,15 @@ const artistBody = (id, home = false) => {
   const roleIn = r => esc(r.people.find(p => p.id === id).role);
   return `
   <section class="band top"><div class="in">
+    <div class="headrow"><div class="namecol">
     <div class="nameline">
       <${home ? 'h2' : 'h1'} class="disp"><a class="restart" href="${href(pA(id))}" data-restart>${esc(m.name)}</a></${home ? 'h2' : 'h1'}>
       ${wikiTitle(id) ? `<a class="wiki" href="${esc(wikiUrl(wikiTitle(id)))}"${wikiLang(wikiTitle(id))[0] === 'en' ? ` data-wiki="${esc(wikiTitle(id))}"` : ` hreflang="${wikiLang(wikiTitle(id))[0]}"`} target="_blank" rel="noopener">Wikipedia</a>` : ''}
       ${flags(m.cc)}
     </div>
     ${native(m.native)}
-    <div class="stats"><div><b>${instKeys(m).map(k => INST[k] ? `<a href="${href(pI(k))}" title="${esc(instName(k))}">${esc(k)}</a>` : esc(k)).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div>
+    </div>
+    <div class="stats"><div><b>${instKeys(m).map(k => INST[k] ? `<a href="${href(pI(k))}" title="${esc(instName(k))}">${esc(k)}</a>` : esc(k)).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div></div>
     ${m.groups.length ? `<div class="chips"><span>${esc(L('memberOf'))}</span>${m.groups.map(g => `<a href="${href(pG(g))}">${esc(G[g].name)} <small>${esc(G[g].members.find(p => p.id === id).years)}</small></a>`).join('')}</div>` : ''}
   </div></section>
   ${home ? '' : netSection(id)}
