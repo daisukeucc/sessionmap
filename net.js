@@ -119,12 +119,15 @@
 
     const draw = from => {
       const W = Math.round(box.clientWidth) || 680, narrow = W < 600;
-      const H = Math.round(opt.height ? opt.height(W) : narrow ? W * 1.2 : Math.min(470, W * .5));
+      const H = Math.round(opt.height ? opt.height(W) : narrow ? W * 1.5 : Math.min(600, Math.max(480, W * .58)));
       lastW = W;
-      const k = narrow ? 10 : opt.k || 14;
+      const k = narrow ? 16 : opt.k || 22;
       const e = ego(g, c, k);
       if (e.ids.length < 2) { box.hidden = true; return; }
       box.hidden = false;
+      // 見出しの人数（スマホでは少なめに出すので、実際に描いた人数に合わせる）
+      const nEl = box.closest('section') && box.closest('section').querySelector('[data-netcount]');
+      if (nEl) nEl.textContent = e.ids.length - 1;
       const P = layout(e, W, H, narrow ? {x: 46, y: 24, sx: 1.5} : {x: 150, y: 36});
       const LY = labelY(P, e.ids.map(gi => g.n[gi][1]), W);
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);

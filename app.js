@@ -105,7 +105,7 @@ if (window.SessionNet && window.GRAPH) document.querySelectorAll('[data-net]').f
   let cur = box.dataset.net, going = false;
   const back = document.getElementById('here-back');
   const api = SessionNet.mount(box, G, cur, {
-    mode, k: mode === 'explore' ? 16 : 14, href: go,
+    mode, k: mode === 'explore' ? 16 : 22, href: go,
     height: mode === 'explore' ? W => W < 600 ? W * 1.3 : Math.min(580, Math.max(440, W * .6)) : undefined,
     onCenter: id => {
       if (!going) hist.push(cur);
