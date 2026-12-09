@@ -175,21 +175,12 @@ footer{color:var(--mute);font-size:13px}
 .netkey span{white-space:nowrap}
 .netkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .netb h2 small,.hero small{font:400 14px "Noto Sans JP",sans-serif;color:var(--mute);letter-spacing:0}
-.hero{padding-bottom:8px}
-.hgrid{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:8px 32px;align-items:start}
-.hero h1{font-size:clamp(36px,5vw,58px);margin:0 0 10px}
-.hero .lede{margin:0 0 20px;color:var(--mute);max-width:34ch}
-.here{border-top:3px solid var(--ink);padding-top:12px}
-.here .k{font-size:12px;color:var(--mute)}
-.here .nm{font-size:clamp(28px,3vw,38px);margin:2px 0 4px}
-.here .sub{margin:0 0 12px;color:var(--mute);font-size:14px}
-.here .go{display:inline-block;font-weight:700;padding:9px 14px;border-radius:6px;background:var(--ink);color:var(--bg);text-decoration:none}
-.here .go:hover{opacity:.85}
-.here .back{margin-left:8px;font:inherit;font-size:14px;padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
-.here .back[hidden]{display:none}
-.hero .netkey{margin-top:18px;flex-direction:column}
-.hhead{grid-column:1;grid-row:1}.hpanel{grid-column:1;grid-row:2}.hgrid>.net{grid-column:2;grid-row:1/span 2}
-@media (max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}.hhead,.hpanel,.hgrid>.net{grid-row:auto;grid-column:auto}.hero .lede{max-width:none;margin-bottom:0}.hero .netkey{flex-direction:row}}
+.hero h1{font-size:clamp(24px,3vw,32px);margin:0 0 6px}
+.hero .lede{margin:0 0 6px;color:var(--mute);font-size:15px}
+.netfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.netfoot .back{font:inherit;font-size:13px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.netfoot .back[hidden]{display:none}
+.net a.hubn{cursor:pointer}.net a.hubn:hover .nl,.net a.hubn:focus-visible .nl{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -397,30 +388,24 @@ const netSection = id => hasNet(id) ? `<section class="band netb" id="map"><div 
     <h2 class="disp">${esc(L('mapTitle'))} <small>${esc(L('mapSub', Math.min(14, GRAPH.a[GIX.get(id)].length)))}</small></h2>
     <div data-net="${esc(id)}" data-mode="page"></div>${netKey}
   </div></section>` : '';
-const heroView = () => `<section class="band hero"><div class="in hgrid">
-  <div class="hhead">
-    <h1 class="disp">${esc(L('heroTitle'))}</h1>
-    <p class="lede">${esc(L('heroLede'))}</p>
-  </div>
+const heroView = () => `<section class="band netb hero"><div class="in">
+  <h1 class="disp">${esc(L('heroTitle'))}</h1>
+  <p class="lede">${esc(L('heroLede'))}</p>
   <div data-net="${esc(ROOT)}" data-mode="explore"></div>
-  <div class="hpanel">
-    <div class="here"><div class="k">${esc(L('mapCenter'))}</div><h2 class="disp nm" id="here-nm">${esc(M[ROOT].name)}</h2><p class="sub" id="here-sub">${esc(M[ROOT].inst.split(/,\s*/)[0])} · ${esc(L('worksShort', recsOf(ROOT).length))}</p><a class="go" id="here-go" href="#a-${esc(ROOT)}">${esc(L('openPage'))}</a><button class="back" id="here-back" type="button" hidden>${esc(L('mapBack'))}</button></div>
-    ${netKey}
-  </div>
+  <div class="netfoot">${netKey}<button class="back" id="here-back" type="button" hidden>← ${esc(L('mapBack'))}</button></div>
 </div></section>`;
 // 図を描く（画面を書き換えたあとに呼ぶ）
 const mountNets = scope => scope.querySelectorAll('[data-net]').forEach(box => {
   const mode = box.dataset.mode, hist = [];
   let cur = box.dataset.net, going = false;
-  const nm = document.getElementById('here-nm'), sub = document.getElementById('here-sub'), link = document.getElementById('here-go'), back = document.getElementById('here-back');
+  const back = document.getElementById('here-back');
   const api = SessionNet.mount(box, GRAPH, cur, {
     mode, k: mode === 'explore' ? 16 : 14,
     height: mode === 'explore' ? W => W < 600 ? W * 1.3 : Math.min(580, Math.max(440, W * .6)) : undefined,
     onCenter: id => {
       if (!going) hist.push(cur);
       going = false; cur = id;
-      const [, name, inst, cnt, p] = GRAPH.n[GIX.get(id)];
-      nm.textContent = name; sub.textContent = `${inst} · ${L('worksShort', cnt)}`; link.href = p; back.hidden = !hist.length;
+      if (back) back.hidden = !hist.length;
     }
   });
   if (back && api && mode === 'explore') back.addEventListener('click', () => { if (!hist.length) return; going = true; api.center(hist.pop()); });

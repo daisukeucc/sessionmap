@@ -184,16 +184,11 @@ const netSection = id => hasNet(id) ? `<section class="band netb" id="map"><div 
     <h2 class="disp">${esc(L('mapTitle'))} <small>${esc(L('mapSub', Math.min(14, GRAPH.a[GIX.get(id)].length)))}</small></h2>
     <div data-net="${esc(id)}" data-mode="page"></div>${netKey}
   </div></section>` : '';
-const heroBody = () => `<section class="band hero"><div class="in hgrid">
-  <div class="hhead">
-    <h1 class="disp">${esc(L('heroTitle'))}</h1>
-    <p class="lede">${esc(L('heroLede'))}</p>
-  </div>
+const heroBody = () => `<section class="band netb hero"><div class="in">
+  <h1 class="disp">${esc(L('heroTitle'))}</h1>
+  <p class="lede">${esc(L('heroLede'))}</p>
   <div data-net="${esc(ROOT)}" data-mode="explore"></div>
-  <div class="hpanel">
-    <div class="here"><div class="k">${esc(L('mapCenter'))}</div><h2 class="disp nm" id="here-nm">${esc(M[ROOT].name)}</h2><p class="sub" id="here-sub">${esc(M[ROOT].inst.split(/,\s*/)[0])} · ${esc(L('worksShort', recsOf(ROOT).length))}</p><a class="go" id="here-go" href="${href(pA(ROOT))}">${esc(L('openPage'))}</a><button class="back" id="here-back" type="button" hidden>${esc(L('mapBack'))}</button></div>
-    ${netKey}
-  </div>
+  <div class="netfoot">${netKey}<button class="back" id="here-back" type="button" hidden>← ${esc(L('mapBack'))}</button></div>
 </div></section>`;
 
 // ---- 各ページの本文 ----

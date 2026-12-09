@@ -116,7 +116,7 @@
       if (visible && drift && !drift.raf) drift.raf = requestAnimationFrame(drift.tick);
     }).observe(box);
     const capText = () => mode === 'explore'
-      ? `Click a name to move the map · line weight = albums together`
+      ? `Click a name to move the map · click the center to open their page · line weight = albums together`
       : `Line weight = albums recorded together · click a name to open their page`;
 
     const draw = from => {
@@ -144,9 +144,11 @@
       const nodes = e.ids.map((gi, i) => {
         const [id, name, inst, cnt, path] = g.n[gi];
         const r = i ? Math.max(3.5, Math.min(10, 2.5 + Math.sqrt(cnt) * 1.3)) : narrow ? 11 : 14;
-        const tag = i === 0 || mode === 'explore' && !(opt.canCenter ? opt.canCenter(id) : true) ? null : 'a';
-        const a = tag ? el('a', {href: mode === 'page' ? href(path) : '#', class: 'nd ' + fam(inst)}, NG) : el('g', {class: 'nd hubn ' + fam(inst)}, NG);
-        if (tag && mode === 'explore') a.setAttribute('role', 'button');
+        // 探索モードの中心はその人のページへのリンク、まわりは押すと中心が移る。ページの図の中心はリンクなし（今いるページ）
+        const toPage = mode === 'page' ? i > 0 : i === 0;
+        const tag = toPage || i > 0 && (opt.canCenter ? opt.canCenter(id) : true) ? 'a' : null;
+        const a = tag ? el('a', {href: toPage ? href(path) : '#', class: 'nd ' + (i ? '' : 'hubn ') + fam(inst)}, NG) : el('g', {class: 'nd hubn ' + fam(inst)}, NG);
+        if (tag && !toPage) a.setAttribute('role', 'button');
         const rings = i ? [] : [0, 1, 2].map(k => el('circle', {r, class: 'ring r' + k}, a)); // 中心の波紋（3 本を時間差で）
         const ci = el('circle', {r}, a);
         const t = el('text', {class: i ? narrow ? 'nl sm' : 'nl' : 'nl hubl'}, a);
@@ -161,7 +163,7 @@
         const off = () => { lines.forEach(([l]) => l.classList.remove('dim')); nodes.forEach(n => n.a.classList.remove('dim')); cap.textContent = capText(); };
         a.addEventListener('mouseenter', on); a.addEventListener('focus', on);
         a.addEventListener('mouseleave', off); a.addEventListener('blur', off);
-        if (tag && mode === 'explore') a.addEventListener('click', ev => { ev.preventDefault(); recenter(gi); });
+        if (tag && !toPage) a.addEventListener('click', ev => { ev.preventDefault(); recenter(gi); });
         return {a, ci, t, r, i, gi, rings};
       });
       cap.textContent = capText();
