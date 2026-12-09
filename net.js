@@ -120,7 +120,7 @@
     const draw = from => {
       const W = Math.round(box.clientWidth) || 680, narrow = W < 600;
       // PC では、最初に開いた画面の下端に図が収まる高さにする（380〜600）
-      const fit = () => { const top = box.getBoundingClientRect().top + scrollY; return innerHeight - top - 64; };
+      const fit = () => { const top = box.getBoundingClientRect().top + scrollY; return innerHeight - top - 84; };
       const H = Math.round(opt.height ? opt.height(W) : narrow ? W * 1.5 : Math.min(600, Math.max(380, Math.min(W * .58, fit()))));
       lastW = W;
       const k = narrow ? 16 : opt.k || 22;
