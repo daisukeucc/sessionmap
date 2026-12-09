@@ -354,11 +354,20 @@ const via = {};
 
 // ---- 部品 ----
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-// TOP に出すアーティストは日替わり（図が埋まる 22 人以上の共演者・参加作 8 枚以上の人から、その日の日付で 1 人を選ぶ）
-const dayNo = (d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5))(new Date());
-// 候補を名前の id から決まる順に並べ替え、1 日 1 人ずつ順に回す（一巡するまで同じ人は出ない）
-const POOL = GRAPH.n.filter((n, i) => GRAPH.a[i].length >= 22 && n[3] >= 8).map(n => n[0]).sort().sort((x, y) => hash('o' + x) - hash('o' + y));
-const HOME = POOL.length ? POOL[dayNo % POOL.length] : ROOT;
+// TOP に出すアーティストの候補（図が埋まる 22 人以上の共演者・参加作 8 枚以上）
+const POOL = GRAPH.n.filter((n, i) => GRAPH.a[i].length >= 22 && n[3] >= 8).map(n => n[0]).sort();
+// 訪れるたびにランダムで 1 人（同じタブの中では変えない。前回と同じ人は避ける）
+const pickHome = pool => {
+  let h = null, last = null;
+  try { h = sessionStorage.getItem('home'); last = localStorage.getItem('lastHome'); } catch (e) {}
+  if (!pool.includes(h)) {
+    const cand = pool.length > 1 ? pool.filter(x => x !== last) : pool;
+    h = cand[Math.floor(Math.random() * cand.length)];
+    try { sessionStorage.setItem('home', h); localStorage.setItem('lastHome', h); } catch (e) {}
+  }
+  return h;
+};
+const HOME = POOL.length ? pickHome(POOL) : ROOT;
 const nameOf = id => (M[id] || G[id] || {name: id}).name;
 const leaderNames = r => r.lead.map(nameOf).join(' & ');
 // 販売サイトへのリンク（各サイトの検索結果を開く。Apple Music はジャケット検索で見つかれば作品ページに差し替える）

@@ -11,11 +11,17 @@ const go = p => root + p;
 
 // ---- 辿った経路（タブごと・言語共通）----
 const tr = document.getElementById('trail');
-// TOP は日替わりのアーティストのページへ移る（候補とその日の 1 人の決め方は 1 ページ版と同じ）
+// TOP はランダムに選んだアーティストのページへ移る
 if (tr && tr.dataset.pool) {
-  const pool = tr.dataset.pool.split(' '), d = new Date();
-  const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
-  const pick = pool[day % pool.length];
+  // 訪れるたびにランダムで 1 人（同じタブの中では変えない。前回と同じ人は避ける）
+  const pool = tr.dataset.pool.split(' ');
+  let pick = null, last = null;
+  try { pick = sessionStorage.getItem('home2'); last = localStorage.getItem('lastHome2'); } catch (e) {}
+  if (!pool.includes(pick)) {
+    const cand = pool.length > 1 ? pool.filter(x => x !== last) : pool;
+    pick = cand[Math.floor(Math.random() * cand.length)];
+    try { sessionStorage.setItem('home2', pick); localStorage.setItem('lastHome2', pick); } catch (e) {}
+  }
   if (pick && pick !== tr.dataset.top) location.replace(go(pick));
 }
 if (tr) {
