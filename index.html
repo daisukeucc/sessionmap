@@ -163,6 +163,10 @@ footer{color:var(--mute);font-size:13px}
 .net circle{stroke:var(--bg);stroke-width:2.5}
 .net .f1 circle{fill:var(--red)}.net .f2 circle{fill:var(--blue)}.net .f3 circle{fill:var(--mus)}
 .net .nl{font:700 13px "Noto Sans JP",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.net .ring{fill:none!important;stroke-width:2;transform-box:fill-box;transform-origin:center;opacity:0;pointer-events:none}
+.net .f1 .ring{stroke:var(--red)}.net .f2 .ring{stroke:var(--blue)}.net .f3 .ring{stroke:var(--mus)}
+@media (prefers-reduced-motion:no-preference){.net .ring{animation:netring 3s ease-out infinite}}
+@keyframes netring{0%{transform:scale(1);opacity:.6}100%{transform:scale(2.6);opacity:0}}
 .net .nl.sm{font-size:11px;stroke-width:3px}
 .net .hubl{font:900 22px Archivo,"Noto Sans JP",sans-serif;font-stretch:72%}
 .net a:hover .nl,.net a:focus-visible .nl{text-decoration:underline}

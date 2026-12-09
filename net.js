@@ -106,6 +106,15 @@
     cap.className = 'netcap';
     box.appendChild(cap);
     let c = byId.get(centerId), prev = new Map(), anim = 0, lastW = 0;
+    // ゆらぎ（各点がゆっくり漂う）: マウスが図の上にある間と、図が画面外にある間は止める
+    let hover = false, visible = true, drift = null;
+    svg.addEventListener('pointerenter', () => { hover = true; });
+    svg.addEventListener('pointerleave', () => { hover = false; });
+    if (typeof IntersectionObserver === 'function') new IntersectionObserver((es, io) => {
+      if (!box.isConnected) { io.disconnect(); return; }
+      visible = es[0].isIntersecting;
+      if (visible && drift && !drift.raf) drift.raf = requestAnimationFrame(drift.tick);
+    }).observe(box);
     const capText = () => mode === 'explore'
       ? `Click a name to move the map · line weight = albums together`
       : `Line weight = albums recorded together · click a name to open their page`;
@@ -138,6 +147,7 @@
         const tag = i === 0 || mode === 'explore' && !(opt.canCenter ? opt.canCenter(id) : true) ? null : 'a';
         const a = tag ? el('a', {href: mode === 'page' ? href(path) : '#', class: 'nd ' + fam(inst)}, NG) : el('g', {class: 'nd hubn ' + fam(inst)}, NG);
         if (tag && mode === 'explore') a.setAttribute('role', 'button');
+        if (!i) el('circle', {r, class: 'ring'}, a);
         const ci = el('circle', {r}, a);
         const t = el('text', {class: i ? narrow ? 'nl sm' : 'nl' : 'nl hubl'}, a);
         t.textContent = name;
@@ -157,15 +167,19 @@
       cap.textContent = capText();
 
       // 位置を置く（中心が移ったときは、前の位置から動かす）
-      const place = q => {
+      // q: 移動の進み具合（0〜1。数値なら全員同じ、関数なら点ごと）、off: 揺らぎのずれ
+      const place = (q, off) => {
         const at = nodes.map((n, j) => {
-          const to = P[j], fr = from && (prev.get(n.gi) || from);
-          return fr ? {x: fr.x + (to.x - fr.x) * q, y: fr.y + (to.y - fr.y) * q} : to;
+          const to = P[j], fr = from && (prev.get(n.gi) || from), qq = typeof q === 'function' ? q(j) : q;
+          const p = fr ? {x: fr.x + (to.x - fr.x) * qq, y: fr.y + (to.y - fr.y) * qq} : {x: to.x, y: to.y};
+          if (off) { const d = off(j); p.x += d.x; p.y += d.y; }
+          return p;
         });
         lines.forEach(([l, a2, b2]) => { l.setAttribute('x1', at[a2].x.toFixed(1)); l.setAttribute('y1', at[a2].y.toFixed(1)); l.setAttribute('x2', at[b2].x.toFixed(1)); l.setAttribute('y2', at[b2].y.toFixed(1)); });
         nodes.forEach((n, j) => {
           const p = at[j];
           n.ci.setAttribute('cx', p.x.toFixed(1)); n.ci.setAttribute('cy', p.y.toFixed(1));
+          if (j === 0 && n.ci.previousSibling) { n.ci.previousSibling.setAttribute('cx', p.x.toFixed(1)); n.ci.previousSibling.setAttribute('cy', p.y.toFixed(1)); }
           if (j === 0) { n.t.setAttribute('x', p.x.toFixed(1)); n.t.setAttribute('y', (p.y + n.r + 18).toFixed(1)); n.t.setAttribute('text-anchor', 'middle'); }
           else if (narrow) { // スマホでは名前を点の下に置く（左右に余白を取れないため）
             n.t.setAttribute('x', p.x.toFixed(1)); n.t.setAttribute('y', (p.y + n.r + 13).toFixed(1)); n.t.setAttribute('text-anchor', 'middle');
@@ -178,10 +192,37 @@
         });
       };
       cancelAnimationFrame(anim);
+      if (drift) { cancelAnimationFrame(drift.raf); drift = null; }
+      // 揺らぎ: 点ごとに周期と位相を変える（番号から決めるので毎回同じ動き）。始めは振れ幅 0 から 1.5 秒かけて大きくする
+      const amp = narrow ? 3.5 : 6;
+      const off = (j, t, ramp) => {
+        const s1 = 0.55 + (nodes[j].gi * 37 % 23) / 60, s2 = 0.5 + (nodes[j].gi * 53 % 19) / 55, ph = nodes[j].gi * 1.7, A = (j ? amp : amp * .35) * ramp;
+        return {x: A * Math.sin(t * s1 + ph), y: A * Math.cos(t * s2 + ph * .7)};
+      };
+      const startDrift = () => {
+        if (reduce) return;
+        let t = 0, last = performance.now();
+        drift = {raf: 0, tick: now => {
+          if (!box.isConnected) { drift.raf = 0; return; } // 画面を書き換えて図が消えたら止める（1 ファイル版）
+          const dt = Math.min(.05, (now - last) / 1000); last = now;
+          if (!hover) t += dt;
+          place(1, j => off(j, t, Math.min(1, t / 1.5)));
+          drift.raf = visible ? requestAnimationFrame(drift.tick) : 0;
+          if (!visible) last = performance.now();
+        }};
+        drift.raf = requestAnimationFrame(drift.tick);
+      };
       if (from && !reduce) {
-        const t0 = performance.now(), step = now => { const q = Math.min(1, (now - t0) / 520); place(1 - (1 - q) ** 3); if (q < 1) anim = requestAnimationFrame(step); };
+        // 最初の表示: 中心から少しずつずらして広がる。中心が移ったとき: 前の位置から移動する
+        const enter = from === 'enter', dur = enter ? 700 : 520, gap = enter ? 40 : 0;
+        if (enter) from = {x: W / 2, y: H / 2};
+        const t0 = performance.now(), step = now => {
+          const el2 = now - t0, done = el2 >= dur + gap * nodes.length;
+          place(j => { const q = Math.max(0, Math.min(1, (el2 - gap * j) / dur)); return 1 - (1 - q) ** 3; });
+          if (!done) anim = requestAnimationFrame(step); else startDrift();
+        };
         place(0); anim = requestAnimationFrame(step);
-      } else place(1);
+      } else { place(1); startDrift(); }
       prev = new Map(nodes.map((n, j) => [n.gi, P[j]]));
     };
 
@@ -192,9 +233,9 @@
       if (opt.onCenter) opt.onCenter(g.n[c][0]);
     };
 
-    draw();
+    draw('enter');
     if (typeof ResizeObserver === 'function') {
-      const ro = new ResizeObserver(() => { if (Math.abs(Math.round(box.clientWidth) - lastW) > 24) draw(); });
+      const ro = new ResizeObserver(() => { if (!box.isConnected) { ro.disconnect(); return; } if (Math.abs(Math.round(box.clientWidth) - lastW) > 24) draw(); });
       ro.observe(box);
     }
     return {center: id => { if (byId.has(id) && byId.get(id) !== c) recenter(byId.get(id)); }};
