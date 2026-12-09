@@ -147,7 +147,7 @@
         const tag = i === 0 || mode === 'explore' && !(opt.canCenter ? opt.canCenter(id) : true) ? null : 'a';
         const a = tag ? el('a', {href: mode === 'page' ? href(path) : '#', class: 'nd ' + fam(inst)}, NG) : el('g', {class: 'nd hubn ' + fam(inst)}, NG);
         if (tag && mode === 'explore') a.setAttribute('role', 'button');
-        if (!i) el('circle', {r, class: 'ring'}, a);
+        const rings = i ? [] : [0, 1, 2].map(k => el('circle', {r, class: 'ring r' + k}, a)); // 中心の波紋（3 本を時間差で）
         const ci = el('circle', {r}, a);
         const t = el('text', {class: i ? narrow ? 'nl sm' : 'nl' : 'nl hubl'}, a);
         t.textContent = name;
@@ -162,7 +162,7 @@
         a.addEventListener('mouseenter', on); a.addEventListener('focus', on);
         a.addEventListener('mouseleave', off); a.addEventListener('blur', off);
         if (tag && mode === 'explore') a.addEventListener('click', ev => { ev.preventDefault(); recenter(gi); });
-        return {a, ci, t, r, i, gi};
+        return {a, ci, t, r, i, gi, rings};
       });
       cap.textContent = capText();
 
@@ -179,7 +179,7 @@
         nodes.forEach((n, j) => {
           const p = at[j];
           n.ci.setAttribute('cx', p.x.toFixed(1)); n.ci.setAttribute('cy', p.y.toFixed(1));
-          if (j === 0 && n.ci.previousSibling) { n.ci.previousSibling.setAttribute('cx', p.x.toFixed(1)); n.ci.previousSibling.setAttribute('cy', p.y.toFixed(1)); }
+          for (const rg of n.rings) { rg.setAttribute('cx', p.x.toFixed(1)); rg.setAttribute('cy', p.y.toFixed(1)); }
           if (j === 0) { n.t.setAttribute('x', p.x.toFixed(1)); n.t.setAttribute('y', (p.y + n.r + 18).toFixed(1)); n.t.setAttribute('text-anchor', 'middle'); }
           else if (narrow) { // スマホでは名前を点の下に置く（左右に余白を取れないため）
             n.t.setAttribute('x', p.x.toFixed(1)); n.t.setAttribute('y', (p.y + n.r + 13).toFixed(1)); n.t.setAttribute('text-anchor', 'middle');
