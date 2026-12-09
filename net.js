@@ -152,7 +152,7 @@
       });
       const nodes = e.ids.map((gi, i) => {
         const [id, name, inst, cnt, path] = g.n[gi];
-        const r = i ? Math.max(3.5, Math.min(10, 2.5 + Math.sqrt(cnt) * 1.3)) : narrow ? 11 : 14;
+        const r = i ? Math.max(3.5, Math.min(10, 2.5 + Math.sqrt(cnt) * 1.3)) : narrow ? 9 : 11.5;
         // 探索モードの中心はその人のページへのリンク、まわりは押すと中心が移る。ページの図の中心はリンクなし（今いるページ）
         const toPage = mode === 'page' ? i > 0 : i === 0;
         // ページの図の中心（今いるページの人）は、押すとページの先頭までなめらかに戻る
