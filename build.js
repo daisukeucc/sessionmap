@@ -179,7 +179,7 @@ const coRows = (list, max, sub) => `<div class="co">${list.map(([cid, n]) => `<a
 const list3 = arr => arr.slice(0, 6).join(', ') + (arr.length > 6 ? ', …' : '');
 
 // ---- 共演ネットワーク図 ----
-const netKey = `<div class="netkey"><span><i style="background:var(--red)"></i>Horns and voice</span><span><i style="background:var(--green)"></i>Piano, guitar and bass</span><span><i style="background:var(--mus)"></i>Drums and percussion</span></div>`;
+const netKey = `<div class="netkey"><span><i style="background:var(--red)"></i>Horns and voice</span><span><i style="background:var(--nblue)"></i>Piano, guitar and bass</span><span><i style="background:var(--mus)"></i>Drums and percussion</span></div>`;
 const netSection = id => hasNet(id) ? `<section class="band netb" id="map"><div class="in">
     <h2 class="disp">${esc(L('mapTitle'))} <small>${esc(L('mapSub', Math.min(14, GRAPH.a[GIX.get(id)].length)))}</small></h2>
     <div data-net="${esc(id)}" data-mode="page"></div>${netKey}
