@@ -26,7 +26,7 @@ node tools/mbimport.js album <release-group MBID>      # 1作だけ
 node tools/mbimport.js expand --limit 30 --max 5       # 参加者のうちリーダー作がまだ無い30人について、各5作
 node tools/mbimport.js sideman "Paul Chambers" --max 10  # 参加作（演奏者として記録された作品）を最大10作
 node tools/mbimport.js list mb/leaders-1.txt --max 15  # 一覧の人をまとめて取り込む（1行1人。--sideman で参加作）
-node tools/mbimport.js more --min 3 --limit 50 --max 10  # 登場3回以上の人（多い順に50人）のリーダー作を各10作追加
+node tools/mbimport.js more --min 3 --limit 50 --max 10  # 登場3回以上でリーダー作が10作未満の人（多い順に50人）のリーダー作を各10作追加
 node tools/mbimport.js build                           # キャッシュから data.mb.js を作り直す（通信なし）
 ```
 

@@ -6,7 +6,7 @@
 //   node tools/mbimport.js expand [--max 5] [--limit 30]    取り込んだ作品の参加者のうち、まだリーダー作が無い人の作品を追加
 //   node tools/mbimport.js sideman <名前か MBID> [--max 10]   参加作（演奏者として記録された作品）を最大 N 作追加
 //   node tools/mbimport.js list <ファイル> [--max 15] [--sideman]  一覧の人をまとめて取り込む（1行1人）
-//   node tools/mbimport.js more [--min 3] [--limit 50] [--max 10]  登場の多い人のリーダー作をさらに足す
+//   node tools/mbimport.js more [--min 3] [--limit 50] [--max 10] [--maxlead 10]  登場の多い人（リーダー作が maxlead 作未満）のリーダー作を足す
 //   node tools/mbimport.js build                            キャッシュから data.mb.js を作り直す（通信なし）
 //
 // - API は 1 秒に 1 回まで（MusicBrainz の規約）。応答は mb/cache/ に保存し、2 回目以降は通信しない
@@ -361,7 +361,10 @@ async function build() {
     const count = new Map();
     for (const r of window.DB.records) for (const p of [...r[4].split(','), ...r[5].split(';').map(x => x.split(':')[0])]) count.set(p, (count.get(p) || 0) + 1);
     const byId = Object.fromEntries(Object.entries(ids.artists).map(([m, id]) => [id, m]));
-    const todo = [...count].filter(([id, c]) => c >= opt('min', 3) && byId[id]).sort((a, b) => b[1] - a[1]).slice(0, opt('limit', 50));
+    // リーダー作がすでに --maxlead 作以上ある人（一括取り込み済みの人など）は飛ばす
+    const leadN = new Map();
+    for (const r of window.DB.records) for (const p of r[4].split(',')) leadN.set(p, (leadN.get(p) || 0) + 1);
+    const todo = [...count].filter(([id, c]) => c >= opt('min', 3) && byId[id] && (leadN.get(id) || 0) < opt('maxlead', 10)).sort((a, b) => b[1] - a[1]).slice(0, opt('limit', 50));
     console.log(`対象 ${todo.length} 人`);
     for (const [i, [id]] of todo.entries()) {
       console.log(`=== [${i + 1}/${todo.length}] ${window.DB.musicians[id]?.[0] || id}`);
