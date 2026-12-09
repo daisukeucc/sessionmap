@@ -13,7 +13,7 @@
    PICTURE the wall of generated sleeves for the current musician; on a record page, the sleeve drawn large beside its credits
    COLOUR AND TYPE white ground, black ink, cobalt / vermilion / mustard sleeve fields; Archivo condensed 900 + Noto Sans JP
    LAYOUT sticky bar (search + trail), name across the top, sleeve wall full width, then co-player bars; phone stacks */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#111111,#f1f0ec);--mute:light-dark(#62605a,#a3a19a);--line:light-dark(#e3e1da,#2c2d31);--soft:light-dark(#f4f3ee,#1b1c1f);--blue:#1d3fbf;--red:#e5412d;--mus:#f2b705}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#111111,#f1f0ec);--mute:light-dark(#62605a,#a3a19a);--line:light-dark(#e3e1da,#2c2d31);--soft:light-dark(#f4f3ee,#1b1c1f);--blue:#3f95c8;--red:#b64a97;--mus:#e2832e;--green:#83ad3c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
@@ -109,7 +109,7 @@ td a{font-weight:700}
 .role{display:inline-block;font:700 12px Archivo,sans-serif;background:var(--soft);padding:2px 8px;border-radius:99px;white-space:nowrap}
 .ldr{display:inline-block;margin-left:8px;font-size:12px;color:var(--red);font-weight:700}
 .ldr.mem{color:var(--blue)}
-:root[data-theme=dark] .ldr.mem{color:#8ea6ff}
+:root[data-theme=dark] .ldr.mem{color:var(--blue)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ldr.mem{color:#8ea6ff}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;font-size:14px}
 .chips>span{color:var(--mute);margin-right:4px}
@@ -171,7 +171,7 @@ footer{color:var(--mute);font-size:13px}
 .net .nd.dim{opacity:.16}
 .net .hubn{cursor:default}
 .net circle{stroke:none;stroke-width:1.5}
-:root{--npk:#b64a97;--nbl:#3f95c8;--ngr:#83ad3c;--nor:#e2832e}
+:root{--npk:var(--red);--nbl:var(--blue);--ngr:var(--green);--nor:var(--mus)}
 .net .f1 circle{fill:var(--npk)}.net .f2 circle{fill:var(--nbl)}.net .f4 circle{fill:var(--ngr)}.net .f3 circle{fill:var(--nor)}
 .net .nl{font:700 13px "Noto Sans JP",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .net .ring{fill:none!important;stroke:var(--ink);stroke-width:2;transform-box:fill-box;transform-origin:center;opacity:0;pointer-events:none}
