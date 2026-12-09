@@ -1,0 +1,31 @@
+# 参加作 第1弾（1行1人: MusicBrainz の artist MBID とタブ区切りの名前）
+b6ff4fd0-03ae-41a6-942e-7de13124b970	Paul Chambers
+57db3f59-9c58-4f68-a00e-e044666c4828	Ron Carter
+35a92228-a559-4235-99ee-bb92bb970e3e	Art Taylor
+d3f9352c-18e2-47a0-802c-13d821490e42	Wynton Kelly
+80d610fe-7771-4226-aa9b-950944791698	Hank Jones
+601e7466-eaf5-4a91-9909-ffd770b7e04a	Art Blakey
+d5ac66e4-ea5d-4ebb-9e0d-bed4063208e7	Elvin Jones
+53717b9b-62ab-4d83-94dd-e559164e10dc	Philly Joe Jones
+27613b78-1b9d-4ec3-9db5-fa0743465fdd	Herbie Hancock
+48eaf8a1-6e44-488c-a91a-736867f1ba50	Kenny Clarke
+2c090b57-5e9d-49c5-9b71-6f0a331cc1ca	Roy Haynes
+d8a1a9e8-295d-4999-9c70-0a4c8bdb36e8	Ray Brown
+0b6aea55-d855-4a33-ae08-b0280dd28684	Max Roach
+1f0cdc02-c8d5-4228-8227-37ec0c289b48	Charlie Haden
+006307bc-af41-4da1-aa11-b35a9c6f0316	Curtis Fuller
+f2d13d28-6f74-4dd5-b596-8bd0b6f67615	Jack DeJohnette
+c39a1eeb-e646-43e9-b984-4ffdc92b0241	Tommy Flanagan
+1789de4d-0f0c-4db9-b850-a823b945c883	Sam Jones
+53019232-166e-4788-8b13-23e60ffced44	Billy Higgins
+b59843a1-bb97-45f0-84b9-ff9017878cdd	Richard Davis
+59ae7a1a-f454-435b-8a5a-e327e692bb5a	Freddie Hubbard
+534362cd-66ed-45a8-9cba-b847dbf75b6f	Percy Heath
+561d854a-6a28-4aa7-8c99-323e6ce46c2a	Miles Davis
+026b096e-e024-42ab-82f3-107bddae77c2	Hank Mobley
+69f95e5c-4b34-4c8b-b8fe-c59f9296195a	Donald Byrd
+7ea233ad-c340-4f62-8678-dbad528aa58e	Dave Holland
+3f658e7f-4f44-4493-942c-ede5033bc6f7	Mal Waldron
+a85b66d2-34df-4d5a-8c0d-d585b8a14ce1	Kenny Burrell
+1e15c55f-e661-4910-9c0c-49a7b77b4d55	Louis Hayes
+d0cbf65a-541b-476a-996c-fe2cd264bbd0	Jimmy Cobb
