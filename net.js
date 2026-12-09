@@ -147,7 +147,7 @@
       // 点の縁をぼかすフィルター（図ごとに別の id）
       const fid = 'ndsoft' + (++softN);
       const flt = el('filter', {id: fid, x: '-60%', y: '-60%', width: '220%', height: '220%'}, el('defs', {}, svg));
-      el('feGaussianBlur', {stdDeviation: narrow ? 1 : 1.3}, flt);
+      el('feGaussianBlur', {stdDeviation: narrow ? .6 : .8}, flt);
       const max = Math.max(1, ...e.edges.map(x => x[2]));
       const LG = el('g', {class: 'lks'}, svg), NG = el('g', {class: 'nds'}, svg);
       const adj = e.ids.map(() => new Set());
