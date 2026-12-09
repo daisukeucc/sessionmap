@@ -121,7 +121,7 @@
       const W = Math.round(box.clientWidth) || 680, narrow = W < 600;
       // PC では、最初に開いた画面の下端に図が収まる高さにする（380〜600）
       const fit = () => { const top = box.getBoundingClientRect().top + scrollY; return innerHeight - top - 84; };
-      const H = Math.round(opt.height ? opt.height(W) : narrow ? W * 1.5 : Math.min(600, Math.max(380, Math.min(W * .58, fit()))));
+      let H = Math.round(opt.height ? opt.height(W) : narrow ? W * 1.5 : Math.min(600, Math.max(380, Math.min(W * .58, fit()))));
       lastW = W;
       const k = narrow ? 16 : opt.k || 22;
       const e = ego(g, c, k);
@@ -131,6 +131,12 @@
       const nEl = box.closest('section') && box.closest('section').querySelector('[data-netcount]');
       if (nEl) nEl.textContent = e.ids.length - 1;
       const P = layout(e, W, H, narrow ? {x: 46, y: 16, sx: 1.5} : {x: 150, y: 22});
+      // スマホは縦長に配置するので上下に空きが出やすい。名前が並ぶ範囲に合わせて図の上下を詰める
+      if (narrow && !opt.height) {
+        const ys = P.map(p => p.y), d = Math.max(0, Math.min(...ys) - 30);
+        P.forEach(p => { p.y -= d; });
+        H = Math.round(Math.min(H, Math.max(...ys) - d + 34));
+      }
       const LY = labelY(P, e.ids.map(gi => g.n[gi][1]), W);
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       svg.setAttribute('width', W);
