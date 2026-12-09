@@ -199,7 +199,7 @@ const artistBody = (id, home = false) => {
     ${native(m.native)}
     </div>
     <div class="stats"><div><b>${instKeys(m).map(k => INST[k] ? `<a href="${href(pI(k))}" title="${esc(instName(k))}">${esc(k)}</a>` : esc(k)).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div></div>
-    <div class="subrow"><div class="hmeta">${wikiTitle(id) ? `<a class="wiki" href="${esc(wikiUrl(wikiTitle(id)))}"${wikiLang(wikiTitle(id))[0] === 'en' ? ` data-wiki="${esc(wikiTitle(id))}"` : ` hreflang="${wikiLang(wikiTitle(id))[0]}"`} target="_blank" rel="noopener">Wikipedia</a>` : ''}${flags(m.cc)}</div>${m.groups.length ? `<div class="chips"><span>${esc(L('memberOf'))}</span>${m.groups.map(g => `<a href="${href(pG(g))}">${esc(G[g].name)} <small>${esc(G[g].members.find(p => p.id === id).years)}</small></a>`).join('')}</div>` : ''}</div>
+    <div class="subrow"><div class="hmeta">${flags(m.cc)}${wikiTitle(id) ? `<a class="wiki" href="${esc(wikiUrl(wikiTitle(id)))}"${wikiLang(wikiTitle(id))[0] === 'en' ? ` data-wiki="${esc(wikiTitle(id))}"` : ` hreflang="${wikiLang(wikiTitle(id))[0]}"`} target="_blank" rel="noopener">Wikipedia</a>` : ''}</div>${m.groups.length ? `<div class="chips"><span>${esc(L('memberOf'))}</span>${m.groups.map(g => `<a href="${href(pG(g))}">${esc(G[g].name)} <small>${esc(G[g].members.find(p => p.id === id).years)}</small></a>`).join('')}</div>` : ''}</div>
   </div></section>
   ${home ? '' : netSection(id)}
   <section class="band" id="lead"><div class="in">
