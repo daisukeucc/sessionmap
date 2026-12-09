@@ -7,7 +7,6 @@
 //     opt.href: path -> URL、opt.onCenter: 中心が変わったときに呼ぶ (id) => void
 (function (root) {
   const NS = 'http://www.w3.org/2000/svg';
-  let seq = 0; // 図ごとにグラデーションの id を分ける
 
   const build = (nodes, recs, K = 24) => {
     const ix = new Map(nodes.map((n, i) => [n.id, i]));
@@ -135,12 +134,6 @@
       svg.setAttribute('height', H);
       svg.setAttribute('aria-label', `${g.n[c][1]} and the ${e.ids.length - 1} musicians they recorded with most`);
       svg.innerHTML = '';
-      // 金属調の塗り（色は CSS 変数 --g1〜3 / --s1〜3 で、ライト・ダークに合わせる）
-      const uid = ++seq, defs = el('defs', {}, svg);
-      for (const [name, v] of [['gold', 'g'], ['silver', 's']]) {
-        const gr = el('linearGradient', {id: `sn-${name}-${uid}`, x1: 0, y1: 0, x2: 1, y2: 1}, defs);
-        [[0, 1], [.45, 2], [1, 3]].forEach(([o, k]) => el('stop', {offset: o, style: `stop-color:var(--${v}${k})`}, gr));
-      }
       const max = Math.max(1, ...e.edges.map(x => x[2]));
       const LG = el('g', {class: 'lks'}, svg), NG = el('g', {class: 'nds'}, svg);
       const adj = e.ids.map(() => new Set());
@@ -155,7 +148,7 @@
         const a = tag ? el('a', {href: mode === 'page' ? href(path) : '#', class: 'nd ' + fam(inst)}, NG) : el('g', {class: 'nd hubn ' + fam(inst)}, NG);
         if (tag && mode === 'explore') a.setAttribute('role', 'button');
         const rings = i ? [] : [0, 1, 2].map(k => el('circle', {r, class: 'ring r' + k}, a)); // 中心の波紋（3 本を時間差で）
-        const ci = el('circle', {r, style: `fill:url(#sn-${i ? 'silver' : 'gold'}-${uid})`}, a);
+        const ci = el('circle', {r}, a);
         const t = el('text', {class: i ? narrow ? 'nl sm' : 'nl' : 'nl hubl'}, a);
         t.textContent = name;
         const w0 = (e.edges.find(x => x[0] === 0 && x[1] === i) || [])[2] || 0;

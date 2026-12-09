@@ -161,8 +161,7 @@ footer{color:var(--mute);font-size:13px}
 .net .nd.dim{opacity:.16}
 .net .hubn{cursor:default}
 .net circle{stroke:var(--bg);stroke-width:1.5}
-.net{--gold:light-dark(#b38a17,#d4af37);--silver:light-dark(#8f969f,#c3c8cf);--g1:light-dark(#f6dc7c,#fff3b8);--g2:light-dark(#d1a52a,#e6bd45);--g3:light-dark(#7d5a06,#9a7410);--s1:light-dark(#e3e6ea,#ffffff);--s2:light-dark(#a4abb4,#cdd2d8);--s3:light-dark(#5d646d,#858d97)}
-.net .nd circle{fill:var(--silver)}.net .hubn circle{fill:var(--gold)}
+.net .f1 circle{fill:var(--red)}.net .f2 circle{fill:var(--blue)}.net .f3 circle{fill:var(--mus)}
 .net .nl{font:700 13px "Noto Sans JP",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .net .ring{fill:none!important;stroke:var(--ink);stroke-width:2;transform-box:fill-box;transform-origin:center;opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){.net .ring{animation:netring 3.6s ease-out infinite}.net .ring.r1{animation-delay:1.2s}.net .ring.r2{animation-delay:2.4s}}
@@ -172,6 +171,9 @@ footer{color:var(--mute);font-size:13px}
 .net a:hover .nl,.net a:focus-visible .nl{text-decoration:underline}
 .net a:focus{outline:none}.net a:focus-visible circle{stroke:var(--ink)}
 .netcap{margin:4px 0 0;font-size:13px;color:var(--mute);min-height:1.6em}
+.netkey{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mute)}
+.netkey span{white-space:nowrap}
+.netkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .netb h2 small,.hero small{font:400 14px "Noto Sans JP",sans-serif;color:var(--mute);letter-spacing:0}
 .hero{padding-bottom:8px}
 .hgrid{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:8px 32px;align-items:start}
@@ -185,8 +187,9 @@ footer{color:var(--mute);font-size:13px}
 .here .go:hover{opacity:.85}
 .here .back{margin-left:8px;font:inherit;font-size:14px;padding:9px 12px;border-radius:6px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .here .back[hidden]{display:none}
+.hero .netkey{margin-top:18px;flex-direction:column}
 .hhead{grid-column:1;grid-row:1}.hpanel{grid-column:1;grid-row:2}.hgrid>.net{grid-column:2;grid-row:1/span 2}
-@media (max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}.hhead,.hpanel,.hgrid>.net{grid-row:auto;grid-column:auto}.hero .lede{max-width:none;margin-bottom:0}}
+@media (max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}.hhead,.hpanel,.hgrid>.net{grid-row:auto;grid-column:auto}.hero .lede{max-width:none;margin-bottom:0}.hero .netkey{flex-direction:row}}
 </style>
 </head>
 <body>
@@ -389,9 +392,10 @@ const INSTS = Object.keys(INST).filter(k => playersOf(k).length);
 
 
 // ---- 画面 ----
+const netKey = `<div class="netkey"><span><i style="background:var(--red)"></i>Horns and voice</span><span><i style="background:var(--blue)"></i>Piano, guitar and bass</span><span><i style="background:var(--mus)"></i>Drums and percussion</span></div>`;
 const netSection = id => hasNet(id) ? `<section class="band netb" id="map"><div class="in">
     <h2 class="disp">${esc(L('mapTitle'))} <small>${esc(L('mapSub', Math.min(14, GRAPH.a[GIX.get(id)].length)))}</small></h2>
-    <div data-net="${esc(id)}" data-mode="page"></div>
+    <div data-net="${esc(id)}" data-mode="page"></div>${netKey}
   </div></section>` : '';
 const heroView = () => `<section class="band hero"><div class="in hgrid">
   <div class="hhead">
@@ -401,6 +405,7 @@ const heroView = () => `<section class="band hero"><div class="in hgrid">
   <div data-net="${esc(ROOT)}" data-mode="explore"></div>
   <div class="hpanel">
     <div class="here"><div class="k">${esc(L('mapCenter'))}</div><h2 class="disp nm" id="here-nm">${esc(M[ROOT].name)}</h2><p class="sub" id="here-sub">${esc(M[ROOT].inst.split(/,\s*/)[0])} · ${esc(L('worksShort', recsOf(ROOT).length))}</p><a class="go" id="here-go" href="#a-${esc(ROOT)}">${esc(L('openPage'))}</a><button class="back" id="here-back" type="button" hidden>${esc(L('mapBack'))}</button></div>
+    ${netKey}
   </div>
 </div></section>`;
 // 図を描く（画面を書き換えたあとに呼ぶ）
