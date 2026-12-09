@@ -161,7 +161,7 @@ footer{color:var(--mute);font-size:13px}
 .net .nd.dim{opacity:.16}
 .net .hubn{cursor:default}
 .net circle{stroke:var(--bg);stroke-width:1.5}
-.net .f1 circle{fill:var(--red)}.net .f2 circle{fill:var(--blue)}.net .f3 circle{fill:var(--mus)}
+.net .f1 circle{fill:var(--red)}.net .f2 circle{fill:var(--green)}.net .f3 circle{fill:var(--mus)}
 .net .nl{font:700 13px "Noto Sans JP",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .net .ring{fill:none!important;stroke:var(--ink);stroke-width:2;transform-box:fill-box;transform-origin:center;opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){.net .ring{animation:netring 3.6s ease-out infinite}.net .ring.r1{animation-delay:1.2s}.net .ring.r2{animation-delay:2.4s}}
@@ -171,6 +171,7 @@ footer{color:var(--mute);font-size:13px}
 .net a:hover .nl,.net a:focus-visible .nl{text-decoration:underline}
 .net a:focus{outline:none}.net a:focus-visible circle{stroke:var(--ink)}
 .netcap{margin:4px 0 0;font-size:13px;color:var(--mute);min-height:1.6em}
+:root{--green:light-dark(#1f8a4c,#2fb36a)}
 .netkey{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mute)}
 .netkey span{white-space:nowrap}
 .netkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
@@ -392,7 +393,7 @@ const INSTS = Object.keys(INST).filter(k => playersOf(k).length);
 
 
 // ---- 画面 ----
-const netKey = `<div class="netkey"><span><i style="background:var(--red)"></i>Horns and voice</span><span><i style="background:var(--blue)"></i>Piano, guitar and bass</span><span><i style="background:var(--mus)"></i>Drums and percussion</span></div>`;
+const netKey = `<div class="netkey"><span><i style="background:var(--red)"></i>Horns and voice</span><span><i style="background:var(--green)"></i>Piano, guitar and bass</span><span><i style="background:var(--mus)"></i>Drums and percussion</span></div>`;
 const netSection = id => hasNet(id) ? `<section class="band netb" id="map"><div class="in">
     <h2 class="disp">${esc(L('mapTitle'))} <small>${esc(L('mapSub', Math.min(14, GRAPH.a[GIX.get(id)].length)))}</small></h2>
     <div data-net="${esc(id)}" data-mode="page"></div>${netKey}
