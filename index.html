@@ -51,6 +51,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .trail a:hover{color:var(--bg)}
 .trail .now{color:var(--mus);font-weight:700}
 .trail i{flex:none;font-style:normal;opacity:.45}
+.trail:empty{display:none}
 .top{padding-top:clamp(14px,2.2vw,30px);padding-bottom:8px}
 .where{color:var(--mute);font-size:15px;margin:0 0 6px}
 .where a{color:var(--ink)}
@@ -233,7 +234,7 @@ const I18N = {
     instrument: 'Instrument', instruments: 'Instruments', otherInst: 'Other instruments', instNote: n => `${pl(n, 'musician')} · number = albums in DB`,
     tInst: n => `${n} – Jazz Musicians`, dInst: (n, c, names) => `${pl(c, 'jazz musician')} listed under ${n} in SessionMap: ${names}.`,
     switchTo: '日本語', switchLabel: '日本語に切り替え',
-    search: 'Search musicians, albums, songs', searchLabel: 'Search', index: 'Index', trail: 'Your path',
+    search: 'Search musicians, albums, songs', searchLabel: 'Search', index: 'Index', home: 'Home', trail: 'Your path',
     footer: 'Data: hand-entered entries plus personnel and tracklists from MusicBrainz (CC0). Click any name, album or song to follow album → players → their albums, and on.',
     inst: 'Instruments', leadWorks: 'As leader', groupWorks: 'With groups', sideWorks: 'As sideman', coPlayers: 'Played with', memberOf: 'Groups',
     nAlbums: n => pl(n, 'album'), asMember: 'as a member',
@@ -673,7 +674,10 @@ const drawTrail = cur => {
   trail = trail.slice(-14);
   try { sessionStorage.setItem('trail', JSON.stringify(trail)); } catch (e) {}
   const el = document.getElementById('trail');
-  el.innerHTML = trail.map(k => k === cur ? `<span class="now">${esc(label(k))}</span>` : `<a href="#${esc(k)}">${esc(label(k))}</a>`).join('<i>&gt;</i>');
+  // 先頭にはいつも Home を置く（TOP＝起点のアーティストのページでは何も出さない）
+  const top = 'a-' + ROOT, onTop = !location.hash.slice(1) || cur === top;
+  const items = onTop ? [] : trail.filter(k => k !== top).map(k => k === cur ? `<span class="now">${esc(label(k))}</span>` : `<a href="#${esc(k)}">${esc(label(k))}</a>`);
+  el.innerHTML = onTop ? '' : [`<a href="#">${esc(L('home'))}</a>`, ...items].join('<i>&gt;</i>');
   el.scrollLeft = el.scrollWidth;
 };
 

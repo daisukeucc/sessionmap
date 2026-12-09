@@ -468,7 +468,7 @@ ${json}
       </form>
       <nav class="nav"><span id="cst"></span><a href="${href('list.html')}">${esc(L('index'))}</a></nav>
     </div>
-    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-k="${esc(p)}" data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${lead ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}></div>
+    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-top="${esc(pA(ROOT))}" data-k="${esc(p)}" data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${lead ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}></div>
   </div>
 </header>
 <main>${body}</main>

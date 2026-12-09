@@ -3,7 +3,7 @@
 {
 const H = document.documentElement, root = H.dataset.root || '', lang = 'en';
 const T = {
-  en: {index: 'Index',notFound: 'No matches', coverSearching: 'Searching for cover art…', coverNone: 'No cover art found (generated sleeve shown)', coverFrom: 'Cover art: ', coverLoading: n => `Loading covers ${n}`, coverBlocked: 'Cover art is unavailable here'}
+  en: {index: 'Index', home: 'Home',notFound: 'No matches', coverSearching: 'Searching for cover art…', coverNone: 'No cover art found (generated sleeve shown)', coverFrom: 'Cover art: ', coverLoading: n => `Loading covers ${n}`, coverBlocked: 'Cover art is unavailable here'}
 };
 const L = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -31,7 +31,10 @@ if (tr) {
   t = t.slice(-14);
   try { sessionStorage.setItem('trail2', JSON.stringify(t)); } catch (e) {}
   const name = x => x.k === 'list.html' ? L('index') : x.l;
-  tr.innerHTML = t.map(x => x.k === k ? `<span class="now">${esc(name(x))}</span>` : `<a href="${esc(go(x.k))}">${esc(name(x))}</a>`).join('<i>&gt;</i>');
+  // 先頭にはいつも Home を置く（TOP＝起点のアーティストのページでは何も出さない）
+  const top = tr.dataset.top || '', onTop = tr.dataset.home === '1' || k === top;
+  const items = t.filter(x => x.k !== top).map(x => x.k === k ? `<span class="now">${esc(name(x))}</span>` : `<a href="${esc(go(x.k))}">${esc(name(x))}</a>`);
+  tr.innerHTML = onTop ? '' : [`<a href="${esc(go('index.html'))}">${esc(L('home'))}</a>`, ...items].join('<i>&gt;</i>');
   tr.scrollLeft = tr.scrollWidth;
 }
 
