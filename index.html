@@ -674,10 +674,10 @@ const drawTrail = cur => {
   trail = trail.slice(-14);
   try { sessionStorage.setItem('trail', JSON.stringify(trail)); } catch (e) {}
   const el = document.getElementById('trail');
-  // 先頭にはいつも Home を置く（TOP＝起点のアーティストのページでは何も出さない）
+  // 先頭にはいつも Home を置く（TOP＝起点のアーティストのページでは名前だけ）
   const top = 'a-' + ROOT, onTop = !location.hash.slice(1) || cur === top;
-  const items = onTop ? [] : trail.filter(k => k !== top).map(k => k === cur ? `<span class="now">${esc(label(k))}</span>` : `<a href="#${esc(k)}">${esc(label(k))}</a>`);
-  el.innerHTML = onTop ? '' : [`<a href="#">${esc(L('home'))}</a>`, ...items].join('<i>&gt;</i>');
+  const items = trail.map(k => k === cur ? `<span class="now">${esc(label(k))}</span>` : `<a href="#${esc(k)}">${esc(label(k))}</a>`);
+  el.innerHTML = (onTop ? items : [`<a href="#">${esc(L('home'))}</a>`, ...items]).join('<i>&gt;</i>');
   el.scrollLeft = el.scrollWidth;
 };
 

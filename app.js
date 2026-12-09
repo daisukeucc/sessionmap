@@ -31,10 +31,10 @@ if (tr) {
   t = t.slice(-14);
   try { sessionStorage.setItem('trail2', JSON.stringify(t)); } catch (e) {}
   const name = x => x.k === 'list.html' ? L('index') : x.l;
-  // 先頭にはいつも Home を置く（TOP＝起点のアーティストのページでは何も出さない）
+  // 先頭にはいつも Home を置く（TOP＝起点のアーティストのページでは名前だけ）
   const top = tr.dataset.top || '', onTop = tr.dataset.home === '1' || k === top;
-  const items = t.filter(x => x.k !== top).map(x => x.k === k ? `<span class="now">${esc(name(x))}</span>` : `<a href="${esc(go(x.k))}">${esc(name(x))}</a>`);
-  tr.innerHTML = onTop ? '' : [`<a href="${esc(go('index.html'))}">${esc(L('home'))}</a>`, ...items].join('<i>&gt;</i>');
+  const items = t.map(x => x.k === k ? `<span class="now">${esc(name(x))}</span>` : `<a href="${esc(go(x.k))}">${esc(name(x))}</a>`);
+  tr.innerHTML = (onTop ? items : [`<a href="${esc(go('index.html'))}">${esc(L('home'))}</a>`, ...items]).join('<i>&gt;</i>');
   tr.scrollLeft = tr.scrollWidth;
 }
 
