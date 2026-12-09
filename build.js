@@ -284,7 +284,7 @@ const countryBody = c => {
   <section class="band top"><div class="in">
     <p class="where">${esc(L('countryWord'))}</p>
     <div class="nameline"><h1 class="disp">${esc(cName(c))}</h1>${flagImg(c, 'big')}</div>
-    <div class="stats">${stat(ps.length, 'musicians')}${stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums')}</div>
+    <div class="stats">${stat(ps.length, 'musicians')}</div>
   </div></section>
   <section class="band"><div class="in">
     <h2 class="disp">${esc(L('musicians'))} <small>${esc(L('countryNote', ps.length))}</small></h2>
