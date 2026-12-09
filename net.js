@@ -106,10 +106,8 @@
     cap.className = 'netcap';
     box.appendChild(cap);
     let c = byId.get(centerId), prev = new Map(), anim = 0, lastW = 0;
-    // ゆらぎ（各点がゆっくり漂う）: マウスが図の上にある間と、図が画面外にある間は止める
-    let hover = false, visible = true, drift = null;
-    svg.addEventListener('pointerenter', () => { hover = true; });
-    svg.addEventListener('pointerleave', () => { hover = false; });
+    // ゆらぎ（各点がゆっくり漂う）: 図が画面外にある間は止める
+    let visible = true, drift = null;
     if (typeof IntersectionObserver === 'function') new IntersectionObserver((es, io) => {
       if (!box.isConnected) { io.disconnect(); return; }
       visible = es[0].isIntersecting;
@@ -207,7 +205,7 @@
         drift = {raf: 0, tick: now => {
           if (!box.isConnected) { drift.raf = 0; return; } // 画面を書き換えて図が消えたら止める（1 ファイル版）
           const dt = Math.min(.05, (now - last) / 1000); last = now;
-          if (!hover) t += dt;
+          t += dt;
           place(1, j => off(j, t, Math.min(1, t / 1.5)));
           drift.raf = visible ? requestAnimationFrame(drift.tick) : 0;
           if (!visible) last = performance.now();
