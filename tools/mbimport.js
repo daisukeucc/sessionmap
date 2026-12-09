@@ -7,7 +7,8 @@
 //   node tools/mbimport.js sideman <名前か MBID> [--max 10]   参加作（演奏者として記録された作品）を最大 N 作追加
 //   node tools/mbimport.js list <ファイル> [--max 15] [--sideman]  一覧の人をまとめて取り込む（1行1人）
 //   node tools/mbimport.js more [--min 3] [--limit 50] [--max 10] [--maxlead 10]  登場の多い人（リーダー作が maxlead 作未満）のリーダー作を足す
-//   node tools/mbimport.js build                            キャッシュから data.mb.js を作り直す（通信なし）
+//   node tools/mbimport.js daily [--people 8] [--minutes 300]  毎日の自動取り込み（mb/queue.txt の先頭から。空なら登場の多い人を自動で選ぶ）
+//   node tools/mbimport.js build                            キャッシュから data.mb.js を作り直す（キャッシュに無い分だけ通信）
 //
 // - API は 1 秒に 1 回まで（MusicBrainz の規約）。応答は mb/cache/ に保存し、2 回目以降は通信しない
 // - 取り込む作品の一覧は mb/albums.json、MBID とサイト内 id の対応は mb/ids.json（どちらもコミットする）
@@ -33,10 +34,13 @@ const norm = s => String(s).toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N
 
 // ---- 通信（キャッシュ付き・1 秒 1 回・混雑時は待って再試行）----
 let last = 0;
+// --minutes N: 起動から N 分を過ぎたら新しい通信をせずに止める（GitHub Actions の時間制限対策）
+const DEADLINE = process.argv.includes('--minutes') ? Date.now() + +process.argv[process.argv.indexOf('--minutes') + 1] * 60000 : 0;
 const cacheFile = url => path.join(CACHE, url.replace(/^https:\/\/[^/]+\//, '').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 200) + '.json');
 async function get(url) {
   const f = cacheFile(url);
   if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, 'utf8'));
+  if (DEADLINE && Date.now() > DEADLINE) throw Object.assign(new Error('時間切れ（続きは次回。取得済みの応答はキャッシュに残る）'), {timeup: true});
   for (let i = 0; i < 8; i++) {
     const wait = last + 1100 - Date.now();
     if (wait > 0) await sleep(wait);
@@ -179,6 +183,7 @@ async function addSideman(mbid, max, albums) {
 const latinName = a => /[a-z]/i.test(a.name) || !/[a-z]/i.test(a['sort-name'] || '') ? a.name : a['sort-name'].split(/,\s*/).reverse().join(' ');
 
 // ---- data.mb.js の生成（キャッシュだけを使う）----
+let lastMissingFlags = [];
 async function build() {
   global.window = globalThis;
   for (const f of ['data.js', 'tracks.js']) delete require.cache[require.resolve(path.join(ROOT, f))];
@@ -323,7 +328,24 @@ async function build() {
 `;
   fs.writeFileSync(OUT, js);
   console.log(`data.mb.js: 作品 ${out.records.length}、ミュージシャン ${Object.keys(out.musicians).length}、グループ ${Object.keys(groups).length}`);
+  lastMissingFlags = [...missingFlags];
   if (missingFlags.size) console.log(`国旗が無いので国籍を空にした国: ${[...missingFlags].join(', ')}（flags/ に flag-icons の SVG を足して build し直すと入ります）`);
+}
+
+// 登場回数が min 回以上で、リーダー作が maxlead 作未満の人（登場の多い順）
+function candidates(min, maxlead) {
+  const ids = readJson(IDS, {artists: {}});
+  global.window = globalThis;
+  require(path.join(ROOT, 'data.js')); require(path.join(ROOT, 'tracks.js'));
+  if (fs.existsSync(OUT)) require(OUT);
+  const count = new Map(), leadN = new Map();
+  for (const r of window.DB.records) {
+    for (const p of [...r[4].split(','), ...r[5].split(';').map(x => x.split(':')[0])]) count.set(p, (count.get(p) || 0) + 1);
+    for (const p of r[4].split(',')) leadN.set(p, (leadN.get(p) || 0) + 1);
+  }
+  const byId = Object.fromEntries(Object.entries(ids.artists).map(([m, id]) => [id, m]));
+  return [...count].filter(([id, c]) => c >= min && byId[id] && (leadN.get(id) || 0) < maxlead).sort((a, b) => b[1] - a[1])
+    .map(([id]) => ({mbid: byId[id], name: window.DB.musicians[id]?.[0] || id}));
 }
 
 // ---- 入口 ----
@@ -354,22 +376,57 @@ async function build() {
     }
   } else if (cmd === 'more') {
     // 登場回数が --min 回以上の人（多い順に --limit 人）のリーダー作を、さらに最大 --max 作ずつ足す
-    const ids = readJson(IDS, {artists: {}});
-    global.window = globalThis;
-    require(path.join(ROOT, 'data.js')); require(path.join(ROOT, 'tracks.js'));
-    if (fs.existsSync(OUT)) require(OUT);
-    const count = new Map();
-    for (const r of window.DB.records) for (const p of [...r[4].split(','), ...r[5].split(';').map(x => x.split(':')[0])]) count.set(p, (count.get(p) || 0) + 1);
-    const byId = Object.fromEntries(Object.entries(ids.artists).map(([m, id]) => [id, m]));
-    // リーダー作がすでに --maxlead 作以上ある人（一括取り込み済みの人など）は飛ばす
-    const leadN = new Map();
-    for (const r of window.DB.records) for (const p of r[4].split(',')) leadN.set(p, (leadN.get(p) || 0) + 1);
-    const todo = [...count].filter(([id, c]) => c >= opt('min', 3) && byId[id] && (leadN.get(id) || 0) < opt('maxlead', 10)).sort((a, b) => b[1] - a[1]).slice(0, opt('limit', 50));
+    const todo = candidates(opt('min', 3), opt('maxlead', 10)).slice(0, opt('limit', 50));
     console.log(`対象 ${todo.length} 人`);
-    for (const [i, [id]] of todo.entries()) {
-      console.log(`=== [${i + 1}/${todo.length}] ${window.DB.musicians[id]?.[0] || id}`);
-      try { await addArtist(byId[id], opt('max', 10), albums); save(); } catch (e) { console.log(`  （飛ばしました: ${e.message}）`); }
+    for (const [i, {mbid, name}] of todo.entries()) {
+      console.log(`=== [${i + 1}/${todo.length}] ${name}`);
+      try { await addArtist(mbid, opt('max', 10), albums); save(); } catch (e) { console.log(`  （飛ばしました: ${e.message}）`); }
     }
+  } else if (cmd === 'daily') {
+    // mb/queue.txt（1行1人: 「MBID か名前<TAB>注記」、参加作なら行頭に「sideman 」）の先頭から --people 人。
+    // 足りない分は、登場の多い人（リーダー作が10作未満で、まだ daily で扱っていない人）を自動で選ぶ。
+    // 扱った人は mb/done.json に記録し、二度選ばない
+    const QUEUE = path.join(MB, 'queue.txt'), DONE = path.join(MB, 'done.json');
+    const done = readJson(DONE, []), doneSet = new Set(done);
+    const people = opt('people', 8);
+    const qLines = fs.existsSync(QUEUE) ? fs.readFileSync(QUEUE, 'utf8').split('\n') : [];
+    const todo = [];
+    for (const [i, l] of qLines.entries()) {
+      if (!l.trim() || l.startsWith('#')) continue;
+      const side = /^sideman\s+/.test(l), [q, note = ''] = l.replace(/^sideman\s+/, '').split('\t');
+      todo.push({q: q.trim(), name: note || q, side, line: i});
+    }
+    // 自動で選んだ人は、新しい作品が無ければ（取り込み済みなど）数に入れず次の人へ
+    for (const c of candidates(3, 10)) if (!doneSet.has(c.mbid)) todo.push({q: c.mbid, name: c.name, side: false, auto: true});
+    const finished = new Set();
+    let added = 0;
+    for (const t of todo) {
+      if (added >= people) break;
+      console.log(`=== [${added + 1}/${people}] ${t.name}${t.side ? '（参加作）' : ''}`);
+      try {
+        const id = await resolveArtist(t.q);
+        const n = t.side ? await addSideman(id, opt('max', 10), albums) : await addArtist(id, opt('max', 10), albums);
+        save(); console.log(`${n} 作を追加`);
+        done.push(id);
+        if (n || !t.auto) added++;
+      } catch (e) {
+        if (e.timeup) { save(); console.log(`  ${e.message}`); break; }
+        console.log(`  （飛ばしました: ${e.message}）`);
+      }
+      if (t.line !== undefined) finished.add(t.line);
+    }
+    writeJson(DONE, done);
+    if (finished.size) fs.writeFileSync(QUEUE, qLines.filter((_, i) => !finished.has(i)).join('\n'));
+    await build();
+    // 国旗の無い国は flag-icons から取ってきて作り直す（取れない国はそのまま）
+    const miss = lastMissingFlags.filter(c => !fs.existsSync(path.join(ROOT, 'flags', c.toLowerCase() + '.svg')));
+    let got = 0;
+    for (const c of miss) {
+      const res = await fetch(`https://raw.githubusercontent.com/lipis/flag-icons/main/flags/4x3/${c.toLowerCase()}.svg`).catch(() => null);
+      if (res && res.ok) { fs.writeFileSync(path.join(ROOT, 'flags', c.toLowerCase() + '.svg'), await res.text()); got++; }
+    }
+    if (got) await build();
+    return;
   } else if (cmd === 'album' && arg) {
     await addAlbum(arg, albums); save();
   } else if (cmd === 'expand') {
@@ -388,7 +445,7 @@ async function build() {
       await addArtist(byId[id], opt('max', 5), albums); save();
     }
   } else if (cmd !== 'build') {
-    console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(0, 11).join('\n'));
+    console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(0, 12).join('\n'));
     process.exit(1);
   }
   await build();

@@ -27,7 +27,8 @@ node tools/mbimport.js expand --limit 30 --max 5       # 参加者のうちリ�
 node tools/mbimport.js sideman "Paul Chambers" --max 10  # 参加作（演奏者として記録された作品）を最大10作
 node tools/mbimport.js list mb/leaders-1.txt --max 15  # 一覧の人をまとめて取り込む（1行1人。--sideman で参加作）
 node tools/mbimport.js more --min 3 --limit 50 --max 10  # 登場3回以上でリーダー作が10作未満の人（多い順に50人）のリーダー作を各10作追加
-node tools/mbimport.js build                           # キャッシュから data.mb.js を作り直す（通信なし）
+node tools/mbimport.js daily --people 8 --minutes 300  # 毎日の自動取り込み（下の「毎日の自動取り込み」）
+node tools/mbimport.js build                           # キャッシュから data.mb.js を作り直す（キャッシュに無い分だけ通信）
 ```
 
 - API は1秒に1回までなので、1作あたり2〜4秒かかる。応答は `mb/cache/` に保存し、2回目以降は通信しない
@@ -40,6 +41,17 @@ node tools/mbimport.js build                           # キャッシュから d
 - Wikipedia へのリンクは MusicBrainz / Wikidata に英語版の記事があるときだけ付ける
 - 連絡先を User-Agent に入れるときは `MB_CONTACT=連絡先 node tools/mbimport.js ...`（MusicBrainz の推奨）
 - `index.html`（1ファイル版）も `data.mb.js` を読み込む。アーティファクトを更新するときは `data.mb.js` と、増えた国旗も一緒に publish する
+
+## 毎日の自動取り込み
+
+`.github/workflows/daily-import.yml` が毎日 3:00（日本時間）に `node tools/mbimport.js daily` を実行し、`node build.js` と検査に通ったら `main` に push する（Cloudflare が自動で公開し直す）。
+
+- 1日あたり8人分（各最大10作）。`mb/queue.txt` に書いた人を先に扱い、空なら登場回数の多い人（リーダー作10作未満）を自動で選ぶ。扱った人は `mb/done.json` に記録して二度選ばない
+- 参加作を足したい人は `mb/queue.txt` に `sideman <MBID>\t<名前>` と書く
+- 応答キャッシュは Actions のキャッシュに保存する。初回はキャッシュが空なので作り直しに数日かかり、その間は時間切れ（`--minutes`）で公開しない
+- 国旗の無い国は flag-icons から自動で取ってくる。同じ人の表記ゆれ（「同じ人かも」）は自動では直さないので、ときどき Actions のログを見て `mb/ids.json` で直す
+- 手元で作業する前に `git pull` する（自動取り込みのコミットが増えているため）
+- 手動で動かすときは GitHub の Actions タブ → Daily import → Run workflow
 
 ## 生成
 
@@ -61,7 +73,7 @@ SITE_URL=https://your.domain node build.js
 node tools/checksite.js dist
 ```
 
-リンク切れ・SEO用のタグ・JSON-LD の書式・タイトルや説明文の重複を検査します。
+リンク切れ・SEO用のタグ・JSON-LD の書式・タイトルや説明文の重複を検査します。リンク切れ・タグ抜け・JSON-LD の誤り・タイトルの重複があると終了コード1で終わります（自動取り込みはこのとき公開しない）。
 
 ## 公開
 

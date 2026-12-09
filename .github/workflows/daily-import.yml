@@ -1,0 +1,68 @@
+# 毎日 MusicBrainz から作品を少しずつ取り込み、検査に通ったら main に push する（push で Cloudflare が公開し直す）
+# - 取り込む人: mb/queue.txt の先頭から。空なら登場の多い人を自動で選ぶ（tools/mbimport.js daily）
+# - 応答キャッシュ（mb/cache）は Actions のキャッシュに保存して次回に使う。初回はキャッシュが空なので、
+#   作り直しに数日かかる（その間は時間切れで公開せず、キャッシュだけ貯める）
+# - 手動実行: GitHub の Actions タブ → Daily import → Run workflow
+name: Daily import
+
+on:
+  schedule:
+    - cron: '0 18 * * *' # 毎日 3:00（日本時間）
+  workflow_dispatch:
+    inputs:
+      people:
+        description: 取り込む人数
+        default: '8'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+
+      - name: Restore MusicBrainz cache
+        uses: actions/cache/restore@v5
+        with:
+          path: mb/cache
+          key: mb-cache-${{ github.run_id }}
+          restore-keys: mb-cache-
+
+      - name: Import
+        id: import
+        env:
+          MB_CONTACT: https://github.com/${{ github.repository }}
+        run: node tools/mbimport.js daily --people "${{ inputs.people || '8' }}" --minutes 300
+
+      - name: Build and check
+        run: |
+          node build.js
+          node tools/checksite.js dist
+
+      - name: Commit and push
+        run: |
+          git add data.mb.js mb/albums.json mb/ids.json mb/done.json mb/queue.txt flags
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "MusicBrainz から自動取り込み（$(node -e "global.window=globalThis;require('./data.js');require('./tracks.js');require('./data.mb.js');console.log('作品 '+DB.records.length+'・ミュージシャン '+Object.keys(DB.musicians).length)")）"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+
+      - name: Save MusicBrainz cache
+        if: always()
+        uses: actions/cache/save@v5
+        with:
+          path: mb/cache
+          key: mb-cache-${{ github.run_id }}

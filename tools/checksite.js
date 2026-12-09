@@ -18,3 +18,6 @@ console.log(`html files ${files.length}, broken links ${broken}, missing tags ${
 console.log(`duplicate titles ${[...titles].filter(x => x[1] > 1).length}, duplicate descriptions ${[...descs].filter(x => x[1] > 1).length}`);
 console.log(`avg page ${(sizes.reduce((a, b) => a + b, 0) / sizes.length / 1024).toFixed(1)} KB, max ${(Math.max(...sizes) / 1024).toFixed(1)} KB`);
 const sm = fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8'); console.log('sitemap urls', (sm.match(/<loc>/g) || []).length);
+// 自動取り込み（GitHub Actions）ではこの終了コードで公開を止める
+const dupTitles = [...titles].filter(x => x[1] > 1).length;
+if (broken || missing || ldErr || dupTitles) { console.log('NG: 公開しないでください'); process.exit(1); }
