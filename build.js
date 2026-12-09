@@ -1,0 +1,558 @@
+// 静的サイト生成: node build.js   （公開先URLは SITE_URL=https://your.domain node build.js）
+// data.js / tracks.js から、ミュージシャン・作品・グループ・曲ごとのHTMLを dist/ に書き出す。
+// 英語のみ。各ページに canonical・構造化データ（JSON-LD）を付け、sitemap.xml も出力する。
+// 販売リンクだけは、ブラウザが日本語設定なら日本のお店に切り替える（app.js）。
+const fs = require('fs');
+const path = require('path');
+const P = path.posix;
+
+const SITE = (process.env.SITE_URL || 'https://example.com').replace(/\/$/, '');
+const OUT = path.join(__dirname, 'dist');
+global.window = globalThis;
+require('./data.js'); require('./tracks.js'); require('./covers.js');
+const D = window.DB;
+const ROOT = 'miles'; // TOPページに出すミュージシャン兼「何ステップ」の起点
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const slugify = s => s.replace(/['’]/g, '').replace(/&/g, ' and ').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const isoDur = s => s ? `PT${Math.floor(s / 60)}M${s % 60}S` : undefined;
+
+// ---- 文言 ----
+const I18N = {
+  en: {
+    search: 'Search musicians, albums, songs', searchLabel: 'Search', index: 'Index', switchTo: '日本語', switchLabel: '日本語', trail: 'Your path',
+    footer: 'Sample data: hand-entered, selected albums and key personnel only; tracklists from iTunes / MusicBrainz. Click any name, album or song to follow album → players → their albums, and on.',
+    // TOPページの検索結果向け説明文（meta description）にだけ使う
+    intro: 'A jazz discography you browse by following links between albums, musicians, groups and songs. Start with Miles Davis.',
+    inst: 'Instruments', leadWorks: 'As leader', groupWorks: 'With groups', sideWorks: 'As sideman', coPlayers: 'Played with', memberOf: 'Groups',
+    nAlbums: n => pl(n, 'album'), asMember: 'as a member', noLead: 'No albums as leader in the database yet.', noSide: 'No sideman appearances in the database yet.',
+    coNote: n => `${pl(n, 'musician')} · number = albums together`, worksN: n => pl(n, 'album'),
+    group: 'Group', members: 'Members', groupWorksStat: 'Group albums', albums: 'Albums', membersOnRec: n => `${pl(n, 'member')} on this album`,
+    noGroupWorks: 'No albums under the group name yet.', memberOrder: 'in entry order',
+    thMusician: 'Musician', thRole: 'Role', thYears: 'Years in group', thInDb: 'Albums in DB',
+    tracks: 'Tracklist', tracksSub: (n, s) => `${pl(n, 'track')}${s ? ` · ${s} also on other albums` : ''}`, also: n => `+${pl(n, 'album')}`,
+    song: 'Song', onAlbums: 'Albums', chrono: 'by year',
+    trackNo: (nos, k) => `track ${nos}${k > 1 ? ` (${k} takes)` : ''}`, playedThis: 'Musicians who recorded it', playedNote: 'number = albums',
+    buy: 'Buy / listen', groupCredit: ' (group album)', year: y => `${y}`, nPlayers: n => pl(n, 'musician'), leader: 'Leader', member: 'Member',
+    related: 'Connected by personnel', relatedSub: n => `${pl(n, 'album')} · most shared players first`, sharedPlayers: n => pl(n, 'shared player'), noRelated: 'No connected albums yet.',
+    musicians: 'Musicians', groups: 'Groups', connected: n => `connected to ${n}`, stepsShort: d => pl(d, 'step'), worksShort: n => pl(n, 'album'), peopleShort: n => pl(n, 'member'),
+    sharedSongs: 'Songs on more than one album',
+    tArtist: n => `${n} Discography, Sideman Credits & Collaborators`,
+    dArtist: (m, a, b, c, n) => `${m.name} (${m.inst}) discography: ${pl(a, 'album')} as leader, ${b} with groups, ${c} as sideman, and ${pl(n, 'musician')} played with, linked album by album.`,
+    tAlbum: (t, by, y) => `${t} (${by}, ${y}) – Personnel & Tracklist`,
+    dAlbum: (t, by, y, lb, ppl) => `${t} by ${by} (${y}, ${lb}). Personnel: ${ppl}. Tracklist and albums connected by the same players.`,
+    tSong: t => `${t} – Recordings & Musicians`, dSong: (t, n, l) => `"${t}" recorded on ${pl(n, 'album')}: ${l}. Follow the players to their other albums.`,
+    tGroup: n => `${n} – Members & Albums`, dGroup: (n, m, r) => `${n}: ${pl(m, 'member')} with roles and tenure, and ${pl(r, 'album')} under the group name.`,
+    instrument: 'Instrument', instruments: 'Instruments', otherInst: 'Other instruments', instNote: n => `${pl(n, 'musician')} · number = albums in DB`,
+    tInst: n => `${n} – Jazz Musicians`, dInst: (n, c, names) => `${pl(c, 'jazz musician')} listed under ${n} in SessionMap: ${names}.`,
+    albumOne: 'Album', yearWord: 'Year', labelWord: 'Label', years: 'Years', labels: 'Labels', otherYears: 'Other years', otherLabels: 'Other labels',
+    tYear: y => `Jazz Albums of ${y}`, dYear: (y, n, list) => `${pl(n, 'jazz album')} from ${y} in SessionMap: ${list}.`,
+    tLabel: l => `${l} – Jazz Albums on the Label`, dLabel: (l, n, list) => `${pl(n, 'jazz album')} on ${l} in SessionMap: ${list}.`,
+    tIndex: 'Index of Musicians, Groups, Albums & Songs', dIndex: n => `Index of ${n} jazz musicians, their albums and songs.`,
+    country: 'Country', countries: 'Countries', countryWord: 'Country', otherCountries: 'Other countries', countryNote: n => `${pl(n, 'musician')} · number = albums in DB`, ledAlbums: 'Albums led by these musicians',
+    tCountry: c => `Jazz Musicians from ${c}`, dCountry: (c, n, names) => `${pl(n, 'jazz musician')} from ${c} in SessionMap: ${names}.`,
+    tHome: 'SessionMap — The jazz discography linked by musicians'
+  }
+};
+const lang = 'en';
+let cur = '';
+const L = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+
+// ---- データ構築（SPA版と同じ規則）----
+const M = {}, G = {}, R = {};
+for (const [id, [name, inst, cc, native]] of Object.entries(D.musicians)) M[id] = {id, name, inst, cc: (cc || '').split(' ').filter(Boolean), native, lead: [], grp: [], side: [], groups: []};
+
+// Wikipedia（英語版の記事。ブラウザの言語に合わせた版へはクライアント側で差し替える）
+const wikiTitle = id => { const w = (D.wiki || {})[id]; return w === undefined ? M[id].name : w; };
+// 'ja:杉本喜代志' のように言語を付けた記事名は、その言語版の記事へ直接リンクする（言語の差し替えはしない）
+const wikiLang = t => (/^([a-z]{2,3}):(.+)$/.exec(t) || [null, 'en', t]).slice(1);
+const wikiUrl = t => { const [lg, tt] = wikiLang(t); return `https://${lg}.wikipedia.org/wiki/` + encodeURIComponent(tt.replace(/ /g, '_')); };
+for (const [id, [name, mem]] of Object.entries(D.groups || {})) {
+  const members = mem.split(';').map(x => { const [pid, role, years] = x.split(':'); return {id: pid, role, years}; }).filter(p => M[p.id]);
+  G[id] = {id, name, members, recs: []};
+  for (const p of members) M[p.id].groups.push(id);
+}
+const isMember = (gid, mid) => !!gid && G[gid].members.some(p => p.id === mid);
+for (const [id, title, year, label, leaders, ppl, native] of D.records) {
+  const people = ppl.split(';').map(x => { const [pid, role] = x.split(':'); return {id: pid, role}; }).filter(p => M[p.id]);
+  const lead = leaders.split(',');
+  const grp = lead.find(x => G[x]);
+  R[id] = {id, title, year, label, lead, grp, people, native, tracks: []};
+  if (grp) G[grp].recs.push(id);
+  for (const p of people) (lead.includes(p.id) ? M[p.id].lead : isMember(grp, p.id) ? M[p.id].grp : M[p.id].side).push(id);
+}
+const recsOf = mid => [...M[mid].lead, ...M[mid].grp, ...M[mid].side];
+const S = {}, ALIAS = D.songAlias || {};
+const songKey = t => { const k = slugify(t); return ALIAS[k] || k; };
+for (const [rid, list] of Object.entries(D.tracks || {})) {
+  if (!R[rid]) continue;
+  R[rid].tracks = list.map(([title, sec, note], i) => {
+    const key = songKey(title);
+    (S[key] ||= {key, title, apps: []}).apps.push({rid, no: i + 1, sec, note});
+    return {key, title, sec, note, no: i + 1};
+  });
+}
+const songRecs = key => [...new Set(S[key].apps.map(a => a.rid))];
+const hasSongPage = key => songRecs(key).length > 1; // 複数の作品に収録された曲だけページを作る
+const coOf = mid => {
+  const c = new Map();
+  for (const rid of recsOf(mid)) for (const p of R[rid].people) if (p.id !== mid) c.set(p.id, (c.get(p.id) || 0) + 1);
+  return [...c].sort((a, b) => b[1] - a[1] || M[a[0]].name.localeCompare(M[b[0]].name));
+};
+const dist = {[ROOT]: 0}, via = {};
+{
+  const q = [ROOT];
+  while (q.length) {
+    const m = q.shift(), nb = [];
+    for (const rid of recsOf(m)) for (const p of R[rid].people) nb.push([p.id, {from: m, rec: rid}]);
+    for (const gid of M[m].groups) for (const p of G[gid].members) nb.push([p.id, {from: m, grp: gid}]);
+    for (const [pid, v] of nb) if (!(pid in dist)) { dist[pid] = dist[m] + 1; via[pid] = v; q.push(pid); }
+  }
+}
+
+// ---- URL（言語に依存しない基本パス）----
+const uniq = (map, base) => { let s = base, i = 2; while (Object.values(map).includes(s)) s = `${base}-${i++}`; return s; };
+const mSlug = {}, rSlug = {}, gSlug = {};
+for (const m of Object.values(M)) mSlug[m.id] = uniq(mSlug, slugify(m.name));
+for (const r of Object.values(R)) rSlug[r.id] = uniq(rSlug, slugify(r.title));
+for (const g of Object.values(G)) gSlug[g.id] = uniq(gSlug, slugify(g.name));
+const pA = id => `artist/${mSlug[id]}.html`, pR = id => `album/${rSlug[id]}.html`, pG = id => `group/${gSlug[id]}.html`, pS = k => `song/${k}.html`;
+const rel = target => { const r = P.relative(P.dirname(cur), target); return r || P.basename(target); };
+const href = p => rel(p);
+const abs = p => `${SITE}/${p}`;
+
+// ---- 部品 ----
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const nameOf = id => (M[id] || G[id] || {name: id}).name;
+const leaderNames = r => r.lead.map(nameOf).join(' & ');
+// 販売サイトへのリンク（各サイトの検索結果を開く。Apple Music はジャケット検索で見つかれば作品ページに差し替える）
+// region: intl = 海外向け、jp = ブラウザが日本語設定のとき、all = 共通
+const SHOPS = [
+  ['apple', 'Apple Music', 'intl', q => `https://music.apple.com/us/search?term=${q}`],
+  ['amazon', 'Amazon', 'intl', q => `https://www.amazon.com/s?k=${q}&i=popular`],
+  ['apple', 'Apple Music', 'jp', q => `https://music.apple.com/jp/search?term=${q}`],
+  ['amazon', 'Amazon.co.jp', 'jp', q => `https://www.amazon.co.jp/s?k=${q}&i=popular`],
+  ['tower', 'Tower Records', 'jp', q => `https://tower.jp/search/item/${q}`],
+  ['hmv', 'HMV', 'jp', q => `https://www.hmv.co.jp/search/keyword_${q}/sort_datedesc/target_ALL/type_sr/`],
+  ['diskunion', 'disk union', 'jp', q => `https://diskunion.net/search/product?base_search%5Bkeyword_search%5D=${q}`],
+  ['rakuten', 'Rakuten Books', 'jp', q => `https://books.rakuten.co.jp/search?sitem=${q}&g=002`],
+  ['discogs', 'Discogs (used copies)', 'all', q => `https://www.discogs.com/search/?q=${q}&type=release`]
+];
+const shopLinks = r => {
+  const q = encodeURIComponent(`${leaderNames(r)} ${r.title}`);
+  return `<div class="shop"><span>${esc(L('buy'))}</span>${SHOPS.map(([k, name, g, u]) => `<a href="${esc(u(q))}" data-shop="${k}" data-region="${g}" data-r="${esc(r.id)}" target="_blank" rel="noopener nofollow"${g === 'jp' ? ' hidden' : ''}>${esc(name)}</a>`).join('')}</div>`;
+};
+
+const mlink = id => `<a href="${href(pA(id))}">${esc(M[id].name)}</a>`;
+const glink = id => `<a href="${href(pG(id))}">${esc(G[id].name)}</a>`;
+const nlink = id => G[id] ? glink(id) : M[id] ? mlink(id) : esc(id);
+const cover = (r, big) => { const h = hash(r.id); return `<span class="cov p${h % 7} v${(h >> 3) % 5}${big ? ' big' : ''}" data-r="${esc(r.id)}"><span class="ld">${esc(leaderNames(r))}</span><span class="t">${esc(r.title)}</span></span>`; };
+const pY = y => `year/${y}.html`, pL = l => `label/${slugify(l)}.html`, pC = c => `country/${slugify(CNAME[c] || c)}.html`;
+// カードはジャケット（作品へのリンク）と、年・レーベルのリンクを分けて持つ（リンクの入れ子を避ける）
+const card = (r, note) => `<div class="cw"><a class="cwa" href="${href(pR(r.id))}">${cover(r)}</a><span class="cap">${ylink(r.year, `<b>${esc(r.year)}</b>`)} · ${llink(r.label)}${note ? `<br>${note}` : ''}</span></div>`;
+const covers = (list, note) => `<div class="covers">${list.map(r => card(r, note && note(r))).join('')}</div>`;
+const byYear = ids => ids.map(id => R[id]).sort((a, b) => a.year - b.year);
+const stat = (n, k) => `<div><b>${n}</b>${esc(L(k))}</div>`;
+// 数字をクリックすると、同じページの該当セクションへ移動する（0件のときはリンクにしない）
+const jstat = (n, k, id) => n ? `<a href="#${id}" data-jump="${id}"><b>${n}</b>${esc(L(k))}</a>` : stat(n, k);
+// 楽器の略号 → 名前（楽器ページの見出しとURLに使う）
+const INST = {tp: 'Trumpet', flh: 'Flugelhorn', tb: 'Trombone', frh: 'French horn', tuba: 'Tuba', ss: 'Soprano saxophone', sopranino: 'Sopranino saxophone', as: 'Alto saxophone', ts: 'Tenor saxophone', bs: 'Baritone saxophone',
+  fl: 'Flute', bcl: 'Bass clarinet', whistle: 'Whistle', p: 'Piano', key: 'Keyboards', org: 'Organ', vib: 'Vibraphone', g: 'Guitar', b: 'Bass', ds: 'Drums', perc: 'Percussion',
+  vln: 'Violin', cello: 'Cello', harp: 'Harp', vo: 'Vocals', arr: 'Arranger', cond: 'Conductor', multi: 'Multi-instruments'};
+const instKeys = m => m.inst.split(/,\s*/).filter(Boolean);
+const pI = k => `instrument/${slugify(instName(k))}.html`;
+const instName = k => INST[k] || k;
+const playersOf = k => Object.values(M).filter(m => instKeys(m).includes(k)).sort((a, b) => recsOf(b.id).length - recsOf(a.id).length || a.name.localeCompare(b.name));
+const INSTS = Object.keys(INST).filter(k => playersOf(k).length);
+
+const coRows = (list, max, sub) => `<div class="co">${list.map(([cid, n]) => `<a class="cr" href="${href(pA(cid))}"><span class="nm">${esc(M[cid].name)}<small>${esc(sub(cid))}</small></span><span class="tr"><i style="width:${(n / max * 100).toFixed(1)}%"></i></span><span class="n">${n}</span></a>`).join('')}</div>`;
+const list3 = arr => arr.slice(0, 6).join(', ') + (arr.length > 6 ? ', …' : '');
+
+// ---- 各ページの本文 ----
+const artistBody = id => {
+  const m = M[id], co = coOf(id), max = co.length ? co[0][1] : 1;
+  const lead = byYear(m.lead), grp = byYear(m.grp), side = byYear(m.side);
+  const roleIn = r => esc(r.people.find(p => p.id === id).role);
+  return `
+  <section class="band top"><div class="in">
+    <div class="nameline">
+      <h1 class="disp"><a class="restart" href="${href(pA(id))}" data-restart>${esc(m.name)}</a></h1>
+      ${wikiTitle(id) ? `<a class="wiki" href="${esc(wikiUrl(wikiTitle(id)))}"${wikiLang(wikiTitle(id))[0] === 'en' ? ` data-wiki="${esc(wikiTitle(id))}"` : ` hreflang="${wikiLang(wikiTitle(id))[0]}"`} target="_blank" rel="noopener">Wikipedia</a>` : ''}
+      ${flags(m.cc)}
+    </div>
+    ${native(m.native)}
+    <div class="stats"><div><b>${instKeys(m).map(k => `<a href="${href(pI(k))}" title="${esc(instName(k))}">${esc(k)}</a>`).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div>
+    ${m.groups.length ? `<div class="chips"><span>${esc(L('memberOf'))}</span>${m.groups.map(g => `<a href="${href(pG(g))}">${esc(G[g].name)} <small>${esc(G[g].members.find(p => p.id === id).years)}</small></a>`).join('')}</div>` : ''}
+  </div></section>
+  <section class="band" id="lead"><div class="in">
+    <h2 class="disp">${esc(L('leadWorks'))} <small>${esc(L('nAlbums', lead.length))}</small></h2>
+    ${lead.length ? covers(lead, r => r.lead.length > 1 ? `with ${esc(r.lead.filter(x => x !== id).map(nameOf).join(', '))}` : '') : `<p class="empty">${esc(L('noLead'))}</p>`}
+  </div></section>
+  ${grp.length ? `<section class="band" id="grp"><div class="in">
+    <h2 class="disp">${esc(L('groupWorks'))} <small>${esc(L('nAlbums', grp.length))} · ${esc(L('asMember'))}</small></h2>
+    ${covers(grp, r => `${esc(G[r.grp].name)} / ${roleIn(r)}`)}
+  </div></section>` : ''}
+  <section class="band" id="side"><div class="in">
+    <h2 class="disp">${esc(L('sideWorks'))} <small>${esc(L('nAlbums', side.length))}</small></h2>
+    ${side.length ? covers(side, r => `${esc(leaderNames(r))} / ${roleIn(r)}`) : `<p class="empty">${esc(L('noSide'))}</p>`}
+  </div></section>
+  <section class="band sec" id="co"><div class="in">
+    <h2 class="disp">${esc(L('coPlayers'))} <small>${esc(L('coNote', co.length))}</small></h2>
+    ${coRows(co, max, cid => `${M[cid].inst} · ${L('worksN', recsOf(cid).length)}`)}
+  </div></section>`;
+};
+
+const instBody = k => {
+  const ps = playersOf(k), recs = new Set(ps.flatMap(m => recsOf(m.id)));
+  const rows = ps.map(m => [m.id, recsOf(m.id).length]);
+  return `
+  <section class="band top"><div class="in">
+    <p class="where">${esc(L('instrument'))} · ${esc(k)}</p>
+    <h1 class="disp">${esc(instName(k))}</h1>
+    <div class="stats">${stat(ps.length, 'musicians')}${stat(recs.size, 'albums')}</div>
+  </div></section>
+  <section class="band"><div class="in">
+    <h2 class="disp">${esc(L('musicians'))} <small>${esc(L('instNote', ps.length))}</small></h2>
+    ${coRows(rows, rows[0][1] || 1, cid => `${M[cid].inst} · ${L('worksN', recsOf(cid).length)}`)}
+  </div></section>
+  <section class="band sec"><div class="in">
+    <h2 class="disp">${esc(L('otherInst'))}</h2>
+    <div class="chips">${INSTS.filter(x => x !== k).map(x => `<a href="${href(pI(x))}">${esc(instName(x))} <small>${playersOf(x).length}</small></a>`).join('')}</div>
+  </div></section>`;
+};
+
+// 国籍（ISO国コード → 英語の国名）
+const CNAME = {US: 'United States', JP: 'Japan', BR: 'Brazil', GB: 'United Kingdom', FR: 'France', AT: 'Austria', CZ: 'Czech Republic', IE: 'Ireland', CA: 'Canada', PA: 'Panama'};
+const cName = c => CNAME[c] || c;
+// 国旗（flag-icons, MIT License の SVG を同梱）。国名はマウスを載せたとき・読み上げ用に付ける
+const flagImg = (c, cls = '') => `<img class="flagimg${cls ? ' ' + cls : ''}" src="${href(`assets/flags/${c.toLowerCase()}.svg`)}" alt="" width="40" height="30">`;
+const flags = cc => cc.length ? `<span class="flags">${cc.map(c => `<a class="flag" href="${esc(href(pC(c)))}" title="${esc(cName(c))}" aria-label="${esc(cName(c))}">${flagImg(c)}</a>`).join('')}</span>` : '';
+const COUNTRIES = [...new Set(Object.values(M).flatMap(m => m.cc))].sort((a, b) => cName(a).localeCompare(cName(b)));
+const playersFrom = c => Object.values(M).filter(m => m.cc.includes(c)).sort((a, b) => recsOf(b.id).length - recsOf(a.id).length || a.name.localeCompare(b.name));
+const recsLedFrom = c => Object.values(R).filter(r => r.lead.some(x => M[x] && M[x].cc.includes(c))).sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
+// 母語での表記（日本語など）。文字種から lang 属性を決める
+const nativeLang = s => /[\u3040-\u30ff\u3400-\u9fff]/.test(s) ? 'ja' : '';
+const native = s => s ? `<p class="native"${nativeLang(s) ? ` lang="${nativeLang(s)}"` : ''}>${esc(s)}</p>` : '';
+
+// 年別・レーベル別の一覧（アルバムの年・レーベルのリンク先）
+const YEARS = [...new Set(Object.values(R).map(r => r.year))].sort((a, b) => a - b);
+const LABELS = [...new Set(Object.values(R).map(r => r.label))].sort((a, b) => a.localeCompare(b));
+const recsInYear = y => Object.values(R).filter(r => r.year === y).sort((a, b) => a.title.localeCompare(b.title));
+const recsOnLabel = l => Object.values(R).filter(r => r.label === l).sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
+const ylink = (y, inner) => `<a href="${href(pY(y))}">${inner || esc(y)}</a>`;
+const llink = (l, inner) => `<a href="${href(pL(l))}">${inner || esc(l)}</a>`;
+const listBody = (where, h1, rs, statsHtml, note, otherTitle, chips) => `
+  <section class="band top"><div class="in">
+    <p class="where">${where}</p>
+    <h1 class="disp">${esc(h1)}</h1>
+    <div class="stats">${statsHtml}</div>
+  </div></section>
+  <section class="band"><div class="in">
+    <h2 class="disp">${esc(L('albums'))}</h2>
+    ${covers(rs, note)}
+  </div></section>
+  <section class="band sec"><div class="in">
+    <h2 class="disp">${otherTitle}</h2>
+    <div class="chips">${chips}</div>
+  </div></section>`;
+const yearBody = y => {
+  const rs = recsInYear(y);
+  return listBody(esc(L('yearWord')), String(y), rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
+    esc(L('otherYears')), YEARS.filter(x => x !== y).map(x => `<a href="${href(pY(x))}">${x} <small>${recsInYear(x).length}</small></a>`).join(''));
+};
+const countryBody = c => {
+  const ps = playersFrom(c), rs = recsLedFrom(c), rows = ps.map(m => [m.id, recsOf(m.id).length]);
+  return `
+  <section class="band top"><div class="in">
+    <p class="where">${esc(L('countryWord'))}</p>
+    <div class="nameline"><h1 class="disp">${esc(cName(c))}</h1>${flagImg(c, 'big')}</div>
+    <div class="stats">${stat(ps.length, 'musicians')}${stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums')}</div>
+  </div></section>
+  <section class="band"><div class="in">
+    <h2 class="disp">${esc(L('musicians'))} <small>${esc(L('countryNote', ps.length))}</small></h2>
+    ${coRows(rows, Math.max(1, ...rows.map(x => x[1])), cid => `${M[cid].inst} · ${L('worksN', recsOf(cid).length)}`)}
+  </div></section>
+  ${rs.length ? `<section class="band"><div class="in">
+    <h2 class="disp">${esc(L('ledAlbums'))} <small>${esc(L('nAlbums', rs.length))}</small></h2>
+    ${covers(rs, r => esc(leaderNames(r)))}
+  </div></section>` : ''}
+  <section class="band sec"><div class="in">
+    <h2 class="disp">${esc(L('otherCountries'))}</h2>
+    <div class="chips">${COUNTRIES.filter(x => x !== c).map(x => `<a href="${href(pC(x))}">${flagImg(x, 'chip')}${esc(cName(x))} <small>${playersFrom(x).length}</small></a>`).join('')}</div>
+  </div></section>`;
+};
+const labelBody = l => {
+  const rs = recsOnLabel(l);
+  return listBody(esc(L('labelWord')), l, rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
+    esc(L('otherLabels')), LABELS.filter(x => x !== l).map(x => `<a href="${href(pL(x))}">${esc(x)} <small>${recsOnLabel(x).length}</small></a>`).join(''));
+};
+
+const groupBody = id => {
+  const g = G[id], recs = byYear(g.recs);
+  return `
+  <section class="band top"><div class="in">
+    <p class="where">${esc(L('group'))}</p>
+    <h1 class="disp">${esc(g.name)}</h1>
+    <div class="stats">${stat(g.members.length, 'members')}${stat(recs.length, 'groupWorksStat')}</div>
+  </div></section>
+  <section class="band"><div class="in">
+    <h2 class="disp">${esc(L('albums'))} <small>${esc(L('nAlbums', recs.length))}</small></h2>
+    ${recs.length ? covers(recs, r => esc(L('membersOnRec', r.people.filter(p => isMember(id, p.id)).length))) : `<p class="empty">${esc(L('noGroupWorks'))}</p>`}
+  </div></section>
+  <section class="band sec"><div class="in">
+    <h2 class="disp">${esc(L('members'))} <small>${esc(L('memberOrder'))}</small></h2>
+    <div class="scroll"><table>
+      <thead><tr><th>${esc(L('thMusician'))}</th><th>${esc(L('thRole'))}</th><th>${esc(L('thYears'))}</th><th class="num">${esc(L('thInDb'))}</th></tr></thead>
+      <tbody>${g.members.map(p => `<tr><td>${mlink(p.id)}</td><td><span class="role">${esc(p.role)}</span></td><td class="yr">${esc(p.years || '—')}</td><td class="num">${recsOf(p.id).length}</td></tr>`).join('')}</tbody>
+    </table></div>
+  </div></section>`;
+};
+
+const trackList = r => {
+  if (!r.tracks.length) return '';
+  const shared = r.tracks.filter(t => hasSongPage(t.key)).length;
+  return `<section class="band sec"><div class="in">
+    <h2 class="disp">${esc(L('tracks'))} <small>${esc(L('tracksSub', r.tracks.length, shared))}</small></h2>
+    <ol class="tracks${r.tracks.length > 8 ? ' two' : ''}">${r.tracks.map(t => {
+      const others = songRecs(t.key).filter(x => x !== r.id).length;
+      const name = others ? `<a href="${href(pS(t.key))}">${esc(t.title)}</a>` : `<span class="plain">${esc(t.title)}</span>`;
+      return `<li><span class="no">${t.no}</span><span class="tt">${name}${t.note ? ` <small>${esc(t.note)}</small>` : ''}${others ? ` <a class="also" href="${href(pS(t.key))}">${esc(L('also', others))}</a>` : ''}</span></li>`;
+    }).join('')}</ol>
+  </div></section>`;
+};
+
+const albumBody = id => {
+  const r = R[id], ids = new Set(r.people.map(p => p.id));
+  const rel2 = Object.values(R).filter(o => o.id !== id).map(o => [o, o.people.filter(p => ids.has(p.id)).length]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || a[0].year - b[0].year);
+  return `
+  <section class="band"><div class="in rec">
+    <div>${cover(r, true)}<p class="credit" data-credit="${esc(r.id)}"></p></div>
+    <div>
+      <p class="where">${r.lead.map(nlink).join(' &amp; ')}${r.grp ? esc(L('groupCredit')) : ''}</p>
+      <h1 class="disp">${esc(r.title)}</h1>
+      ${native(r.native)}
+      <div class="facts"><span>${ylink(r.year, esc(L('year', r.year)))}</span><span>${llink(r.label)}</span><span>${esc(L('nPlayers', r.people.length))}</span></div>
+      <table>
+        <thead><tr><th>${esc(L('thMusician'))}</th><th>${esc(L('thRole'))}</th><th class="num">${esc(L('thInDb'))}</th></tr></thead>
+        <tbody>${r.people.map(p => `<tr><td>${mlink(p.id)}${r.lead.includes(p.id) ? `<span class="ldr">${esc(L('leader'))}</span>` : isMember(r.grp, p.id) ? `<span class="ldr mem">${esc(L('member'))}</span>` : ''}</td><td><span class="role">${esc(p.role)}</span></td><td class="num">${recsOf(p.id).length}</td></tr>`).join('')}</tbody>
+      </table>
+      ${shopLinks(r)}
+    </div>
+  </div></section>
+  ${trackList(r)}
+  <section class="band sec"><div class="in">
+    <h2 class="disp">${esc(L('related'))} <small>${esc(L('relatedSub', rel2.length))}</small></h2>
+    ${rel2.length ? covers(rel2.map(x => x[0]), o => esc(L('sharedPlayers', rel2.find(x => x[0] === o)[1]))) : `<p class="empty">${esc(L('noRelated'))}</p>`}
+  </div></section>`;
+};
+
+const songBody = key => {
+  const s = S[key], recs = byYear(songRecs(key)), players = new Map();
+  for (const r of recs) for (const p of r.people) players.set(p.id, (players.get(p.id) || 0) + 1);
+  const list = [...players].sort((a, b) => b[1] - a[1] || M[a[0]].name.localeCompare(M[b[0]].name));
+  return `
+  <section class="band top"><div class="in">
+    <p class="where">${esc(L('song'))}</p>
+    <h1 class="disp">${esc(s.title)}</h1>
+    <div class="stats">${stat(recs.length, recs.length === 1 ? 'albumOne' : 'onAlbums')}</div>
+  </div></section>
+  <section class="band"><div class="in">
+    <h2 class="disp">${esc(L('onAlbums'))} <small>${esc(L('chrono'))}</small></h2>
+    ${covers(recs, r => { const a = s.apps.filter(x => x.rid === r.id); return `${esc(leaderNames(r))} · ${esc(L('trackNo', a.map(x => x.no).join(', '), a.length))}`; })}
+  </div></section>
+  <section class="band sec"><div class="in">
+    <h2 class="disp">${esc(L('playedThis'))} <small>${esc(L('playedNote'))}</small></h2>
+    ${coRows(list, recs.length, cid => M[cid].inst)}
+  </div></section>`;
+};
+
+const indexBody = () => {
+  const ms = Object.values(M).sort((a, b) => a.name.localeCompare(b.name));
+  const rs = Object.values(R).sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
+  const gs = Object.values(G).sort((a, b) => a.name.localeCompare(b.name));
+  const ss = Object.values(S).filter(s => hasSongPage(s.key)).sort((a, b) => songRecs(b.key).length - songRecs(a.key).length || a.title.localeCompare(b.title));
+  const item = (p, name, sub) => `<a href="${href(p)}"><b>${esc(name)}</b><small>${esc(sub)}</small></a>`;
+  return `
+  <section class="band top"><div class="in"><h1 class="disp">${esc(L('index'))}</h1>
+    <div class="stats">${stat(ms.length, 'musicians')}${stat(gs.length, 'groups')}${stat(rs.length, 'albums')}<div><b>${Object.keys(dist).length}</b>${esc(L('connected', M[ROOT].name))}</div></div>
+  </div></section>
+  <section class="band"><div class="in"><h2 class="disp">${esc(L('musicians'))}</h2>
+    <div class="list">${ms.map(m => item(pA(m.id), m.name, `${m.id in dist ? L('stepsShort', dist[m.id]) : '—'} · ${L('worksShort', recsOf(m.id).length)}`)).join('')}</div>
+  </div></section>
+  <section class="band sec"><div class="in"><h2 class="disp">${esc(L('years'))}</h2>
+    <div class="list">${YEARS.map(y => item(pY(y), String(y), L('worksShort', recsInYear(y).length))).join('')}</div>
+  </div></section>
+  <section class="band sec"><div class="in"><h2 class="disp">${esc(L('labels'))}</h2>
+    <div class="list">${LABELS.map(l => item(pL(l), l, L('worksShort', recsOnLabel(l).length))).join('')}</div>
+  </div></section>
+  <section class="band sec"><div class="in"><h2 class="disp">${esc(L('countries'))}</h2>
+    <div class="list">${COUNTRIES.map(c => `<a href="${href(pC(c))}"><b>${flagImg(c, 'chip')}${esc(cName(c))}</b><small>${esc(pl(playersFrom(c).length, 'musician'))}</small></a>`).join('')}</div>
+  </div></section>
+  <section class="band sec"><div class="in"><h2 class="disp">${esc(L('instruments'))}</h2>
+    <div class="list">${INSTS.map(k => item(pI(k), instName(k), pl(playersOf(k).length, 'musician'))).join('')}</div>
+  </div></section>
+  <section class="band sec"><div class="in"><h2 class="disp">${esc(L('groups'))}</h2>
+    <div class="list">${gs.map(g => item(pG(g.id), g.name, `${L('peopleShort', g.members.length)} · ${L('worksShort', g.recs.length)}`)).join('')}</div>
+  </div></section>
+  <section class="band sec"><div class="in"><h2 class="disp">${esc(L('sharedSongs'))}</h2>
+    <div class="list">${ss.map(s => item(pS(s.key), s.title, L('worksShort', songRecs(s.key).length))).join('')}</div>
+  </div></section>
+  <section class="band sec"><div class="in"><h2 class="disp">${esc(L('albums'))}</h2>
+    <div class="list">${rs.map(r => item(pR(r.id), r.title, `${r.year} · ${leaderNames(r)}`)).join('')}</div>
+  </div></section>`;
+};
+
+// ---- 構造化データ（schema.org）----
+const who = id => G[id] ? {'@type': 'MusicGroup', name: G[id].name, url: abs(pG(id))} : {'@type': 'Person', name: M[id].name, url: abs(pA(id))};
+const ldArtist = id => ({'@context': 'https://schema.org', '@type': 'Person', name: M[id].name, url: abs(pA(id)), description: `${M[id].inst}`, ...(wikiTitle(id) ? {sameAs: wikiUrl(wikiTitle(id))} : {}), ...(M[id].native ? {alternateName: M[id].native} : {}), ...(M[id].cc.length ? {nationality: M[id].cc.map(c => ({'@type': 'Country', name: cName(c)}))} : {}),
+  memberOf: M[id].groups.map(g => ({'@type': 'MusicGroup', name: G[g].name, url: abs(pG(g))}))});
+const ldGroup = id => ({'@context': 'https://schema.org', '@type': 'MusicGroup', name: G[id].name, url: abs(pG(id)),
+  member: G[id].members.map(p => ({'@type': 'Person', name: M[p.id].name, url: abs(pA(p.id))})),
+  album: G[id].recs.map(r => ({'@type': 'MusicAlbum', name: R[r].title, url: abs(pR(r))}))});
+const ldAlbum = id => { const r = R[id]; return {'@context': 'https://schema.org', '@type': 'MusicAlbum', name: r.title, ...(r.native ? {alternateName: r.native} : {}), url: abs(pR(id)), datePublished: String(r.year),
+  byArtist: r.lead.map(who), contributor: r.people.filter(p => !r.lead.includes(p.id)).map(p => ({'@type': 'Person', name: M[p.id].name, url: abs(pA(p.id))})),
+  numTracks: r.tracks.length, track: r.tracks.length ? {'@type': 'ItemList', numberOfItems: r.tracks.length, itemListElement: r.tracks.map(t => ({'@type': 'ListItem', position: t.no, item: {'@type': 'MusicRecording', name: t.title, duration: isoDur(t.sec)}}))} : undefined}; };
+const ldSong = key => ({'@context': 'https://schema.org', '@type': 'MusicComposition', name: S[key].title, url: abs(pS(key)),
+  recordedAs: S[key].apps.map(a => ({'@type': 'MusicRecording', name: S[key].title, inAlbum: {'@type': 'MusicAlbum', name: R[a.rid].title, url: abs(pR(a.rid))}}))});
+
+// ---- ページ枠 ----
+const CSS_HREF = 'assets/style.css';
+const shell = ({p, title, desc, body, label, ld, home = false, lead}) => {
+  const asset = f => rel(`assets/${f}`);
+  const json = ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : '';
+  return `<!DOCTYPE html>
+<html lang="${lang}" data-lang="${lang}" data-root="${p.includes('/') ? '../' : ''}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}${home ? '' : ' | SessionMap'}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${esc(abs(p))}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SessionMap">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(abs(p))}">
+<meta property="og:locale" content="en_US">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${asset('style.css')}">
+${json}
+</head>
+<body>
+<header class="band hd">
+  <div class="in">
+    <div class="bar">
+      <div class="logo"><a class="brand disp" href="${href('index.html')}">Session<b>Map</b></a><span class="tag">The jazz discography linked by musicians</span></div>
+      <form class="sw" action="${href('list.html')}" role="search">
+        <input id="q" type="search" autocomplete="off" placeholder="${esc(L('search'))}" aria-label="${esc(L('searchLabel'))}">
+        <div id="res" hidden></div>
+      </form>
+      <nav class="nav"><span id="cst"></span><a href="${href('list.html')}">${esc(L('index'))}</a></nav>
+    </div>
+    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-k="${esc(p)}" data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${lead ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}></div>
+  </div>
+</header>
+<main>${body}</main>
+<footer class="band sec"><div class="in">${esc(L('footer'))}</div></footer>
+<script src="${asset('covers.js')}"></script>
+<script src="${asset('covers-meta.js')}"></script>
+<script src="${asset('search.js')}"></script>
+<script src="${asset('app.js')}"></script>
+</body>
+</html>
+`;
+};
+
+// ---- 書き出し ----
+fs.rmSync(OUT, {recursive: true, force: true});
+const written = [];
+const write = (p, html) => {
+  const f = path.join(OUT, p);
+  fs.mkdirSync(path.dirname(f), {recursive: true});
+  fs.writeFileSync(f, html);
+  written.push(p);
+};
+const ctx = {M, G};
+{
+  const page = o => { cur = o.p; write(o.p, shell(o)); };
+  // TOP: 紹介文 + 起点ミュージシャンのページ
+  cur = 'index.html';
+  page({p: 'index.html', title: L('tHome'), desc: `${L('intro')} ${L('dIndex', Object.keys(M).length)}`, label: M[ROOT].name, home: true,
+    body: artistBody(ROOT),
+    ld: {'@context': 'https://schema.org', '@type': 'WebSite', name: 'SessionMap', url: abs('index.html'), inLanguage: lang}});
+  cur = 'list.html';
+  page({p: 'list.html', title: L('tIndex'), desc: L('dIndex', Object.keys(M).length), label: L('index'), body: indexBody()});
+  for (const id of Object.keys(M)) {
+    cur = pA(id);
+    const m = M[id];
+    page({p: pA(id), title: L('tArtist', m.name), desc: L('dArtist', m, m.lead.length, m.grp.length, m.side.length, coOf(id).length), label: m.name, body: artistBody(id), ld: ldArtist(id)});
+  }
+  for (const id of Object.keys(G)) {
+    cur = pG(id);
+    page({p: pG(id), title: L('tGroup', G[id].name), desc: L('dGroup', G[id].name, G[id].members.length, G[id].recs.length), label: G[id].name, body: groupBody(id), ld: ldGroup(id)});
+  }
+  for (const id of Object.keys(R)) {
+    cur = pR(id);
+    const r = R[id];
+    page({p: pR(id), title: L('tAlbum', r.title, leaderNames(r), r.year), desc: L('dAlbum', r.title, leaderNames(r), r.year, r.label, list3(r.people.map(x => M[x.id].name))), label: r.title, body: albumBody(id), ld: ldAlbum(id), lead: r.lead[0]});
+  }
+  for (const y of YEARS) {
+    cur = pY(y);
+    page({p: pY(y), title: L('tYear', y), desc: L('dYear', y, recsInYear(y).length, list3(recsInYear(y).map(r => `${r.title} (${leaderNames(r)})`))), label: String(y), body: yearBody(y)});
+  }
+  for (const l of LABELS) {
+    cur = pL(l);
+    page({p: pL(l), title: L('tLabel', l), desc: L('dLabel', l, recsOnLabel(l).length, list3(recsOnLabel(l).map(r => `${r.title} (${r.year})`))), label: l, body: labelBody(l)});
+  }
+  for (const c of COUNTRIES) {
+    cur = pC(c);
+    page({p: pC(c), title: L('tCountry', cName(c)), desc: L('dCountry', cName(c), playersFrom(c).length, list3(playersFrom(c).map(m => m.name))), label: cName(c), body: countryBody(c)});
+  }
+  for (const k of INSTS) {
+    cur = pI(k);
+    page({p: pI(k), title: L('tInst', instName(k)), desc: L('dInst', instName(k), playersOf(k).length, list3(playersOf(k).map(m => m.name))), label: instName(k), body: instBody(k)});
+  }
+  for (const key of Object.keys(S).filter(hasSongPage)) {
+    cur = pS(key);
+    const recs = byYear(songRecs(key));
+    page({p: pS(key), title: L('tSong', S[key].title), desc: L('dSong', S[key].title, recs.length, list3(recs.map(r => `${r.title} (${leaderNames(r)}, ${r.year})`))), label: '♪ ' + S[key].title, body: songBody(key), ld: ldSong(key)});
+  }
+  // 検索用の索引（パスは言語ルートからの相対）
+  const idx = [
+    ...Object.values(M).map(m => ['a', pA(m.id), m.name, `${m.inst} · ${L('worksShort', recsOf(m.id).length)}`, m.native || '']),
+    ...Object.values(G).map(g => ['g', pG(g.id), g.name, `${L('group')} · ${L('worksShort', g.recs.length)}`]),
+    ...Object.values(R).map(r => ['r', pR(r.id), r.title, `${r.year} · ${leaderNames(r)}`, r.native || '']),
+    ...Object.keys(S).filter(hasSongPage).map(k => ['s', pS(k), '♪ ' + S[k].title, `${L('song')} · ${L('worksShort', songRecs(k).length)}`])
+  ];
+  fs.mkdirSync(path.join(OUT, 'assets'), {recursive: true});
+  fs.writeFileSync(path.join(OUT, 'assets', 'search.js'), `window.SEARCH=${JSON.stringify(idx)};\n`);
+}
+
+// 共有アセット
+const css = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').match(/<style>([\s\S]*?)<\/style>/)[1];
+fs.writeFileSync(path.join(OUT, 'assets', 'style.css'), css + fs.readFileSync(path.join(__dirname, 'site.css'), 'utf8'));
+fs.copyFileSync(path.join(__dirname, 'covers.js'), path.join(OUT, 'assets', 'covers.js'));
+fs.copyFileSync(path.join(__dirname, 'app.js'), path.join(OUT, 'assets', 'app.js'));
+// 国旗: データに出てくる国の分だけコピー（SVG が無ければ生成を止める）
+fs.mkdirSync(path.join(OUT, 'assets', 'flags'), {recursive: true});
+for (const c of COUNTRIES) {
+  const f = path.join(__dirname, 'flags', c.toLowerCase() + '.svg');
+  if (!fs.existsSync(f)) throw new Error(`flags/${c.toLowerCase()}.svg がありません（flag-icons の flags/4x3 から追加してください）`);
+  fs.copyFileSync(f, path.join(OUT, 'assets', 'flags', c.toLowerCase() + '.svg'));
+}
+fs.copyFileSync(path.join(__dirname, 'flags', 'LICENSE.txt'), path.join(OUT, 'assets', 'flags', 'LICENSE.txt'));
+const meta = {};
+for (const r of Object.values(R)) meta[r.id] = {t: r.title, q: Covers.term(r, ctx), k: Covers.artistKeys(r, ctx), ...(r.native ? {n: r.native} : {}), ...(Covers.nativeTerm(r, ctx) ? {j: Covers.nativeTerm(r, ctx)} : {})};
+fs.writeFileSync(path.join(OUT, 'assets', 'covers-meta.js'), `window.COVER_META=${JSON.stringify(meta)};\n`);
+
+// sitemap.xml / robots.txt
+const today = new Date().toLocaleDateString('sv');
+const uniqPaths = [...new Set(written)];
+const urls = uniqPaths.map(p => `  <url><loc>${esc(abs(p))}</loc><lastmod>${today}</lastmod></url>`);
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+
+console.log(`pages: ${written.length}`);
+console.log(`site url: ${SITE}${SITE === 'https://example.com' ? '  (仮のURL。公開時は SITE_URL を指定して再生成)' : ''}`);

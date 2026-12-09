@@ -1,0 +1,20 @@
+// dist/ の全HTMLについて、リンク切れ・SEO要素・JSON-LD・タイトル重複を検査
+const fs = require('fs'), path = require('path');
+const dir = process.argv[2];
+const files = [];
+const walk = d => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? walk(p) : p.endsWith('.html') && files.push(p); } };
+walk(dir);
+let broken = 0, missing = 0, ldErr = 0; const titles = new Map(), descs = new Map(), sizes = [];
+for (const f of files) {
+  const h = fs.readFileSync(f, 'utf8'); sizes.push(h.length);
+  for (const m of h.matchAll(/(?:href|src)="([^"#:]+?)"/g)) { const t = path.resolve(path.dirname(f), m[1]); if (!fs.existsSync(t)) { broken++; if (broken < 6) console.log('BROKEN', path.relative(dir, f), m[1]); } }
+  for (const need of ['<title>', 'name="description"', 'rel="canonical"', 'og:title']) if (!h.includes(need)) { missing++; console.log('MISSING', need, path.relative(dir, f)); }
+  for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) { try { JSON.parse(m[1]); } catch (e) { ldErr++; } }
+  const t = h.match(/<title>([^<]*)<\/title>/)[1]; titles.set(t, (titles.get(t) || 0) + 1);
+  const d = h.match(/name="description" content="([^"]*)"/)[1]; descs.set(d, (descs.get(d) || 0) + 1);
+  if (/undefined|NaN|\[object/.test(h.replace(/<script[\s\S]*?<\/script>/g, ''))) console.log('BAD TEXT', path.relative(dir, f));
+}
+console.log(`html files ${files.length}, broken links ${broken}, missing tags ${missing}, json-ld errors ${ldErr}`);
+console.log(`duplicate titles ${[...titles].filter(x => x[1] > 1).length}, duplicate descriptions ${[...descs].filter(x => x[1] > 1).length}`);
+console.log(`avg page ${(sizes.reduce((a, b) => a + b, 0) / sizes.length / 1024).toFixed(1)} KB, max ${(Math.max(...sizes) / 1024).toFixed(1)} KB`);
+const sm = fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8'); console.log('sitemap urls', (sm.match(/<loc>/g) || []).length);

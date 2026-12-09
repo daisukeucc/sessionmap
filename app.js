@@ -1,0 +1,186 @@
+// 静的サイト版のクライアント処理: 辿った経路・検索・ジャケット画像。
+// ページの中身は HTML に書き出し済みなので、このスクリプトが動かなくても閲覧とリンク移動はできる。
+{
+const H = document.documentElement, root = H.dataset.root || '', lang = 'en';
+const T = {
+  en: {index: 'Index',notFound: 'No matches', coverSearching: 'Searching for cover art…', coverNone: 'No cover art found (generated sleeve shown)', coverFrom: 'Cover art: ', coverLoading: n => `Loading covers ${n}`, coverBlocked: 'Cover art is unavailable here'}
+};
+const L = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const go = p => root + p;
+
+// ---- 辿った経路（タブごと・言語共通）----
+const tr = document.getElementById('trail');
+if (tr) {
+  let t = [];
+  try { t = JSON.parse(sessionStorage.getItem('trail2') || '[]'); } catch (e) {}
+  if (!Array.isArray(t)) t = [];
+  const k = tr.dataset.k, l = tr.dataset.l;
+  // TOP・ミュージシャン・年・レーベルのページ、または検索から移動してきたページでは経路を始め直す
+  let fromSearch = false;
+  try { fromSearch = sessionStorage.getItem('trail-reset') === '1'; sessionStorage.removeItem('trail-reset'); } catch (e) {}
+  if (tr.dataset.home === '1' || fromSearch || k.startsWith('artist/') || k.startsWith('year/') || k.startsWith('label/') || k.startsWith('country/')) t = [];
+  // アルバムのページは「リーダー（アーティスト / グループ）> アルバム」にする。
+  // ただし年・レーベルのページから来たときは「年 / レーベル > アルバム」
+  if (tr.dataset.leadK) {
+    const prev = t.filter(x => x.k !== k).pop();
+    t = prev && /^(year|label|country)\//.test(prev.k) ? [prev] : [{k: tr.dataset.leadK, l: tr.dataset.leadL}];
+  }
+  const i = t.findIndex(x => x.k === k);
+  if (i >= 0) t = t.slice(0, i + 1); else t.push({k, l});
+  t = t.slice(-14);
+  try { sessionStorage.setItem('trail2', JSON.stringify(t)); } catch (e) {}
+  const name = x => x.k === 'list.html' ? L('index') : x.l;
+  tr.innerHTML = t.map(x => x.k === k ? `<span class="now">${esc(name(x))}</span>` : `<a href="${esc(go(x.k))}">${esc(name(x))}</a>`).join('<i>&gt;</i>');
+  tr.scrollLeft = tr.scrollWidth;
+}
+
+// ---- 販売リンク: ブラウザが日本語設定なら日本のお店に切り替える ----
+const JP = (navigator.languages || [navigator.language || '']).some(x => /^ja\b/i.test(x));
+if (JP) document.querySelectorAll('.shop a[data-region]').forEach(a => { if (a.dataset.region !== 'all') a.hidden = a.dataset.region !== 'jp'; });
+
+// ---- Wikipedia: ブラウザの言語設定に合う版の記事へ差し替える（その言語の記事が無ければ英語版のまま）----
+const WLANGS = (() => {
+  const out = [];
+  for (const x of navigator.languages || [navigator.language || 'en']) {
+    const [w, ...rest] = x.toLowerCase().split('-');
+    if (w === 'en') break; // 英語の方が優先なら英語版のまま
+    if (!out.some(o => o.w === w)) out.push({w, r: rest.join('-')});
+  }
+  return out;
+})();
+const zhPath = r => /tw|hant/.test(r) ? 'zh-tw' : /hk|mo/.test(r) ? 'zh-hk' : /cn|hans/.test(r) ? 'zh-cn' : /sg/.test(r) ? 'zh-sg' : 'wiki';
+const wikiLocalize = scope => {
+  if (!WLANGS.length) return;
+  const pref = WLANGS.map(o => o.w + (o.r ? '-' + o.r : '')).join(',');
+  scope.querySelectorAll('a[data-wiki]').forEach(async a => {
+    const t = a.dataset.wiki, ck = `wiki-v1|${pref}|${t}`;
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem(ck)); } catch (e) {}
+    if (!v) {
+      try {
+        const j = await (await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=langlinks&lllimit=max&titles=' + encodeURIComponent(t))).json();
+        const ll = (j.query.pages[0] || {}).langlinks || [], o = WLANGS.find(o => ll.some(x => x.lang === o.w));
+        v = o ? {lang: o.w, url: `https://${o.w}.wikipedia.org/${o.w === 'zh' ? zhPath(o.r) : 'wiki'}/${encodeURIComponent(ll.find(x => x.lang === o.w).title.replace(/ /g, '_'))}`} : {lang: 'en'};
+        try { localStorage.setItem(ck, JSON.stringify(v)); } catch (e) {}
+      } catch (e) { return; } // 取得できなければ英語版のまま
+    }
+    if (v.url && a.isConnected) { a.href = v.url; a.hreflang = v.lang; }
+  });
+};
+wikiLocalize(document);
+
+// ---- 概要の数字 → 同じページの該当セクションへ（固定ヘッダーの高さ分ずらす）----
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-jump]');
+  if (!a) return;
+  const el = document.getElementById(a.dataset.jump), hd = document.querySelector('header');
+  if (!el) return;
+  e.preventDefault();
+  window.scrollTo({top: el.getBoundingClientRect().top + scrollY - (hd ? hd.offsetHeight : 0)});
+});
+
+// ---- 検索 ----
+const q = document.getElementById('q'), res = document.getElementById('res');
+const IDX = window.SEARCH || [];
+let hits = [], sel = 0;
+const showHits = () => {
+  const s = q.value.trim().toLowerCase();
+  if (!s) { res.hidden = true; return; }
+  const order = {a: 0, g: 1, r: 2, s: 3};
+  hits = IDX.filter(x => x[2].toLowerCase().includes(s) || (x[4] || '').toLowerCase().includes(s)).sort((a, b) => order[a[0]] - order[b[0]]).slice(0, 14);
+  sel = 0;
+  res.innerHTML = hits.length ? hits.map((x, i) => `<a href="${esc(go(x[1]))}" class="${i === sel ? 'on' : ''}"><span>${esc(x[2])}${x[4] ? ` ${esc(x[4])}` : ''}</span><small>${esc(x[3])}</small></a>`).join('') : `<p class="empty" style="margin:8px 10px">${esc(L('notFound'))}</p>`;
+  res.hidden = false;
+};
+if (q && res) {
+  q.addEventListener('input', showHits);
+  q.addEventListener('keydown', e => {
+    if (res.hidden || !hits.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length;
+      [...res.children].forEach((a, i) => a.classList.toggle('on', i === sel));
+    } else if (e.key === 'Escape') res.hidden = true;
+  });
+  const markSearch = () => { try { sessionStorage.setItem('trail-reset', '1'); } catch (e) {} };
+  q.form.addEventListener('submit', e => { if (hits.length) { e.preventDefault(); markSearch(); location.href = go(hits[sel][1]); } });
+  res.addEventListener('click', e => { if (e.target.closest('a')) markSearch(); });
+  // アーティスト名（見出し）のリンクも、検索から開いたときと同じく経路を始め直す
+  document.addEventListener('click', e => { if (e.target.closest('a[data-restart]')) markSearch(); });
+  document.addEventListener('click', e => { if (!e.target.closest('.sw')) res.hidden = true; });
+}
+
+// ---- ジャケット画像（iTunes Search API → MusicBrainz / Cover Art Archive）----
+const META = window.COVER_META || {}, C = window.Covers;
+const CKEY = 'covers-v2';
+let cache = {};
+try { cache = JSON.parse(localStorage.getItem(CKEY) || '{}'); } catch (e) {}
+const saveCache = () => { try { localStorage.setItem(CKEY, JSON.stringify(cache)); } catch (e) {} };
+const lists = {}, queue = [];
+let fails = 0, stopped = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const status = t => { const el = document.getElementById('cst'); if (el) el.textContent = t; };
+const jsonp = url => new Promise((ok, ng) => {
+  const cb = 'itcb' + Math.random().toString(36).slice(2), s = document.createElement('script');
+  const done = () => { clearTimeout(t); delete window[cb]; s.remove(); };
+  const t = setTimeout(() => { done(); ng(new Error('timeout')); }, 10000);
+  window[cb] = d => { done(); ok(d); };
+  s.onerror = () => { done(); ng(new Error('blocked')); };
+  s.src = url + '&callback=' + cb;
+  document.head.appendChild(s);
+});
+const lookup = async m => {
+  if (!lists[m.q]) { lists[m.q] = (await jsonp(C.itunesUrl(m.q))).results || []; await sleep(1500); }
+  let hit = C.pickByKeys(lists[m.q], m.t, m.k, m.n);
+  if (!hit) { hit = C.pickByKeys((await jsonp(C.itunesUrl(`${m.q} ${m.t}`))).results || [], m.t, m.k, m.n); await sleep(1500); }
+  if (!hit && m.j) { hit = C.pickByKeys((await jsonp(C.itunesUrl(m.j, 'jp'))).results || [], m.t, m.k, m.n); await sleep(1500); }
+  if (hit) return {k: 'it', a: hit.artworkUrl100, l: hit.collectionViewUrl, from: 'Apple Music'};
+  try {
+    const r = await fetch(C.mbUrlFor(m.t, m.q), {headers: {Accept: 'application/json'}});
+    await sleep(1100);
+    const g = r.ok ? C.pickMb(await r.json(), {title: m.t}) : null;
+    if (g) return {k: 'mb', id: g.id, l: 'https://musicbrainz.org/release-group/' + g.id, from: 'Cover Art Archive'};
+  } catch (e) {}
+  return {k: 'none'};
+};
+const paint = (el, e) => {
+  if (!e || e.k === 'none' || el.querySelector('img')) return;
+  const img = new Image();
+  img.alt = '';
+  img.referrerPolicy = 'no-referrer';
+  img.onload = () => img.classList.add('ok');
+  img.onerror = () => img.remove();
+  img.src = C.src(e, el.classList.contains('big'));
+  el.appendChild(img);
+};
+const credit = id => {
+  const p = document.querySelector(`[data-credit="${id}"]`), e = cache[id];
+  // ジャケット検索で Apple Music の作品が見つかっていれば、検索結果ではなく作品ページへ直接リンクする
+  if (e && e.k === 'it' && e.l) document.querySelectorAll(`a[data-shop="apple"][data-r="${id}"]`).forEach(a => { a.href = e.l.replace('/us/', a.dataset.region === 'jp' ? '/jp/' : '/us/'); });
+  if (!p) return;
+  p.innerHTML = !e ? (stopped ? '' : esc(L('coverSearching')))
+    : e.k === 'none' ? esc(L('coverNone'))
+    : `${esc(L('coverFrom'))}<a href="${esc(e.l)}" target="_blank" rel="noopener">${esc(e.from)}</a>`;
+};
+const run = async () => {
+  while (queue.length && !stopped) {
+    status(L('coverLoading', queue.length));
+    const id = queue.shift();
+    try { cache[id] = await lookup(META[id]); saveCache(); fails = 0; }
+    catch (e) { if (++fails >= 2) { stopped = true; status(L('coverBlocked')); } }
+    document.querySelectorAll(`.cov[data-r="${id}"]`).forEach(el => paint(el, cache[id]));
+    credit(id);
+  }
+  if (!stopped) status('');
+};
+if (C) {
+  const seen = new Set();
+  document.querySelectorAll('.cov[data-r]').forEach(el => {
+    const id = el.dataset.r;
+    if (cache[id]) paint(el, cache[id]);
+    else if (META[id] && !seen.has(id)) { seen.add(id); queue.push(id); }
+  });
+  document.querySelectorAll('[data-credit]').forEach(p => credit(p.dataset.credit));
+  run();
+}
+}

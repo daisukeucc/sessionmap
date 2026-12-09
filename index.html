@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SessionMap — The jazz discography linked by musicians</title>
+<meta name="claude:search" content="ジャズ・ミュージシャンの作品と参加作品をリンクで辿るディスコグラフィー・ブラウザのサンプル。Miles Davis を起点に、作品、参加ミュージシャン、グループ、曲目、同じ曲を収録した別の作品へと延々と移動できる。レコードジャケットを並べ、共演回数のバーと起点からのステップ数を表示する。表示は日本語と英語を切り替えられる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a record collector's tool
+   IDEA a crate of 60s jazz LPs: every record is a bold two-colour sleeve, every name on a credit list is a door
+   PICTURE the wall of generated sleeves for the current musician; on a record page, the sleeve drawn large beside its credits
+   COLOUR AND TYPE white ground, black ink, cobalt / vermilion / mustard sleeve fields; Archivo condensed 900 + Noto Sans JP
+   LAYOUT sticky bar (search + trail), name across the top, sleeve wall full width, then co-player bars; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#111111,#f1f0ec);--mute:light-dark(#62605a,#a3a19a);--line:light-dark(#e3e1da,#2c2d31);--soft:light-dark(#f4f3ee,#1b1c1f);--blue:#1d3fbf;--red:#e5412d;--mus:#f2b705}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding:clamp(24px,3.5vw,48px) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(24px,3.5vw,48px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.in{max-width:1240px;margin:0 auto}
+.disp{font-family:Archivo,"Noto Sans JP",sans-serif;font-stretch:72%;font-weight:900;letter-spacing:-.02em;line-height:1.02}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg);padding-block:10px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--ink);z-index:6}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.brand{font-size:30px;line-height:1;text-decoration:none;white-space:nowrap}
+.brand b{color:var(--mus)}
+.logo{display:flex;flex-direction:column;gap:7px}
+.logo .tag{font-size:12px;line-height:1.2;color:var(--mute);white-space:nowrap}
+@media (max-width:640px){.brand{font-size:26px}.logo .tag{white-space:normal}}
+.sw{position:relative;flex:1 1 260px}
+#q{width:100%;font:16px "Noto Sans JP",sans-serif;padding:9px 12px;border-radius:6px;border:1px solid color-mix(in srgb,var(--bg) 30%,transparent);background:color-mix(in srgb,var(--bg) 10%,transparent);color:var(--bg)}
+#q::placeholder{color:color-mix(in srgb,var(--bg) 60%,transparent)}
+#q:focus{outline:2px solid var(--mus);outline-offset:1px}
+#res{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:60vh;overflow:auto;padding:6px}
+#res a{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;border-radius:6px;text-decoration:none}
+#res a:hover,#res a.on{background:var(--soft)}
+#res small{color:var(--mute);white-space:nowrap}
+.nav{display:flex;gap:16px;align-items:center}
+.nav a{color:var(--bg);font-size:14px;white-space:nowrap}
+.lang{font:700 13px Archivo,"Noto Sans JP",sans-serif;min-height:32px;padding:4px 12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--bg) 45%,transparent);background:transparent;color:var(--bg);cursor:pointer;white-space:nowrap}
+.lang:hover{background:var(--mus);border-color:var(--mus);color:#111}
+.lang:focus-visible{outline:2px solid var(--mus);outline-offset:2px}
+#cst{font-size:13px;color:color-mix(in srgb,var(--bg) 65%,transparent);white-space:nowrap}
+.cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;opacity:0;transition:opacity .3s;background:var(--c1)}
+.cov img.ok{opacity:1}
+.credit{font-size:13px;color:var(--mute);margin:8px 0 0;min-height:1.6em}
+.trail{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px;font-size:13px;scrollbar-width:none}
+.trail a,.trail span{flex:none;text-decoration:none;color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.trail a:hover{color:var(--bg)}
+.trail .now{color:var(--mus);font-weight:700}
+.trail i{flex:none;font-style:normal;opacity:.45}
+.top{padding-bottom:8px}
+.where{color:var(--mute);font-size:15px;margin:0 0 6px}
+.where a{color:var(--ink)}
+h1{font-size:clamp(40px,7vw,76px);margin:0;text-wrap:balance}
+.stats{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:14px}
+.stats div{font-size:14px;color:var(--mute)}
+.stats b{display:block;font:900 32px/1 Archivo,sans-serif;font-stretch:72%;color:var(--ink)}
+.stats a{color:inherit;text-decoration:none}
+.stats a:hover b,.stats a:focus-visible b,.stats b a:hover,.stats b a:focus-visible{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.stats a:hover,.stats a:focus-visible{color:var(--ink)}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 14px;display:flex;align-items:baseline;gap:10px}
+h2 small{font:400 15px "Noto Sans JP",sans-serif;color:var(--mute)}
+.covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:18px}
+.cw{display:block}
+.cw .cap{font-size:13px;color:var(--mute);margin-top:6px;line-height:1.4}
+.cw .cap b{color:var(--ink);font-weight:700}
+.cov{--c1:var(--blue);--c2:var(--red);--c3:#fff;position:relative;display:block;aspect-ratio:1;overflow:hidden;background:var(--c1);color:var(--c3);border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);transition:transform .15s}
+.cwa{display:block;text-decoration:none;color:inherit}
+.cw .cap a{color:inherit;text-decoration:none}
+.cw .cap a:hover,.cw .cap a:focus-visible{text-decoration:underline;color:var(--ink)}
+.cwa:hover .cov,.cwa:focus-visible .cov{transform:translateY(-4px) rotate(-1deg)}
+.cov::before{content:"";position:absolute;background:var(--c2)}
+.v0::before{width:72%;aspect-ratio:1;border-radius:50%;right:-14%;top:-6%}
+.v1::before{left:0;right:0;top:14%;height:42%;background:repeating-linear-gradient(var(--c2) 0 9%,transparent 9% 16%)}
+.v2::before{left:0;bottom:0;width:58%;height:62%}
+.v3::before{left:8%;top:0;bottom:0;width:20%}
+.v4::before{width:120%;height:30%;left:-10%;top:30%;transform:rotate(-14deg)}
+.cov .t{position:absolute;left:9%;right:9%;bottom:9%;font-family:Archivo,"Noto Sans JP",sans-serif;font-stretch:68%;font-weight:900;font-size:clamp(18px,2.2vw,24px);line-height:1;letter-spacing:-.01em;text-transform:uppercase;overflow-wrap:anywhere}
+.cov .ld{position:absolute;left:9%;top:8%;font:700 11px/1.2 Archivo,sans-serif;letter-spacing:.02em;opacity:.95}
+.big{width:100%}
+.big .t{font-size:clamp(30px,5vw,54px)}
+.big .ld{font-size:15px}
+.p0{--c1:#1d3fbf;--c2:#e5412d;--c3:#fff}.p1{--c1:#e5412d;--c2:#111;--c3:#fff}.p2{--c1:#f2b705;--c2:#1d3fbf;--c3:#111}.p3{--c1:#111;--c2:#f2b705;--c3:#fff}.p4{--c1:#e9e7df;--c2:#e5412d;--c3:#111}.p5{--c1:#0d6b57;--c2:#f2b705;--c3:#fff}.p6{--c1:#f4c9bd;--c2:#1d3fbf;--c3:#111}
+.sec{border-top:1px solid var(--line)}
+.co{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 32px}
+.cr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 2.2em;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.cr:hover .nm{text-decoration:underline}
+.nm{font-weight:700;line-height:1.3}
+.nm small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.tr{height:10px;background:var(--soft);border-radius:2px}
+.tr i{display:block;height:100%;background:var(--red);border-radius:2px}
+.cr .n{text-align:right;font:800 18px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.rec{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:start}
+.rec h1{font-size:clamp(36px,5.5vw,64px)}
+.facts{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mute);margin:12px 0 22px}
+.shop{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:24px 0 0}
+.shop span{font-size:13px;color:var(--mute);margin-right:4px}
+.shop a{font-size:13px;font-weight:700;padding:5px 12px;border-radius:99px;border:1px solid currentColor;text-decoration:none;color:inherit}
+.shop a:hover,.shop a:focus-visible{background:var(--mus);border-color:var(--mus);color:#111}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;font-weight:400;color:var(--mute);padding:6px 8px;border-bottom:2px solid var(--ink)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td a{font-weight:700}
+.role{display:inline-block;font:700 12px Archivo,sans-serif;background:var(--soft);padding:2px 8px;border-radius:99px;white-space:nowrap}
+.ldr{display:inline-block;margin-left:8px;font-size:12px;color:var(--red);font-weight:700}
+.ldr.mem{color:var(--blue)}
+:root[data-theme=dark] .ldr.mem{color:#8ea6ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ldr.mem{color:#8ea6ff}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;font-size:14px}
+.chips>span{color:var(--mute);margin-right:4px}
+.chips a{text-decoration:none;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--blue);color:#fff;white-space:nowrap}
+.chips a small{font-weight:400;opacity:.8;margin-left:4px}
+.chips a:hover{background:var(--red)}
+.restart{color:inherit;text-decoration:none}
+.flags{display:inline-flex;align-items:center;gap:8px}
+.flag{display:block;line-height:0}
+.flagimg{display:block;width:32px;height:24px;box-shadow:0 0 0 1px rgba(255,255,255,.22);object-fit:cover}
+.flag:hover .flagimg,.flag:focus-visible .flagimg{box-shadow:0 0 0 2px var(--mus)}
+.flagimg.big{width:56px;height:42px}
+.flagimg.chip{display:inline-block;width:20px;height:15px;margin-right:7px;vertical-align:-2px}
+.native{font-size:clamp(18px,2.4vw,24px);color:var(--mute);margin:10px 0 0;font-weight:700}
+/* 名前の横の国旗・Wikipedia は、名前の文字の下端（ベースライン）に揃える */
+.nameline{--h1:clamp(40px,7vw,76px);display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px}
+.nameline>.flagimg{margin-bottom:calc(var(--h1) * .2)}
+.nameline>.flags{margin-bottom:calc(var(--h1) * .2 - 1px)}
+.nameline>.wiki{margin-bottom:calc(var(--h1) * .2 - 2px)}
+.wiki{font-size:13px;font-weight:700;padding:5px 12px;border-radius:99px;border:1px solid currentColor;text-decoration:none;color:inherit;white-space:nowrap}
+.wiki::after{content:" \2197";font-weight:400}
+.wiki:hover,.wiki:focus-visible{background:var(--mus);border-color:var(--mus);color:#111}
+.restart:hover,.restart:focus-visible{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.tracks{list-style:none;margin:0;padding:0}
+.tracks.two{columns:2 380px;column-gap:40px}
+.tracks li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.tracks .no{font:800 15px Archivo,sans-serif;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+.tracks .tt>a:first-child{font-weight:700;text-decoration:none}
+.tracks .tt>a:first-child:hover{text-decoration:underline}
+.tracks small{color:var(--mute);font-size:13px}
+.also{display:inline-block;margin-left:6px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--red);color:#fff;text-decoration:none;white-space:nowrap;vertical-align:1px}
+.also:hover{background:var(--blue)}
+td.yr{white-space:nowrap;color:var(--mute);font-size:14px}
+.list{columns:3 260px;column-gap:32px}
+.list a{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);text-decoration:none;break-inside:avoid}
+.list a:hover b{text-decoration:underline}
+.list small{color:var(--mute);white-space:nowrap}
+.empty{color:var(--mute)}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:700px){.rec{grid-template-columns:1fr}.rec .big{max-width:420px}}
+@media(max-width:600px){.covers{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.co{grid-template-columns:1fr}.cov .t{font-size:17px}th,td{padding:8px 4px}table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.cov{transition:none}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-block:24px 10px">
+  <div class="in">
+    <div class="bar">
+      <div class="logo"><a class="brand disp" href="#a-miles">Session<b>Map</b></a><span class="tag">The jazz discography linked by musicians</span></div>
+      <div class="sw">
+        <input id="q" type="search" autocomplete="off">
+        <div id="res" hidden></div>
+      </div>
+      <nav class="nav"><span id="cst"></span><a href="#index" id="nav-index"></a></nav>
+    </div>
+    <div class="trail" id="trail"></div>
+  </div>
+</header>
+<main id="view"></main>
+<footer class="band sec"><div class="in" id="foot"></div></footer>
+<script src="data.js"></script>
+<script src="tracks.js"></script>
+<script src="covers.js"></script>
+<script>
+{
+const D = window.DB;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROOT = 'miles'; // TOPページ兼「何ステップ」の起点
+
+// ---- 表示言語（日本語 / English）----
+const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const I18N = {
+  en: {
+    albumOne: 'Album', yearWord: 'Year', labelWord: 'Label', years: 'Years', labels: 'Labels', otherYears: 'Other years', otherLabels: 'Other labels',
+    country: 'Country', countries: 'Countries', countryWord: 'Country', otherCountries: 'Other countries', countryNote: n => `${pl(n, 'musician')} · number = albums in DB`, ledAlbums: 'Albums led by these musicians',
+    tYear: y => `Jazz Albums of ${y}`, dYear: (y, n, list) => `${pl(n, 'jazz album')} from ${y} in SessionMap: ${list}.`,
+    tLabel: l => `${l} – Jazz Albums on the Label`, dLabel: (l, n, list) => `${pl(n, 'jazz album')} on ${l} in SessionMap: ${list}.`,
+    instrument: 'Instrument', instruments: 'Instruments', otherInst: 'Other instruments', instNote: n => `${pl(n, 'musician')} · number = albums in DB`,
+    tInst: n => `${n} – Jazz Musicians`, dInst: (n, c, names) => `${pl(c, 'jazz musician')} listed under ${n} in SessionMap: ${names}.`,
+    switchTo: '日本語', switchLabel: '日本語に切り替え',
+    search: 'Search musicians, albums, songs', searchLabel: 'Search', index: 'Index', trail: 'Your path',
+    footer: 'Sample data: hand-entered, selected albums and key personnel only; tracklists from iTunes / MusicBrainz. Click any name, album or song to follow album → players → their albums, and on.',
+    inst: 'Instruments', leadWorks: 'As leader', groupWorks: 'With groups', sideWorks: 'As sideman', coPlayers: 'Played with', memberOf: 'Groups',
+    nAlbums: n => pl(n, 'album'), asMember: 'as a member',
+    noLead: 'No albums as leader in the database yet.', noSide: 'No sideman appearances in the database yet.',
+    coNote: n => `${pl(n, 'musician')} · number = albums together`, worksN: n => pl(n, 'album'),
+    group: 'Group', members: 'Members', groupWorksStat: 'Group albums', albums: 'Albums',
+    membersOnRec: n => `${pl(n, 'member')} on this album`, noGroupWorks: 'No albums under the group name yet.', memberOrder: 'in entry order',
+    thMusician: 'Musician', thRole: 'Role', thYears: 'Years in group', thInDb: 'Albums in DB',
+    tracks: 'Tracklist', tracksSub: (n, shared) => `${pl(n, 'track')}${shared ? ` · ${shared} also on other albums` : ''}`, also: n => `+${pl(n, 'album')}`,
+    song: 'Song', onAlbums: 'Albums', chrono: 'by year',
+    trackNo: (nos, k) => `track ${nos}${k > 1 ? ` (${k} takes)` : ''}`, playedThis: 'Musicians who recorded it', playedNote: 'number = albums',
+    buy: 'Buy / listen', groupCredit: ' (group album)', year: y => `${y}`, nPlayers: n => pl(n, 'musician'), leader: 'Leader', member: 'Member',
+    related: 'Connected by personnel', relatedSub: n => `${pl(n, 'album')} · most shared players first`, sharedPlayers: n => `${pl(n, 'shared player')}`, noRelated: 'No connected albums yet.',
+    musicians: 'Musicians', groups: 'Groups', connected: n => `connected to ${n}`, stepsShort: d => pl(d, 'step'), worksShort: n => pl(n, 'album'), peopleShort: n => pl(n, 'member'),
+    sharedSongs: 'Songs on more than one album',
+    coverSearching: 'Searching for cover art…', coverNone: 'No cover art found (generated sleeve shown)', coverFrom: 'Cover art: ',
+    coverLoading: n => `Loading covers ${n}`, coverBlocked: 'Cover art is unavailable here',
+    groupHit: n => `Group · ${pl(n, 'album')}`, songHit: n => `Song · on ${pl(n, 'album')}`, notFound: 'No matches'
+  }
+};
+const lang = 'en';
+// 販売リンクだけは、ブラウザが日本語設定なら日本のお店にする
+const JP = (navigator.languages || [navigator.language || '']).some(x => /^ja\b/i.test(x));
+// ---- Wikipedia: ブラウザの言語設定に合う版の記事へ差し替える（その言語の記事が無ければ英語版のまま）----
+const WLANGS = (() => {
+  const out = [];
+  for (const x of navigator.languages || [navigator.language || 'en']) {
+    const [w, ...rest] = x.toLowerCase().split('-');
+    if (w === 'en') break; // 英語の方が優先なら英語版のまま
+    if (!out.some(o => o.w === w)) out.push({w, r: rest.join('-')});
+  }
+  return out;
+})();
+const zhPath = r => /tw|hant/.test(r) ? 'zh-tw' : /hk|mo/.test(r) ? 'zh-hk' : /cn|hans/.test(r) ? 'zh-cn' : /sg/.test(r) ? 'zh-sg' : 'wiki';
+const wikiLocalize = scope => {
+  if (!WLANGS.length) return;
+  const pref = WLANGS.map(o => o.w + (o.r ? '-' + o.r : '')).join(',');
+  scope.querySelectorAll('a[data-wiki]').forEach(async a => {
+    const t = a.dataset.wiki, ck = `wiki-v1|${pref}|${t}`;
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem(ck)); } catch (e) {}
+    if (!v) {
+      try {
+        const j = await (await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=langlinks&lllimit=max&titles=' + encodeURIComponent(t))).json();
+        const ll = (j.query.pages[0] || {}).langlinks || [], o = WLANGS.find(o => ll.some(x => x.lang === o.w));
+        v = o ? {lang: o.w, url: `https://${o.w}.wikipedia.org/${o.w === 'zh' ? zhPath(o.r) : 'wiki'}/${encodeURIComponent(ll.find(x => x.lang === o.w).title.replace(/ /g, '_'))}`} : {lang: 'en'};
+        try { localStorage.setItem(ck, JSON.stringify(v)); } catch (e) {}
+      } catch (e) { return; } // 取得できなければ英語版のまま
+    }
+    if (v.url && a.isConnected) { a.href = v.url; a.hreflang = v.lang; }
+  });
+};
+const L = (k, ...a) => { const v = I18N[lang][k]; return typeof v === 'function' ? v(...a) : v; };
+
+// ---- インデックス構築 ----
+const M = {}, G = {}, R = {};
+for (const [id, [name, inst, cc, native]] of Object.entries(D.musicians)) M[id] = {id, name, inst, cc: (cc || '').split(' ').filter(Boolean), native, lead: [], grp: [], side: [], groups: []};
+
+// Wikipedia（英語版の記事。ブラウザの言語に合わせた版へはクライアント側で差し替える）
+const wikiTitle = id => { const w = (D.wiki || {})[id]; return w === undefined ? M[id].name : w; };
+// 'ja:杉本喜代志' のように言語を付けた記事名は、その言語版の記事へ直接リンクする（言語の差し替えはしない）
+const wikiLang = t => (/^([a-z]{2,3}):(.+)$/.exec(t) || [null, 'en', t]).slice(1);
+const wikiUrl = t => { const [lg, tt] = wikiLang(t); return `https://${lg}.wikipedia.org/wiki/` + encodeURIComponent(tt.replace(/ /g, '_')); };
+for (const [id, [name, mem]] of Object.entries(D.groups || {})) {
+  const members = mem.split(';').map(x => { const [pid, role, years] = x.split(':'); return {id: pid, role, years}; }).filter(p => M[p.id]);
+  G[id] = {id, name, members, recs: []};
+  for (const p of members) M[p.id].groups.push(id);
+}
+const isMember = (gid, mid) => !!gid && G[gid].members.some(p => p.id === mid);
+for (const [id, title, year, label, leaders, ppl, native] of D.records) {
+  const people = ppl.split(';').map(x => { const [pid, role] = x.split(':'); return {id: pid, role}; }).filter(p => M[p.id]);
+  const lead = leaders.split(',');
+  const grp = lead.find(x => G[x]);
+  R[id] = {id, title, year, label, lead, grp, people, native};
+  if (grp) G[grp].recs.push(id);
+  for (const p of people) (lead.includes(p.id) ? M[p.id].lead : isMember(grp, p.id) ? M[p.id].grp : M[p.id].side).push(id);
+}
+const recsOf = mid => [...M[mid].lead, ...M[mid].grp, ...M[mid].side];
+// 曲: 表記を正規化したキーで同名曲をまとめる（songAlias で表記ゆれを吸収）
+const S = {}, ALIAS = D.songAlias || {};
+const songKey = t => { const k = t.replace(/['’]/g, '').replace(/&/g, ' and ').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); return ALIAS[k] || k; };
+for (const [rid, list] of Object.entries(D.tracks || {})) {
+  if (!R[rid]) continue;
+  R[rid].tracks = list.map(([title, sec, note], i) => {
+    const key = songKey(title);
+    (S[key] ||= {key, title, apps: []}).apps.push({rid, no: i + 1, sec, note});
+    return {key, title, sec, note, no: i + 1};
+  });
+}
+const songRecs = key => [...new Set(S[key].apps.map(a => a.rid))];
+const coOf = mid => {
+  const c = new Map();
+  for (const rid of recsOf(mid)) for (const p of R[rid].people) if (p.id !== mid) c.set(p.id, (c.get(p.id) || 0) + 1);
+  return [...c].sort((a, b) => b[1] - a[1] || M[a[0]].name.localeCompare(M[b[0]].name));
+};
+// 起点からの距離（共演・同じグループでつながる最短ステップ数）
+const dist = {[ROOT]: 0};
+const via = {};
+{
+  const q = [ROOT];
+  while (q.length) {
+    const m = q.shift();
+    const nb = [];
+    for (const rid of recsOf(m)) for (const p of R[rid].people) nb.push([p.id, {from: m, rec: rid}]);
+    for (const gid of M[m].groups) for (const p of G[gid].members) nb.push([p.id, {from: m, grp: gid}]);
+    for (const [pid, v] of nb) if (!(pid in dist)) { dist[pid] = dist[m] + 1; via[pid] = v; q.push(pid); }
+  }
+}
+
+// ---- 部品 ----
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const nameOf = id => (M[id] || G[id] || {name: id}).name;
+const leaderNames = r => r.lead.map(nameOf).join(' & ');
+// 販売サイトへのリンク（各サイトの検索結果を開く。Apple Music はジャケット検索で見つかれば作品ページに差し替える）
+// region: intl = 海外向け、jp = ブラウザが日本語設定のとき、all = 共通
+const SHOPS = [
+  ['apple', 'Apple Music', 'intl', q => `https://music.apple.com/us/search?term=${q}`],
+  ['amazon', 'Amazon', 'intl', q => `https://www.amazon.com/s?k=${q}&i=popular`],
+  ['apple', 'Apple Music', 'jp', q => `https://music.apple.com/jp/search?term=${q}`],
+  ['amazon', 'Amazon.co.jp', 'jp', q => `https://www.amazon.co.jp/s?k=${q}&i=popular`],
+  ['tower', 'Tower Records', 'jp', q => `https://tower.jp/search/item/${q}`],
+  ['hmv', 'HMV', 'jp', q => `https://www.hmv.co.jp/search/keyword_${q}/sort_datedesc/target_ALL/type_sr/`],
+  ['diskunion', 'disk union', 'jp', q => `https://diskunion.net/search/product?base_search%5Bkeyword_search%5D=${q}`],
+  ['rakuten', 'Rakuten Books', 'jp', q => `https://books.rakuten.co.jp/search?sitem=${q}&g=002`],
+  ['discogs', 'Discogs (used copies)', 'all', q => `https://www.discogs.com/search/?q=${q}&type=release`]
+];
+const shopLinks = r => {
+  const q = encodeURIComponent(`${leaderNames(r)} ${r.title}`);
+  return `<div class="shop"><span>${esc(L('buy'))}</span>${SHOPS.filter(x => x[2] === 'all' || x[2] === (JP ? 'jp' : 'intl')).map(([k, name, g, u]) => `<a href="${esc(u(q))}" data-shop="${k}" data-region="${g}" data-r="${esc(r.id)}" target="_blank" rel="noopener nofollow">${esc(name)}</a>`).join('')}</div>`;
+};
+
+const cover = (r, big) => { const h = hash(r.id); return `<span class="cov p${h % 7} v${(h >> 3) % 5}${big ? ' big' : ''}" data-r="${esc(r.id)}"><span class="ld">${esc(leaderNames(r))}</span><span class="t">${esc(r.title)}</span></span>`; };
+const lslug = l => l.replace(/['’]/g, '').replace(/&/g, ' and ').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+// カードはジャケット（作品へのリンク）と、年・レーベルのリンクを分けて持つ（リンクの入れ子を避ける）
+const card = (r, note) => `<div class="cw"><a class="cwa" href="#r-${esc(r.id)}">${cover(r)}</a><div class="cap">${ylink(r.year, `<b>${esc(r.year)}</b>`)} · ${llink(r.label)}${note ? `<br>${note}` : ''}</div></div>`;
+const mlink = id => `<a href="#a-${esc(id)}">${esc(M[id].name)}</a>`;
+const glink = id => `<a href="#g-${esc(id)}">${esc(G[id].name)}</a>`;
+const nlink = id => G[id] ? glink(id) : M[id] ? mlink(id) : esc(id);
+const covers = (list, note) => `<div class="covers">${list.map(r => card(r, note && note(r))).join('')}</div>`;
+const byYear = ids => ids.map(id => R[id]).sort((a, b) => a.year - b.year);
+const coRows = (list, max, sub) => `<div class="co">${list.map(([cid, n]) => `<a class="cr" href="#a-${esc(cid)}"><span class="nm">${esc(M[cid].name)}<small>${esc(sub(cid))}</small></span><span class="tr"><i style="width:${(n / max * 100).toFixed(1)}%"></i></span><span class="n">${n}</span></a>`).join('')}</div>`;
+const stat = (n, k) => `<div><b>${n}</b>${esc(L(k))}</div>`;
+// 数字をクリックすると、同じページの該当セクションへ移動する（0件のときはリンクにしない）
+const jstat = (n, k, id) => n ? `<a href="#" data-jump="${id}"><b>${n}</b>${esc(L(k))}</a>` : stat(n, k);
+// 楽器の略号 → 名前（楽器ページの見出しとURLに使う）
+const INST = {tp: 'Trumpet', flh: 'Flugelhorn', tb: 'Trombone', frh: 'French horn', tuba: 'Tuba', ss: 'Soprano saxophone', sopranino: 'Sopranino saxophone', as: 'Alto saxophone', ts: 'Tenor saxophone', bs: 'Baritone saxophone',
+  fl: 'Flute', bcl: 'Bass clarinet', whistle: 'Whistle', p: 'Piano', key: 'Keyboards', org: 'Organ', vib: 'Vibraphone', g: 'Guitar', b: 'Bass', ds: 'Drums', perc: 'Percussion',
+  vln: 'Violin', cello: 'Cello', harp: 'Harp', vo: 'Vocals', arr: 'Arranger', cond: 'Conductor', multi: 'Multi-instruments'};
+const instKeys = m => m.inst.split(/,\s*/).filter(Boolean);
+const instName = k => INST[k] || k;
+const playersOf = k => Object.values(M).filter(m => instKeys(m).includes(k)).sort((a, b) => recsOf(b.id).length - recsOf(a.id).length || a.name.localeCompare(b.name));
+const INSTS = Object.keys(INST).filter(k => playersOf(k).length);
+
+
+// ---- 画面 ----
+const artistView = id => {
+  const m = M[id], co = coOf(id), max = co.length ? co[0][1] : 1;
+  const lead = byYear(m.lead), grp = byYear(m.grp), side = byYear(m.side);
+  const roleIn = r => esc(r.people.find(p => p.id === id).role);
+  document.title = `${m.name} — SessionMap`;
+  return `
+  <section class="band top"><div class="in">
+    <div class="nameline">
+      <h1 class="disp"><a class="restart" href="#a-${esc(id)}" data-restart="${esc(id)}">${esc(m.name)}</a></h1>
+      ${wikiTitle(id) ? `<a class="wiki" href="${esc(wikiUrl(wikiTitle(id)))}"${wikiLang(wikiTitle(id))[0] === 'en' ? ` data-wiki="${esc(wikiTitle(id))}"` : ` hreflang="${wikiLang(wikiTitle(id))[0]}"`} target="_blank" rel="noopener">Wikipedia</a>` : ''}
+      ${flags(m.cc)}
+    </div>
+    ${native(m.native)}
+    <div class="stats"><div><b>${instKeys(m).map(k => `<a href="#i-${esc(k)}" title="${esc(instName(k))}">${esc(k)}</a>`).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div>
+    ${m.groups.length ? `<div class="chips"><span>${L('memberOf')}</span>${m.groups.map(g => `<a href="#g-${esc(g)}">${esc(G[g].name)} <small>${esc(G[g].members.find(p => p.id === id).years)}</small></a>`).join('')}</div>` : ''}
+  </div></section>
+  <section class="band" id="lead"><div class="in">
+    <h2 class="disp">${L('leadWorks')} <small>${L('nAlbums', lead.length)}</small></h2>
+    ${lead.length ? covers(lead, r => r.lead.length > 1 ? `with ${esc(r.lead.filter(x => x !== id).map(nameOf).join(', '))}` : '') : `<p class="empty">${L('noLead')}</p>`}
+  </div></section>
+  ${grp.length ? `<section class="band" id="grp"><div class="in">
+    <h2 class="disp">${L('groupWorks')} <small>${L('nAlbums', grp.length)} · ${L('asMember')}</small></h2>
+    ${covers(grp, r => `${esc(G[r.grp].name)} / ${roleIn(r)}`)}
+  </div></section>` : ''}
+  <section class="band" id="side"><div class="in">
+    <h2 class="disp">${L('sideWorks')} <small>${L('nAlbums', side.length)}</small></h2>
+    ${side.length ? covers(side, r => `${esc(leaderNames(r))} / ${roleIn(r)}`) : `<p class="empty">${L('noSide')}</p>`}
+  </div></section>
+  <section class="band sec" id="co"><div class="in">
+    <h2 class="disp">${L('coPlayers')} <small>${esc(L('coNote', co.length))}</small></h2>
+    ${coRows(co, max, cid => `${M[cid].inst} · ${L('worksN', recsOf(cid).length)}`)}
+  </div></section>`;
+};
+
+const instView = k => {
+  const ps = playersOf(k), recs = new Set(ps.flatMap(m => recsOf(m.id)));
+  const rows = ps.map(m => [m.id, recsOf(m.id).length]);
+  document.title = `${instName(k)} — SessionMap`;
+  return `
+  <section class="band top"><div class="in">
+    <p class="where">${L('instrument')} · ${esc(k)}</p>
+    <h1 class="disp">${esc(instName(k))}</h1>
+    <div class="stats">${stat(ps.length, 'musicians')}${stat(recs.size, 'albums')}</div>
+  </div></section>
+  <section class="band"><div class="in">
+    <h2 class="disp">${L('musicians')} <small>${esc(L('instNote', ps.length))}</small></h2>
+    ${coRows(rows, rows[0][1] || 1, cid => `${M[cid].inst} · ${L('worksN', recsOf(cid).length)}`)}
+  </div></section>
+  <section class="band sec"><div class="in">
+    <h2 class="disp">${L('otherInst')}</h2>
+    <div class="chips">${INSTS.filter(x => x !== k).map(x => `<a href="#i-${esc(x)}">${esc(instName(x))} <small>${playersOf(x).length}</small></a>`).join('')}</div>
+  </div></section>`;
+};
+
+// 年別・レーベル別の一覧（アルバムの年・レーベルのリンク先）
+// 国籍（ISO国コード → 英語の国名）
+const CNAME = {US: 'United States', JP: 'Japan', BR: 'Brazil', GB: 'United Kingdom', FR: 'France', AT: 'Austria', CZ: 'Czech Republic', IE: 'Ireland', CA: 'Canada', PA: 'Panama'};
+const cName = c => CNAME[c] || c;
+// 国旗（flag-icons, MIT License の SVG を同梱）。国名はマウスを載せたとき・読み上げ用に付ける
+const flagImg = (c, cls = '') => `<img class="flagimg${cls ? ' ' + cls : ''}" src="${`flags/${c.toLowerCase()}.svg`}" alt="" width="40" height="30">`;
+const flags = cc => cc.length ? `<span class="flags">${cc.map(c => `<a class="flag" href="${esc('#c-' + c)}" title="${esc(cName(c))}" aria-label="${esc(cName(c))}">${flagImg(c)}</a>`).join('')}</span>` : '';
+const COUNTRIES = [...new Set(Object.values(M).flatMap(m => m.cc))].sort((a, b) => cName(a).localeCompare(cName(b)));
+const playersFrom = c => Object.values(M).filter(m => m.cc.includes(c)).sort((a, b) => recsOf(b.id).length - recsOf(a.id).length || a.name.localeCompare(b.name));
+const recsLedFrom = c => Object.values(R).filter(r => r.lead.some(x => M[x] && M[x].cc.includes(c))).sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
+// 母語での表記（日本語など）。文字種から lang 属性を決める
+const nativeLang = s => /[\u3040-\u30ff\u3400-\u9fff]/.test(s) ? 'ja' : '';
+const native = s => s ? `<p class="native"${nativeLang(s) ? ` lang="${nativeLang(s)}"` : ''}>${esc(s)}</p>` : '';
+const countryView = c => {
+  document.title = `${cName(c)} — SessionMap`;
+  const ps = playersFrom(c), rs = recsLedFrom(c), rows = ps.map(m => [m.id, recsOf(m.id).length]);
+  return `
+  <section class="band top"><div class="in">
+    <p class="where">${esc(L('countryWord'))}</p>
+    <div class="nameline"><h1 class="disp">${esc(cName(c))}</h1>${flagImg(c, 'big')}</div>
+    <div class="stats">${stat(ps.length, 'musicians')}${stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums')}</div>
+  </div></section>
+  <section class="band"><div class="in">
+    <h2 class="disp">${esc(L('musicians'))} <small>${esc(L('countryNote', ps.length))}</small></h2>
+    ${coRows(rows, Math.max(1, ...rows.map(x => x[1])), cid => `${M[cid].inst} · ${L('worksN', recsOf(cid).length)}`)}
+  </div></section>
+  ${rs.length ? `<section class="band"><div class="in">
+    <h2 class="disp">${esc(L('ledAlbums'))} <small>${esc(L('nAlbums', rs.length))}</small></h2>
+    ${covers(rs, r => esc(leaderNames(r)))}
+  </div></section>` : ''}
+  <section class="band sec"><div class="in">
+    <h2 class="disp">${esc(L('otherCountries'))}</h2>
+    <div class="chips">${COUNTRIES.filter(x => x !== c).map(x => `<a href="#c-${esc(x)}">${flagImg(x, 'chip')}${esc(cName(x))} <small>${playersFrom(x).length}</small></a>`).join('')}</div>
+  </div></section>`;
+};
+const YEARS = [...new Set(Object.values(R).map(r => r.year))].sort((a, b) => a - b);
+const LABELS = [...new Set(Object.values(R).map(r => r.label))].sort((a, b) => a.localeCompare(b));
+const recsInYear = y => Object.values(R).filter(r => r.year === y).sort((a, b) => a.title.localeCompare(b.title));
+const recsOnLabel = l => Object.values(R).filter(r => r.label === l).sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
+const ylink = (y, inner) => `<a href="${'#y-' + y}">${inner || esc(y)}</a>`;
+const llink = (l, inner) => `<a href="${'#l-' + lslug(l)}">${inner || esc(l)}</a>`;
+const listBody = (where, h1, rs, statsHtml, note, otherTitle, chips) => `
+  <section class="band top"><div class="in">
+    <p class="where">${where}</p>
+    <h1 class="disp">${esc(h1)}</h1>
+    <div class="stats">${statsHtml}</div>
+  </div></section>
+  <section class="band"><div class="in">
+    <h2 class="disp">${L('albums')}</h2>
+    ${covers(rs, note)}
+  </div></section>
+  <section class="band sec"><div class="in">
+    <h2 class="disp">${otherTitle}</h2>
+    <div class="chips">${chips}</div>
+  </div></section>`;
+const yearBody = y => {
+  const rs = recsInYear(y);
+  return listBody(esc(L('yearWord')), String(y), rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
+    L('otherYears'), YEARS.filter(x => x !== y).map(x => `<a href="${'#y-' + x}">${x} <small>${recsInYear(x).length}</small></a>`).join(''));
+};
+const labelBody = l => {
+  const rs = recsOnLabel(l);
+  return listBody(esc(L('labelWord')), l, rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
+    L('otherLabels'), LABELS.filter(x => x !== l).map(x => `<a href="${'#l-' + lslug(x)}">${esc(x)} <small>${recsOnLabel(x).length}</small></a>`).join(''));
+};
+const yearView = y => { document.title = `${y} — SessionMap`; return yearBody(Number(y)); };
+const labelView = slug => { const l = LABELS.find(x => lslug(x) === slug); document.title = `${l} — SessionMap`; return labelBody(l); };
+
+const groupView = id => {
+  const g = G[id], recs = byYear(g.recs);
+  document.title = `${g.name} — SessionMap`;
+  return `
+  <section class="band top"><div class="in">
+    <p class="where">${L('group')}</p>
+    <h1 class="disp">${esc(g.name)}</h1>
+    <div class="stats">${stat(g.members.length, 'members')}${stat(recs.length, 'groupWorksStat')}</div>
+  </div></section>
+  <section class="band"><div class="in">
+    <h2 class="disp">${L('albums')} <small>${L('nAlbums', recs.length)}</small></h2>
+    ${recs.length ? covers(recs, r => esc(L('membersOnRec', r.people.filter(p => isMember(id, p.id)).length))) : `<p class="empty">${L('noGroupWorks')}</p>`}
+  </div></section>
+  <section class="band sec"><div class="in">
+    <h2 class="disp">${L('members')} <small>${L('memberOrder')}</small></h2>
+    <div class="scroll"><table>
+      <thead><tr><th>${L('thMusician')}</th><th>${L('thRole')}</th><th>${L('thYears')}</th><th class="num">${L('thInDb')}</th></tr></thead>
+      <tbody>${g.members.map(p => `<tr><td>${mlink(p.id)}</td><td><span class="role">${esc(p.role)}</span></td><td class="yr">${esc(p.years || '—')}</td><td class="num">${recsOf(p.id).length}</td></tr>`).join('')}</tbody>
+    </table></div>
+  </div></section>`;
+};
+
+const trackList = r => {
+  if (!r.tracks || !r.tracks.length) return '';
+  const shared = r.tracks.filter(t => songRecs(t.key).length > 1).length;
+  return `<section class="band sec"><div class="in">
+    <h2 class="disp">${L('tracks')} <small>${esc(L('tracksSub', r.tracks.length, shared))}</small></h2>
+    <ol class="tracks${r.tracks.length > 8 ? ' two' : ''}">${r.tracks.map(t => {
+      const others = songRecs(t.key).filter(x => x !== r.id).length;
+      return `<li><span class="no">${t.no}</span><span class="tt"><a href="#s-${esc(t.key)}">${esc(t.title)}</a>${t.note ? ` <small>${esc(t.note)}</small>` : ''}${others ? ` <a class="also" href="#s-${esc(t.key)}">${esc(L('also', others))}</a>` : ''}</span></li>`;
+    }).join('')}</ol>
+  </div></section>`;
+};
+
+const songView = key => {
+  const s = S[key], recs = byYear(songRecs(key));
+  document.title = `${s.title} — SessionMap`;
+  const players = new Map();
+  for (const r of recs) for (const p of r.people) players.set(p.id, (players.get(p.id) || 0) + 1);
+  const list = [...players].sort((a, b) => b[1] - a[1] || M[a[0]].name.localeCompare(M[b[0]].name));
+  return `
+  <section class="band top"><div class="in">
+    <p class="where">${L('song')}</p>
+    <h1 class="disp">${esc(s.title)}</h1>
+    <div class="stats">${stat(recs.length, recs.length === 1 ? 'albumOne' : 'onAlbums')}</div>
+  </div></section>
+  <section class="band"><div class="in">
+    <h2 class="disp">${L('onAlbums')} <small>${L('chrono')}</small></h2>
+    ${covers(recs, r => { const a = s.apps.filter(x => x.rid === r.id); return `${esc(leaderNames(r))} · ${esc(L('trackNo', a.map(x => x.no).join(', '), a.length))}`; })}
+  </div></section>
+  <section class="band sec"><div class="in">
+    <h2 class="disp">${L('playedThis')} <small>${L('playedNote')}</small></h2>
+    ${coRows(list, recs.length, cid => M[cid].inst)}
+  </div></section>`;
+};
+
+const recordView = id => {
+  const r = R[id];
+  document.title = `${r.title} — SessionMap`;
+  const ids = new Set(r.people.map(p => p.id));
+  const rel = Object.values(R).filter(o => o.id !== id).map(o => [o, o.people.filter(p => ids.has(p.id)).length]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || a[0].year - b[0].year);
+  return `
+  <section class="band"><div class="in rec">
+    <div>${cover(r, true)}<p class="credit" data-credit="${esc(r.id)}"></p></div>
+    <div>
+      <p class="where">${r.lead.map(nlink).join(' &amp; ')}${r.grp ? L('groupCredit') : ''}</p>
+      <h1 class="disp">${esc(r.title)}</h1>
+      ${native(r.native)}
+      <div class="facts"><span>${ylink(r.year, esc(L('year', r.year)))}</span><span>${llink(r.label)}</span><span>${esc(L('nPlayers', r.people.length))}</span></div>
+      <table>
+        <thead><tr><th>${L('thMusician')}</th><th>${L('thRole')}</th><th class="num">${L('thInDb')}</th></tr></thead>
+        <tbody>${r.people.map(p => `<tr><td>${mlink(p.id)}${r.lead.includes(p.id) ? `<span class="ldr">${L('leader')}</span>` : isMember(r.grp, p.id) ? `<span class="ldr mem">${L('member')}</span>` : ''}</td><td><span class="role">${esc(p.role)}</span></td><td class="num">${recsOf(p.id).length}</td></tr>`).join('')}</tbody>
+      </table>
+      ${shopLinks(r)}
+    </div>
+  </div></section>
+  ${trackList(r)}
+  <section class="band sec"><div class="in">
+    <h2 class="disp">${L('related')} <small>${esc(L('relatedSub', rel.length))}</small></h2>
+    ${rel.length ? covers(rel.map(x => x[0]), o => esc(L('sharedPlayers', rel.find(x => x[0] === o)[1]))) : `<p class="empty">${L('noRelated')}</p>`}
+  </div></section>`;
+};
+
+const indexView = () => {
+  document.title = `${L('index')} — SessionMap`;
+  const ms = Object.values(M).sort((a, b) => a.name.localeCompare(b.name));
+  const rs = Object.values(R).sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
+  const gs = Object.values(G).sort((a, b) => a.name.localeCompare(b.name));
+  const ss = Object.values(S).filter(s => songRecs(s.key).length > 1).sort((a, b) => songRecs(b.key).length - songRecs(a.key).length || a.title.localeCompare(b.title));
+  const item = (href, name, sub) => `<a href="#${esc(href)}"><b>${esc(name)}</b><small>${esc(sub)}</small></a>`;
+  return `
+  <section class="band top"><div class="in"><h1 class="disp">${L('index')}</h1>
+    <div class="stats">${stat(ms.length, 'musicians')}${stat(gs.length, 'groups')}${stat(rs.length, 'albums')}<div><b>${Object.keys(dist).length}</b>${esc(L('connected', M[ROOT].name))}</div></div>
+  </div></section>
+  <section class="band"><div class="in"><h2 class="disp">${L('musicians')}</h2>
+    <div class="list">${ms.map(m => item('a-' + m.id, m.name, `${m.id in dist ? L('stepsShort', dist[m.id]) : '—'} · ${L('worksShort', recsOf(m.id).length)}`)).join('')}</div>
+  </div></section>
+  <section class="band sec"><div class="in"><h2 class="disp">${L('years')}</h2>
+    <div class="list">${YEARS.map(y => item('y-' + y, String(y), L('worksShort', recsInYear(y).length))).join('')}</div>
+  </div></section>
+  <section class="band sec"><div class="in"><h2 class="disp">${L('labels')}</h2>
+    <div class="list">${LABELS.map(l => item('l-' + lslug(l), l, L('worksShort', recsOnLabel(l).length))).join('')}</div>
+  </div></section>
+  <section class="band sec"><div class="in"><h2 class="disp">${L('countries')}</h2>
+    <div class="list">${COUNTRIES.map(c => `<a href="#c-${esc(c)}"><b>${flagImg(c, 'chip')}${esc(cName(c))}</b><small>${esc(pl(playersFrom(c).length, 'musician'))}</small></a>`).join('')}</div>
+  </div></section>
+  <section class="band sec"><div class="in"><h2 class="disp">${L('instruments')}</h2>
+    <div class="list">${INSTS.map(k => item('i-' + k, instName(k), pl(playersOf(k).length, 'musician'))).join('')}</div>
+  </div></section>
+  <section class="band sec"><div class="in"><h2 class="disp">${L('groups')}</h2>
+    <div class="list">${gs.map(g => item('g-' + g.id, g.name, `${L('peopleShort', g.members.length)} · ${L('worksShort', g.recs.length)}`)).join('')}</div>
+  </div></section>
+  <section class="band sec"><div class="in"><h2 class="disp">${L('sharedSongs')}</h2>
+    <div class="list">${ss.map(s => item('s-' + s.key, s.title, L('worksShort', songRecs(s.key).length))).join('')}</div>
+  </div></section>
+  <section class="band sec"><div class="in"><h2 class="disp">${L('albums')}</h2>
+    <div class="list">${rs.map(r => item('r-' + r.id, r.title, `${r.year} · ${leaderNames(r)}`)).join('')}</div>
+  </div></section>`;
+};
+
+// ---- 経路（辿った履歴） ----
+let trail = [];
+try { trail = JSON.parse(sessionStorage.getItem('trail') || '[]'); } catch (e) {}
+// TOP（ハッシュなし、または起点のページ）を開いたときは、前回の経路を持ち越さない
+if (!location.hash || location.hash === '#a-' + ROOT) trail = [];
+const TABLES = {a: M, g: G, r: R, s: S, i: Object.fromEntries(INSTS.map(k => [k, {name: instName(k)}])), y: Object.fromEntries(YEARS.map(y => [y, {name: String(y)}])), l: Object.fromEntries(LABELS.map(l => [lslug(l), {name: l}])), c: Object.fromEntries(COUNTRIES.map(c => [c, {name: cName(c)}]))};
+const label = k => k === 'index' ? L('index') : (({a: x => x.name, g: x => x.name, i: x => x.name, y: x => x.name, l: x => x.name, c: x => x.name, r: x => x.title, s: x => '♪ ' + x.title})[k[0]])(TABLES[k[0]][k.slice(2)]);
+const valid = k => k === 'index' || (k[1] === '-' && !!TABLES[k[0]] && Object.hasOwn(TABLES[k[0]], k.slice(2)));
+const drawTrail = cur => {
+  const i = trail.indexOf(cur);
+  if (i >= 0) trail = trail.slice(0, i + 1); else trail.push(cur);
+  trail = trail.slice(-14);
+  try { sessionStorage.setItem('trail', JSON.stringify(trail)); } catch (e) {}
+  const el = document.getElementById('trail');
+  el.innerHTML = trail.map(k => k === cur ? `<span class="now">${esc(label(k))}</span>` : `<a href="#${esc(k)}">${esc(label(k))}</a>`).join('<i>&gt;</i>');
+  el.scrollLeft = el.scrollWidth;
+};
+
+const route = keepScroll => {
+  let k = location.hash.slice(1);
+  if (!valid(k)) k = 'a-' + ROOT;
+  trail = trail.filter(valid);
+  const v = document.getElementById('view');
+  if (/^[aylc]-/.test(k)) trail = []; // ミュージシャン・年・レーベルを開いたら、そこを起点に経路を始め直す
+  // アルバムは「リーダー（アーティスト / グループ）> アルバム」にする
+  // ただし年・レーベルのページから来たときは「年 / レーベル > アルバム」
+  if (k.startsWith('r-')) {
+    const prev = trail.filter(x => x !== k).pop(), ld = R[k.slice(2)].lead[0];
+    trail = prev && /^[ylc]-/.test(prev) ? [prev] : [(G[ld] ? 'g-' : 'a-') + ld];
+  }
+  drawTrail(k);
+  v.innerHTML = k === 'index' ? indexView() : k.startsWith('a-') ? artistView(k.slice(2)) : k.startsWith('g-') ? groupView(k.slice(2)) : k.startsWith('s-') ? songView(k.slice(2)) : k.startsWith('i-') ? instView(k.slice(2)) : k.startsWith('y-') ? yearView(k.slice(2)) : k.startsWith('l-') ? labelView(k.slice(2)) : k.startsWith('c-') ? countryView(k.slice(2)) : recordView(k.slice(2));
+  wikiLocalize(v);
+  if (keepScroll !== true) window.scrollTo(0, 0);
+  applyCovers();
+};
+
+// ---- ジャケット画像（iTunes Search API → MusicBrainz / Cover Art Archive）----
+// 結果はこのブラウザの localStorage にキャッシュ。取得できない環境では色面ジャケットのまま。
+const CKEY = 'covers-v2', ctx = {M, G};
+let cache = {};
+try { cache = JSON.parse(localStorage.getItem(CKEY) || '{}'); } catch (e) {}
+const saveCache = () => { try { localStorage.setItem(CKEY, JSON.stringify(cache)); } catch (e) {} };
+const lists = {}, queue = [], queued = new Set();
+let running = false, fails = 0, stopped = false, st = null;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const status = (k, n) => { st = k ? [k, n] : null; document.getElementById('cst').textContent = st ? L(k, n) : ''; };
+const jsonp = url => new Promise((ok, ng) => {
+  const cb = 'itcb' + Math.random().toString(36).slice(2), s = document.createElement('script');
+  const done = () => { clearTimeout(t); delete window[cb]; s.remove(); };
+  const t = setTimeout(() => { done(); ng(new Error('timeout')); }, 10000);
+  window[cb] = d => { done(); ok(d); };
+  s.onerror = () => { done(); ng(new Error('blocked')); };
+  s.src = url + '&callback=' + cb;
+  document.head.appendChild(s);
+});
+const lookup = async r => {
+  const t = Covers.term(r, ctx);
+  if (!lists[t]) { lists[t] = (await jsonp(Covers.itunesUrl(t))).results || []; await sleep(1500); }
+  let hit = Covers.pickItunes(lists[t], r, ctx);
+  // 作品数が多い人は一覧（最大200件）に入りきらないので、作品名でも検索する
+  if (!hit) { hit = Covers.pickItunes((await jsonp(Covers.itunesUrl(`${t} ${r.title}`))).results || [], r, ctx); await sleep(1500); }
+  const j = Covers.nativeTerm(r, ctx);
+  if (!hit && j) { hit = Covers.pickItunes((await jsonp(Covers.itunesUrl(j, 'jp'))).results || [], r, ctx); await sleep(1500); }
+  if (hit) return {k: 'it', a: hit.artworkUrl100, l: hit.collectionViewUrl, from: 'Apple Music'};
+  try {
+    const res = await fetch(Covers.mbUrl(r, ctx), {headers: {Accept: 'application/json'}});
+    await sleep(1100);
+    const g = res.ok ? Covers.pickMb(await res.json(), r) : null;
+    if (g) return {k: 'mb', id: g.id, l: 'https://musicbrainz.org/release-group/' + g.id, from: 'Cover Art Archive'};
+  } catch (e) {}
+  return {k: 'none'};
+};
+const paint = (el, e) => {
+  if (!e || e.k === 'none' || el.querySelector('img')) return;
+  const img = new Image();
+  img.alt = '';
+  img.referrerPolicy = 'no-referrer';
+  img.onload = () => img.classList.add('ok');
+  img.onerror = () => img.remove();
+  img.src = Covers.src(e, el.classList.contains('big'));
+  el.appendChild(img);
+};
+const credit = id => {
+  const p = document.querySelector(`[data-credit="${id}"]`), e = cache[id];
+  // ジャケット検索で Apple Music の作品が見つかっていれば、検索結果ではなく作品ページへ直接リンクする
+  if (e && e.k === 'it' && e.l) document.querySelectorAll(`a[data-shop="apple"][data-r="${id}"]`).forEach(a => { a.href = e.l.replace('/us/', a.dataset.region === 'jp' ? '/jp/' : '/us/'); });
+  if (!p) return;
+  p.innerHTML = !e ? (stopped ? '' : L('coverSearching'))
+    : e.k === 'none' ? L('coverNone')
+    : `${L('coverFrom')}<a href="${esc(e.l)}" target="_blank" rel="noopener">${esc(e.from)}</a>`;
+};
+const run = async () => {
+  if (running) return;
+  running = true;
+  while (queue.length && !stopped) {
+    status('coverLoading', queue.length);
+    const id = queue.shift();
+    try { cache[id] = await lookup(R[id]); saveCache(); fails = 0; }
+    catch (e) { if (++fails >= 2) { stopped = true; status('coverBlocked'); } }
+    queued.delete(id);
+    document.querySelectorAll(`.cov[data-r="${id}"]`).forEach(el => paint(el, cache[id]));
+    credit(id);
+  }
+  if (!stopped) status(null);
+  running = false;
+};
+function applyCovers() {
+  document.querySelectorAll('.cov[data-r]').forEach(el => {
+    const id = el.dataset.r;
+    if (cache[id]) paint(el, cache[id]);
+    else if (!queued.has(id) && !stopped) { queued.add(id); queue.push(id); }
+  });
+  document.querySelectorAll('[data-credit]').forEach(p => credit(p.dataset.credit));
+  run();
+}
+
+// ---- 検索 ----
+const q = document.getElementById('q'), res = document.getElementById('res');
+let hits = [], sel = 0;
+const showHits = () => {
+  const s = q.value.trim().toLowerCase();
+  if (!s) { res.hidden = true; return; }
+  hits = [
+    ...Object.values(M).filter(m => m.name.toLowerCase().includes(s) || (m.native || '').includes(s)).map(m => ({h: 'a-' + m.id, t: m.name + (m.native ? ' ' + m.native : ''), d: `${m.inst} · ${L('worksShort', recsOf(m.id).length)}`})),
+    ...Object.values(G).filter(g => g.name.toLowerCase().includes(s)).map(g => ({h: 'g-' + g.id, t: g.name, d: L('groupHit', g.recs.length)})),
+    ...Object.values(R).filter(r => r.title.toLowerCase().includes(s) || (r.native || '').includes(s)).map(r => ({h: 'r-' + r.id, t: r.title + (r.native ? ' ' + r.native : ''), d: `${r.year} · ${leaderNames(r)}`})),
+    ...Object.values(S).filter(x => x.title.toLowerCase().includes(s)).map(x => ({h: 's-' + x.key, t: '♪ ' + x.title, d: L('songHit', songRecs(x.key).length)}))
+  ].slice(0, 14);
+  sel = 0;
+  res.innerHTML = hits.length ? hits.map((x, i) => `<a href="#${esc(x.h)}" class="${i === sel ? 'on' : ''}"><span>${esc(x.t)}</span><small>${esc(x.d)}</small></a>`).join('') : `<p class="empty" style="margin:8px 10px">${L('notFound')}</p>`;
+  res.hidden = false;
+};
+q.addEventListener('input', showHits);
+q.addEventListener('keydown', e => {
+  if (res.hidden || !hits.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : hits.length - 1)) % hits.length;
+    [...res.children].forEach((a, i) => a.classList.toggle('on', i === sel));
+  } else if (e.key === 'Enter') { trail = []; location.hash = hits[sel].h; q.value = ''; res.hidden = true; q.blur(); }
+  else if (e.key === 'Escape') { res.hidden = true; }
+});
+res.addEventListener('click', e => { if (e.target.closest('a')) trail = []; q.value = ''; res.hidden = true; }); // 検索から移動したら経路を始め直す
+document.addEventListener('click', e => { if (!e.target.closest('.sw')) res.hidden = true; });
+// アーティスト名（見出し）のリンク: 検索から開いたときと同じく、その人を起点に経路を始め直す
+document.addEventListener('click', e => { const a = e.target.closest('a[data-restart]'); if (!a) return; e.preventDefault(); trail = []; const h = '#a-' + a.dataset.restart; if (location.hash === h) route(); else location.hash = h; });
+
+// ---- 画面の文言の反映 ----
+const applyLang = () => {
+  document.documentElement.lang = lang;
+  q.placeholder = L('search');
+  q.setAttribute('aria-label', L('searchLabel'));
+  document.getElementById('nav-index').textContent = L('index');
+  document.getElementById('trail').setAttribute('aria-label', L('trail'));
+  document.getElementById('foot').textContent = L('footer');
+  if (st) status(st[0], st[1]);
+  if (!res.hidden) showHits();
+};
+
+// 概要の数字 → 同じページの該当セクションへ（固定ヘッダーの高さ分ずらす）
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-jump]');
+  if (!a) return;
+  e.preventDefault();
+  const el = document.getElementById(a.dataset.jump);
+  if (el) window.scrollTo({top: el.getBoundingClientRect().top + scrollY - document.querySelector('header').offsetHeight});
+});
+
+// ロゴは TOP へ戻り、経路もそこから始め直す
+document.querySelector('.brand').addEventListener('click', e => {
+  trail = [];
+  if (location.hash === '#a-' + ROOT) { e.preventDefault(); route(); }
+});
+
+applyLang();
+window.addEventListener('hashchange', route);
+route();
+}
+</script>
+</body>
+</html>

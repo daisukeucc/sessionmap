@@ -1,0 +1,7 @@
+
+/* 静的サイト版の追加分 */
+.hd{padding-block:24px 10px}
+form.sw{margin:0}
+a.lang{display:inline-flex;align-items:center;text-decoration:none}
+.tracks .plain{font-weight:700}
+.trail:empty{display:none}

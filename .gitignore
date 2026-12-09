@@ -1,0 +1,15 @@
+# 生成物（node build.js で作り直せる）
+dist/
+
+# macOS / エディタ
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# 将来 npm を使う場合
+node_modules/
+
+# 秘密情報（API キーなど）を置く場合
+.env
+.env.*
