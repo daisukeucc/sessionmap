@@ -1,0 +1,10 @@
+// Cloudflare Workers の設定。node build.js で書き出した dist/ をそのまま配信する
+{
+  "name": "sessionmap",
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    "directory": "./dist/",
+    // /artist/x.html → /artist/x のように拡張子なしの URL で配信する（canonical と同じ形）
+    "html_handling": "auto-trailing-slash"
+  }
+}

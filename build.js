@@ -131,7 +131,9 @@ const hasNet = id => GIX.has(id) && GRAPH.a[GIX.get(id)].length > 1;
 const POOL = GRAPH.n.filter((n, i) => GRAPH.a[i].length >= 22 && n[3] >= 8).map(n => n[0]).sort();
 const rel = target => { const r = P.relative(P.dirname(cur), target); return r || P.basename(target); };
 const href = p => rel(p);
-const abs = p => `${SITE}/${p}`;
+// 外向けの正式な URL は拡張子なし（Cloudflare は /x.html を /x へ転送するので、canonical もそれに合わせる）
+const clean = p => p.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
+const abs = p => `${SITE}/${clean(p)}`;
 
 // ---- 部品 ----
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
