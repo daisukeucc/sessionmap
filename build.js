@@ -18,7 +18,7 @@ const ROOT = 'miles'; // TOPページに出すミュージシャン兼「何ス�
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const slugify = s => s.replace(/['’]/g, '').replace(/&/g, ' and ').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const slugify = s => s.replace(/['’]/g, '').replace(/&/g, ' and ').toLowerCase().replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/ß/g, 'ss').replace(/[œŒ]/g, 'oe').replace(/[đĐ]/g, 'd').normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const isoDur = s => s ? `PT${Math.floor(s / 60)}M${s % 60}S` : undefined;
 
 // ---- 文言 ----

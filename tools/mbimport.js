@@ -24,7 +24,8 @@ const UA = `SessionMap/0.1 ( ${process.env.MB_CONTACT || 'local build'} )`;
 const readJson = (f, d) => fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : d;
 const writeJson = (f, v) => { fs.mkdirSync(path.dirname(f), {recursive: true}); fs.writeFileSync(f, JSON.stringify(v, null, 1) + '\n'); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const slugify = s => s.replace(/['’]/g, '').replace(/&/g, ' and ').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const slugify = s => s.replace(/['’]/g, '').replace(/&/g, ' and ').toLowerCase().replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/ß/g, 'ss').replace(/[œŒ]/g, 'oe').replace(/[đĐ]/g, 'd').normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const clean = s => String(s).replace(/[\u2010\u2011]/g, '-');
 const norm = s => String(s).toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '');
 
 // ---- 通信（キャッシュ付き・1 秒 1 回・混雑時は待って再試行）----
@@ -165,11 +166,11 @@ async function build() {
     const r = await pickRelease(rgid);
     const rg = r['release-group'];
     const year = +(rg['first-release-date'] || r.date || '0').slice(0, 4);
-    const title = rg.title;
+    const title = clean(rg.title);
     // レーベル: 手入力にあるレーベル名（表記もそちらに合わせる）> レーベルコードのあるもの > 最初のもの
     const labs = (r['label-info'] || []).map(l => l.label).filter(Boolean);
     const known = labs.map(l => handLabels[norm(l.name)]).find(Boolean);
-    const label = known || (labs.find(l => l['label-code']) || labs[0] || {name: ''}).name;
+    const label = clean(known || (labs.find(l => l['label-code']) || labs[0] || {name: ''}).name);
 
     // 手入力の作品と同じなら、手入力を優先して飛ばす（id の対応だけ記録）
     const hand = D.records.find(h => norm(h[1]) === norm(title) && Math.abs(h[2] - year) <= 1);
@@ -204,7 +205,7 @@ async function build() {
     for (const c of r['artist-credit'] || []) {
       const gid = ids.groups[c.artist.id];
       if (!gid || D.groups && D.groups[gid]) continue;
-      const g = out.groups[gid] ||= {name: c.artist.name, mem: new Map()};
+      const g = out.groups[gid] ||= {name: clean(c.artist.name), mem: new Map()};
       for (const [pid, m] of ppl) if (!g.mem.has(pid)) g.mem.set(pid, [...m.keys()][0]);
     }
     for (const [id, m] of ppl) { const t = roles[id] ||= new Map(); for (const [k, n] of m) t.set(k, (t.get(k) || 0) + n); }
@@ -212,7 +213,7 @@ async function build() {
     out.records.push([rid, title, year, label, lead.join(','), pstr]);
     out.tracks[rid] = r.media.flatMap(m => (m.tracks || []).map(t => {
       const note = t.recording.disambiguation;
-      return [t.title, Math.round((t.length || t.recording.length || 0) / 1000), ...(note ? [note] : [])];
+      return [clean(t.title), Math.round((t.length || t.recording.length || 0) / 1000), ...(note ? [clean(note)] : [])];
     }));
   }
 
@@ -226,7 +227,7 @@ async function build() {
     const inst = order(roles[id]).slice(0, 3).join(', ');
     // 英字の無い名前（日本語など）は、並べ替え用の英字表記を英語名にして、元の表記を母語での表記に回す
     const latin = /[a-z]/i.test(a.name) || !/[a-z]/i.test(a['sort-name']) ? null : a['sort-name'].split(/,\s*/).reverse().join(' ');
-    out.musicians[id] = [latin || a.name, inst, cc && flagOk(cc) ? cc : '', ...(latin ? [a.name] : [])];
+    out.musicians[id] = [clean(latin || a.name), inst, cc && flagOk(cc) ? cc : '', ...(latin ? [a.name] : [])];
     const wp = (a.relations || []).find(x => x.type === 'wikipedia' && /\/\/en\.wikipedia\.org\/wiki\//.test(x.url.resource));
     const wd = (a.relations || []).find(x => x.type === 'wikidata');
     if (wp) { const t = decodeURIComponent(wp.url.resource.split('/wiki/')[1]).replace(/_/g, ' '); if (t !== a.name) out.wiki[id] = t; }
@@ -247,7 +248,7 @@ async function build() {
     if (D.musicians[id] || out.musicians[id] || D.groups?.[id] || out.groups[id]) continue;
     const [mbid] = Object.entries(ids.artists).find(([, v]) => v === id) || [];
     const a = mbid && await ws(`artist/${mbid}`, '');
-    out.musicians[id] = [a ? a.name : id, '', a && a.country && flagOk(a.country) ? a.country : ''];
+    out.musicians[id] = [a ? clean(a.name) : id, '', a && a.country && flagOk(a.country) ? a.country : ''];
   }
 
   writeJson(IDS, ids);
