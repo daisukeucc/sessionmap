@@ -130,7 +130,7 @@
       // 見出しの人数（スマホでは少なめに出すので、実際に描いた人数に合わせる）
       const nEl = box.closest('section') && box.closest('section').querySelector('[data-netcount]');
       if (nEl) nEl.textContent = e.ids.length - 1;
-      const P = layout(e, W, H, narrow ? {x: 46, y: 24, sx: 1.5} : {x: 150, y: 36});
+      const P = layout(e, W, H, narrow ? {x: 46, y: 16, sx: 1.5} : {x: 150, y: 22});
       const LY = labelY(P, e.ids.map(gi => g.n[gi][1]), W);
       svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       svg.setAttribute('width', W);
