@@ -51,7 +51,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .trail a:hover{color:var(--bg)}
 .trail .now{color:var(--mus);font-weight:700}
 .trail i{flex:none;font-style:normal;opacity:.45}
-.top{padding-bottom:8px}
+.top{padding-top:clamp(14px,2.2vw,30px);padding-bottom:8px}
 .where{color:var(--mute);font-size:15px;margin:0 0 6px}
 .where a{color:var(--ink)}
 h1{font-size:clamp(40px,7vw,76px);margin:0;text-wrap:balance}
@@ -196,7 +196,7 @@ h2.hasback{flex-wrap:wrap;position:relative}h2.hasback small{order:3;flex-basis:
 </style>
 </head>
 <body>
-<header class="band" style="padding-block:24px 10px">
+<header class="band" style="padding-block:14px 10px">
   <div class="in">
     <div class="bar">
       <div class="logo"><a class="brand disp" href="#">Session<b>Map</b></a><span class="tag">The jazz discography linked by musicians</span></div>
