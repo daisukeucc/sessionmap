@@ -127,6 +127,10 @@ const pA = id => `artist/${mSlug[id]}.html`, pR = id => `album/${rSlug[id]}.html
 const GRAPH = SessionNet.build(Object.values(M).map(m => ({id: m.id, name: m.name, inst: m.inst.split(/,\s*/)[0] || '', count: [...m.lead, ...m.grp, ...m.side].length, path: pA(m.id)})), Object.values(R).map(r => r.people.map(p => p.id)));
 const GIX = new Map(GRAPH.n.map((x, i) => [x[0], i]));
 const hasNet = id => GIX.has(id) && GRAPH.a[GIX.get(id)].length > 1;
+// TOP の日替わり候補（共演者 12 人以上・参加作 4 枚以上）。どの日に誰を出すかはブラウザ側で日付から決める
+const ohash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+// 1 ページ版と同じ順（id から決まる並び）。ブラウザ側で「日付 ÷ 人数の余り」番目の人を出す
+const POOL = GRAPH.n.filter((n, i) => GRAPH.a[i].length >= 12 && n[3] >= 4).map(n => n[0]).sort().sort((x, y) => ohash('o' + x) - ohash('o' + y));
 const rel = target => { const r = P.relative(P.dirname(cur), target); return r || P.basename(target); };
 const href = p => rel(p);
 const abs = p => `${SITE}/${p}`;
@@ -468,7 +472,7 @@ ${json}
       </form>
       <nav class="nav"><span id="cst"></span><a href="${href('list.html')}">${esc(L('index'))}</a></nav>
     </div>
-    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-top="${esc(pA(ROOT))}" data-k="${esc(p)}" data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${lead ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}></div>
+    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-top="${esc(pA(ROOT))}" data-k="${esc(p)}"${home ? ` data-pool="${esc(POOL.map(pA).join(' '))}"` : ''} data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${lead ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}></div>
   </div>
 </header>
 <main>${body}</main>

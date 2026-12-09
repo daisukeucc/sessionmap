@@ -11,6 +11,13 @@ const go = p => root + p;
 
 // ---- 辿った経路（タブごと・言語共通）----
 const tr = document.getElementById('trail');
+// TOP は日替わりのアーティストのページへ移る（候補とその日の 1 人の決め方は 1 ページ版と同じ）
+if (tr && tr.dataset.pool) {
+  const pool = tr.dataset.pool.split(' '), d = new Date();
+  const day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+  const pick = pool[day % pool.length];
+  if (pick && pick !== tr.dataset.top) location.replace(go(pick));
+}
 if (tr) {
   let t = [];
   try { t = JSON.parse(sessionStorage.getItem('trail2') || '[]'); } catch (e) {}
