@@ -454,10 +454,11 @@ const shell = ({p, title, desc, body, label, ld, home = false, lead, net = false
   const asset = f => rel(`assets/${f}`);
   const json = ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : '';
   return `<!DOCTYPE html>
-<html lang="${lang}" data-lang="${lang}" data-root="${p.includes('/') ? '../' : ''}">
+<html lang="${lang}" translate="no" data-lang="${lang}" data-root="${p.includes('/') ? '../' : ''}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
 <title>${esc(title)}${home ? '' : ' | SessionMap'}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(abs(p))}">
@@ -476,7 +477,7 @@ ${json}
 <header class="band hd">
   <div class="in">
     <div class="bar">
-      <div class="logo"><a class="brand disp" href="${href('index.html')}">Session<b>Map</b></a><span class="tag">The jazz discography linked by musicians</span></div>
+      <div class="logo"><a class="brand disp" translate="no" href="${href('index.html')}">Session<b>Map</b></a><span class="tag">The jazz discography linked by musicians</span></div>
       <form class="sw" action="${href('list.html')}" role="search">
         <input id="q" type="search" autocomplete="off" placeholder="${esc(L('search'))}" aria-label="${esc(L('searchLabel'))}">
         <div id="res" hidden></div>
