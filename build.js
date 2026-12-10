@@ -140,15 +140,15 @@ const FAMOUS = [
   'Art Tatum', 'Gil Evans', 'Benny Goodman', 'Ahmad Jamal', 'Erroll Garner',
   // 1965〜1975 年ごろに活躍した各パートの主要な人
   // ベース
-  'Jimmy Garrison', 'Dave Holland', 'Stanley Clarke', 'Charlie Haden', 'Eddie Gomez',
+  'Jimmy Garrison', 'Dave Holland', 'Stanley Clarke', 'Charlie Haden', 'Eddie Gomez', 'Richard Davis', 'Reggie Workman', 'Cecil McBee', 'Buster Williams', 'Gary Peacock',
   // ドラム・パーカッション
-  'Tony Williams', 'Jack DeJohnette', 'Billy Cobham', 'Roy Haynes', 'Billy Higgins', 'Lenny White', 'Airto Moreira',
+  'Tony Williams', 'Jack DeJohnette', 'Billy Cobham', 'Roy Haynes', 'Billy Higgins', 'Lenny White', 'Airto Moreira', 'Joe Chambers', 'Al Foster', 'Paul Motian', 'Idris Muhammad',
   // ピアノ・キーボード・オルガン
-  'Joe Zawinul', 'Cedar Walton', 'Kenny Barron', 'Alice Coltrane', 'Jimmy Smith',
+  'Joe Zawinul', 'Cedar Walton', 'Kenny Barron', 'Alice Coltrane', 'Jimmy Smith', 'Andrew Hill', 'Joe Sample', 'Larry Young',
   // ギター
-  'John McLaughlin', 'George Benson', 'Grant Green', 'Larry Coryell',
+  'John McLaughlin', 'George Benson', 'Grant Green', 'Larry Coryell', 'John Abercrombie',
   // 管楽器
-  'Joe Henderson', 'Woody Shaw', 'Pharoah Sanders', 'Archie Shepp', 'Donald Byrd', 'Stanley Turrentine', 'Rahsaan Roland Kirk', 'Charles Lloyd',
+  'Joe Henderson', 'Woody Shaw', 'Pharoah Sanders', 'Archie Shepp', 'Donald Byrd', 'Stanley Turrentine', 'Rahsaan Roland Kirk', 'Charles Lloyd', 'Bennie Maupin', 'Dewey Redman', 'Gato Barbieri', 'Randy Brecker', 'Joe Farrell', 'Gary Bartz',
   // ヴィブラフォン・フルート
   'Bobby Hutcherson', 'Hubert Laws'
 ];
