@@ -27,7 +27,8 @@ node tools/mbimport.js expand --limit 30 --max 5       # 参加者のうちリ�
 node tools/mbimport.js sideman "Paul Chambers" --max 10  # 参加作（演奏者として記録された作品）を最大10作
 node tools/mbimport.js list mb/leaders-1.txt --max 15  # 一覧の人をまとめて取り込む（1行1人。--sideman で参加作）
 node tools/mbimport.js more --min 3 --limit 50 --max 10  # 登場3回以上でリーダー作が10作未満の人（多い順に50人）のリーダー作を各10作追加
-node tools/mbimport.js daily --people 8 --minutes 300  # 毎日の自動取り込み（下の「毎日の自動取り込み」）
+node tools/mbimport.js label <レーベルMBID> 1951-1979 --max 50  # レーベルの作品を古い順に（他レーベル作品の再発は除く）
+node tools/mbimport.js daily --albums 60 --minutes 300  # 毎日の自動取り込み（下の「毎日の自動取り込み」）
 node tools/mbimport.js build                           # キャッシュから data.mb.js を作り直す（キャッシュに無い分だけ通信）
 ```
 
@@ -46,8 +47,9 @@ node tools/mbimport.js build                           # キャッシュから d
 
 `.github/workflows/daily-import.yml` が毎日 3:00（日本時間）に `node tools/mbimport.js daily` を実行し、`node build.js` と検査に通ったら `main` に push する（Cloudflare が自動で公開し直す）。
 
-- 1日あたり8人分（各最大10作）。`mb/queue.txt` に書いた人を先に扱い、空なら登場回数の多い人（リーダー作10作未満）を自動で選ぶ。扱った人は `mb/done.json` に記録して二度選ばない
-- 参加作を足したい人は `mb/queue.txt` に `sideman <MBID>\t<名前>` と書く
+- 1回あたり60作まで（手動実行では作品数を変えられる）。`mb/queue.txt` に書いたものを上から扱い、空になったら登場回数の多い人（リーダー作10作未満）を自動で選ぶ。扱った人は `mb/done.json` に記録して二度選ばない
+- `mb/queue.txt` の書き方: 人のリーダー作は `<MBID>\t<名前>`、参加作は `sideman <MBID>\t<名前>`、レーベルは `label <MBID>\t<名前>\t<年の範囲>`（全部入るまで毎日続き、終わった行は消える）
+- 2026-12 時点のキューは、Blue Note・Prestige・Riverside・Impulse! など定番レーベル24の 1940〜80年代の作品
 - 応答キャッシュは Actions のキャッシュに保存する。初回はキャッシュが空なので作り直しに数日かかり、その間は時間切れ（`--minutes`）で公開しない
 - 国旗の無い国は flag-icons から自動で取ってくる。同じ人の表記ゆれ（「同じ人かも」）は自動では直さないので、ときどき Actions のログを見て `mb/ids.json` で直す
 - 手元で作業する前に `git pull` する（自動取り込みのコミットが増えているため）

@@ -7,7 +7,8 @@
 //   node tools/mbimport.js sideman <名前か MBID> [--max 10]   参加作（演奏者として記録された作品）を最大 N 作追加
 //   node tools/mbimport.js list <ファイル> [--max 15] [--sideman]  一覧の人をまとめて取り込む（1行1人）
 //   node tools/mbimport.js more [--min 3] [--limit 50] [--max 10] [--maxlead 10]  登場の多い人（リーダー作が maxlead 作未満）のリーダー作を足す
-//   node tools/mbimport.js daily [--people 8] [--minutes 300]  毎日の自動取り込み（mb/queue.txt の先頭から。空なら登場の多い人を自動で選ぶ）
+//   node tools/mbimport.js label <レーベルMBID> [1951-1979] [--max 50]  レーベルの作品を古い順に最大 N 作追加
+//   node tools/mbimport.js daily [--albums 60] [--minutes 300]  毎日の自動取り込み（mb/queue.txt の先頭から。空なら登場の多い人を自動で選ぶ）
 //   node tools/mbimport.js build                            キャッシュから data.mb.js を作り直す（キャッシュに無い分だけ通信）
 //
 // - API は 1 秒に 1 回まで（MusicBrainz の規約）。応答は mb/cache/ に保存し、2 回目以降は通信しない
@@ -138,6 +139,32 @@ async function addArtist(mbid, max, albums) {
 // ---- 参加作: 演奏者として記録された録音から、その録音を含むアルバムをたどる ----
 // 録音1件ごとに収録アルバムを調べ、取り込んだアルバムの曲は「済み」にして同じアルバムを何度も調べないようにする
 const albumGroup = rg => rg && rg['primary-type'] === 'Album' && !(rg['secondary-types'] || []).some(t => SKIP_TYPES.includes(t));
+// レーベルの作品（アルバム）を古い順に。years は "1951-1979" のような範囲。
+// 他のレーベルの作品の再発（そのレーベルから出たのが初出より2年以上あと）は除く
+async function labelAlbums(mbid, years = '') {
+  const [from, to] = years ? years.split('-').map(Number) : [0, 0];
+  const rgs = new Map();
+  for (let off = 0; ; off += 100) {
+    const d = await ws('release', `label=${mbid}&inc=release-groups&status=official&limit=100&offset=${off}`);
+    for (const r of d.releases) {
+      const g = r['release-group'];
+      if (!g || g['primary-type'] !== 'Album' || (g['secondary-types'] || []).some(t => SKIP_TYPES.includes(t))) continue;
+      const fd = g['first-release-date'] || '', y = +fd.slice(0, 4), ry = +(r.date || '').slice(0, 4);
+      if (!y || (from && y < from) || (to && y > to) || !ry || ry > y + 1) continue;
+      rgs.set(g.id, fd);
+    }
+    if (off + 100 >= d['release-count']) break;
+  }
+  return [...rgs].sort((a, b) => a[1].localeCompare(b[1])).map(x => x[0]);
+}
+async function addLabel(mbid, max, albums, years) {
+  let n = 0, done = true;
+  for (const rg of await labelAlbums(mbid, years)) {
+    if (n >= max) { done = false; break; }
+    if (await addAlbum(rg, albums)) n++;
+  }
+  return {n, done};
+}
 async function addSideman(mbid, max, albums) {
   const a = await ws(`artist/${mbid}`, 'inc=recording-rels+release-rels');
   const mine = (a.relations || []).filter(r => roleOf({...r, 'target-type': 'artist'}).length && r.direction === 'forward');
@@ -383,32 +410,41 @@ function candidates(min, maxlead) {
       try { await addArtist(mbid, opt('max', 10), albums); save(); } catch (e) { console.log(`  （飛ばしました: ${e.message}）`); }
     }
   } else if (cmd === 'daily') {
-    // mb/queue.txt（1行1人: 「MBID か名前<TAB>注記」、参加作なら行頭に「sideman 」）の先頭から --people 人。
-    // 足りない分は、登場の多い人（リーダー作が10作未満で、まだ daily で扱っていない人）を自動で選ぶ。
+    // mb/queue.txt の先頭から、合計 --albums 作になるまで取り込む。1行1件:
+    //   MBID か名前<TAB>注記                 その人のリーダー作（最大10作）
+    //   sideman MBID か名前<TAB>注記         その人の参加作（最大10作）
+    //   label レーベルMBID<TAB>注記<TAB>年の範囲  そのレーベルの作品を古い順に（全部取り込むまで毎日続ける）
+    // キューが尽きたら、登場の多い人（リーダー作が10作未満で、まだ daily で扱っていない人）を自動で選ぶ。
     // 扱った人は mb/done.json に記録し、二度選ばない
     const QUEUE = path.join(MB, 'queue.txt'), DONE = path.join(MB, 'done.json');
     const done = readJson(DONE, []), doneSet = new Set(done);
-    const people = opt('people', 8);
+    const budget = opt('albums', 60);
     const qLines = fs.existsSync(QUEUE) ? fs.readFileSync(QUEUE, 'utf8').split('\n') : [];
     const todo = [];
     for (const [i, l] of qLines.entries()) {
       if (!l.trim() || l.startsWith('#')) continue;
-      const side = /^sideman\s+/.test(l), [q, note = ''] = l.replace(/^sideman\s+/, '').split('\t');
-      todo.push({q: q.trim(), name: note || q, side, line: i});
+      const kind = (l.match(/^(sideman|label)\s+/) || [, 'artist'])[1], [q, note = '', years = ''] = l.replace(/^(sideman|label)\s+/, '').split('\t');
+      todo.push({q: q.trim(), name: note || q, kind, years: years.trim(), line: i});
     }
-    // 自動で選んだ人は、新しい作品が無ければ（取り込み済みなど）数に入れず次の人へ
-    for (const c of candidates(3, 10)) if (!doneSet.has(c.mbid)) todo.push({q: c.mbid, name: c.name, side: false, auto: true});
+    // 自動で選んだ人は、新しい作品が無ければ（取り込み済みなど）飛ばして次の人へ
+    for (const c of candidates(3, 10)) if (!doneSet.has(c.mbid)) todo.push({q: c.mbid, name: c.name, kind: 'artist', auto: true});
     const finished = new Set();
     let added = 0;
     for (const t of todo) {
-      if (added >= people) break;
-      console.log(`=== [${added + 1}/${people}] ${t.name}${t.side ? '（参加作）' : ''}`);
+      if (added >= budget) break;
+      console.log(`=== ${t.name}${t.kind === 'sideman' ? '（参加作）' : t.kind === 'label' ? '（レーベル）' : ''}  [${added}/${budget} 作]`);
       try {
-        const id = await resolveArtist(t.q);
-        const n = t.side ? await addSideman(id, opt('max', 10), albums) : await addArtist(id, opt('max', 10), albums);
-        save(); console.log(`${n} 作を追加`);
-        done.push(id);
-        if (n || !t.auto) added++;
+        if (t.kind === 'label') {
+          const r = await addLabel(t.q, budget - added, albums, t.years);
+          save(); console.log(`${r.n} 作を追加${r.done ? '（このレーベルは全部取り込み済み）' : ''}`);
+          added += r.n;
+          if (!r.done) continue; // 残りは次回
+        } else {
+          const id = await resolveArtist(t.q);
+          const n = t.kind === 'sideman' ? await addSideman(id, opt('max', 10), albums) : await addArtist(id, opt('max', 10), albums);
+          save(); console.log(`${n} 作を追加`);
+          done.push(id); added += n;
+        }
       } catch (e) {
         if (e.timeup) { save(); console.log(`  ${e.message}`); break; }
         console.log(`  （飛ばしました: ${e.message}）`);
@@ -427,6 +463,9 @@ function candidates(min, maxlead) {
     }
     if (got) await build();
     return;
+  } else if (cmd === 'label' && arg) {
+    const {n, done} = await addLabel(arg, opt('max', 50), albums, process.argv[4] && !process.argv[4].startsWith('--') ? process.argv[4] : ''); save();
+    console.log(`${n} 作を追加${done ? '（このレーベルは全部取り込み済み）' : ''}`);
   } else if (cmd === 'album' && arg) {
     await addAlbum(arg, albums); save();
   } else if (cmd === 'expand') {
@@ -445,7 +484,7 @@ function candidates(min, maxlead) {
       await addArtist(byId[id], opt('max', 5), albums); save();
     }
   } else if (cmd !== 'build') {
-    console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(0, 12).join('\n'));
+    console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(0, 13).join('\n'));
     process.exit(1);
   }
   await build();

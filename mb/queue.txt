@@ -1,4 +1,29 @@
-# 毎日の自動取り込み（node tools/mbimport.js daily）で先に扱う人。1行1人
-#   MBID か名前<TAB>注記            リーダー作を最大10作
-#   sideman MBID か名前<TAB>注記    参加作を最大10作
-# 扱った行は自動で消える。空なら登場の多い人を自動で選ぶ
+# 毎日の自動取り込み（node tools/mbimport.js daily）で先に扱うもの。1行1件（列はタブ区切り）
+#   MBID か名前<TAB>注記                        リーダー作を最大10作
+#   sideman MBID か名前<TAB>注記                参加作を最大10作
+#   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
+# 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
+label 713c4a95-6616-442b-9cf6-14e1ddfd5946	Blue Note	1939-1979
+label 11847c89-4b2c-4866-84c3-f72e264c0f66	Prestige	1949-1979
+label fd9ac552-7dae-42e4-98bf-d3a634bded8a	Riverside	1953-1964
+label 93c3b044-2b4e-4239-a73b-8fb76f3e6ca9	Impulse!	1960-1979
+label 99a24d71-54c1-4d3f-88cc-00fbcc4fce83	Verve	1953-1979
+label a702ae5b-d3c5-48dc-88ff-68c4670d3a77	Contemporary	1951-1985
+label bf87d98f-d849-403f-b88d-5ea5177d5ebf	Pacific Jazz (1952-57)	1952-1957
+label 085ea05b-e3a4-4a1c-be51-8a1d46e31f3a	Pacific Jazz (1957-70)	1957-1970
+label 3690758a-3ec1-4fd3-a250-d510b586b396	New Jazz	1949-1965
+label b9912deb-b639-4dc8-a603-0478c891cc7c	Jazzland	1960-1964
+label afca1966-d675-4754-8baf-5822644d3a96	Savoy	1942-1979
+label bab0d362-fc09-476a-aa33-0fee8efee0fa	Bethlehem	1953-1979
+label bb9a014f-e627-47ef-97c2-81431ce26f97	Argo (Chicago)	1955-1969
+label 809c7522-9b8c-42dc-9d3f-8e1f69771be8	Candid	1960-1964
+label 2b0f2e49-5761-43b7-9090-10fdd22f586b	Debut	1952-1960
+label 3dd3df77-14f0-4282-a442-051a86f5a74e	Dial	1946-1955
+label f72ae2f2-0e72-4325-a639-c62079d6045f	Clef	1946-1960
+label d633e4af-9c3d-4cd6-996c-ba4f96706f5a	Milestone	1966-1985
+label d828e118-efa4-466e-bbd9-d38754251359	Pablo	1973-1990
+label 1edf842b-d727-4d27-8db6-f31882443f89	ECM	1969-1990
+label c83e07b1-3b95-4b6a-a4b8-a094e013cbdb	Strata-East	1971-1980
+label a3a77264-6b11-442a-ac77-660439a16226	Black Saint	1975-1990
+label 1f78d416-5a0d-43c5-9946-2d8831fa760f	enja	1971-1990
+label ab638631-3198-4dba-846e-cd6bbc1e198f	Muse	1972-1990

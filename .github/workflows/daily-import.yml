@@ -10,9 +10,9 @@ on:
     - cron: '0 18 * * *' # 毎日 3:00（日本時間）
   workflow_dispatch:
     inputs:
-      people:
-        description: 取り込む人数
-        default: '8'
+      albums:
+        description: 取り込む作品数
+        default: '60'
 
 permissions:
   contents: write
@@ -43,7 +43,7 @@ jobs:
         id: import
         env:
           MB_CONTACT: https://github.com/${{ github.repository }}
-        run: node tools/mbimport.js daily --people "${{ inputs.people || '8' }}" --minutes 300
+        run: node tools/mbimport.js daily --albums "${{ inputs.albums || '60' }}" --minutes 300
 
       - name: Build and check
         run: |
