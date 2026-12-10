@@ -155,6 +155,14 @@ const FAMOUS = [
 // 同じ名前の人が複数いるときは、作品の多いほう
 const byName = new Map();
 for (const m of Object.values(M)) { const o = byName.get(m.name); if (!o || recsOf(m.id).length > recsOf(o).length) byName.set(m.name, m.id); }
+// ホームを開いたら、画面を描く前（<head> の先頭）に候補からランダムに 1 人選んでそのページへ移る。
+// 同じタブの中では同じ人、前回と同じ人は避ける。Miles Davis が選ばれたときはそのまま（ホーム自体が Miles Davis のページ）
+const homeGo = () => `<script>(function(){var pool=${JSON.stringify(POOL.map(pA))},top=${JSON.stringify(pA(ROOT))},pick=null,last=null;
+try{pick=sessionStorage.getItem('home2');last=localStorage.getItem('lastHome2');}catch(e){}
+if(pool.indexOf(pick)<0){var c=pool.length>1?pool.filter(function(x){return x!==last;}):pool;pick=c[Math.floor(Math.random()*c.length)];
+try{sessionStorage.setItem('home2',pick);localStorage.setItem('lastHome2',pick);}catch(e){}}
+if(pick&&pick!==top){document.documentElement.style.visibility='hidden';location.replace(pick);}})();</script>
+`;
 const POOL = FAMOUS.map(n => byName.get(n)).filter(id => id && GIX.has(id) && GRAPH.a[GIX.get(id)].length >= 22).sort();
 console.log(`home pool: ${POOL.length} / ${FAMOUS.length}`);
 const rel = target => { const r = P.relative(P.dirname(cur), target); return r || P.basename(target); };
@@ -513,7 +521,7 @@ const shell = ({p, title, desc, body, label, ld, home = false, lead, net = false
 <html lang="${lang}" translate="no" data-lang="${lang}" data-root="${p.includes('/') ? '../' : ''}">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+${home ? homeGo() : ''}<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google" content="notranslate">
 <link rel="icon" href="${rel('favicon.svg')}" type="image/svg+xml">
 <link rel="icon" href="${rel('favicon-32.png')}" type="image/png" sizes="32x32">
@@ -544,7 +552,7 @@ ${json}
       </form>
       <nav class="nav"><span id="cst"></span><a href="${href('list.html')}">${esc(L('index'))}</a></nav>
     </div>
-    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-top="${esc(pA(ROOT))}" data-k="${esc(p)}"${home ? ` data-pool="${esc(POOL.map(pA).join(' '))}"` : ''} data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${lead ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}></div>
+    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-top="${esc(pA(ROOT))}" data-k="${esc(p)}" data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${lead ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}></div>
   </div>
 </header>
 <main>${body}</main>
