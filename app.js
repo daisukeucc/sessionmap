@@ -92,9 +92,34 @@ document.addEventListener('click', e => {
   const el = document.getElementById(a.dataset.jump), hd = document.querySelector('header');
   if (!el) return;
   e.preventDefault();
+  openClip(el.closest('.clip'));
   jumpBack(el);
   window.scrollTo({top: el.getBoundingClientRect().top + scrollY - (hd ? hd.offsetHeight : 0)});
 });
+
+// ---- 長い一覧の「Show all」: 隠していた残りを開く（A–Z などで隠れた項目へ飛ぶときも開く）----
+const openClip = box => {
+  if (!box || box.classList.contains('open')) return;
+  box.classList.add('open');
+  const b = box.nextElementSibling;
+  if (b && b.matches('[data-more]')) b.remove();
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-more]');
+  if (b) openClip(b.previousElementSibling);
+});
+
+// ---- 長いページ: 少し下へ進んだら右下に「一番上へ」ボタンを出す ----
+(() => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'totop'; b.hidden = true; b.setAttribute('aria-label', 'Back to top');
+  b.innerHTML = '<svg viewBox="0 0 12 12" width="16" height="16" aria-hidden="true"><path d="M6 11V1.5M1.5 6 6 1.5 10.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  b.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
+  document.body.append(b);
+  let on = false;
+  const check = () => { const want = scrollY > innerHeight * 1.5; if (want !== on) { on = want; b.hidden = !on; } };
+  addEventListener('scroll', check, {passive: true}); check();
+})();
 
 // 数字から下へ移動したら、移動先の見出しの行の中央に「元の位置へ戻る」ボタンを出す（自分で上へ戻ったら消す）
 const jumpBack = (() => {

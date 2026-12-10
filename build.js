@@ -24,7 +24,7 @@ const isoDur = s => s ? `PT${Math.floor(s / 60)}M${s % 60}S` : undefined;
 // ---- 文言 ----
 const I18N = {
   en: {
-    search: 'Search musicians, albums, songs', searchLabel: 'Search', index: 'Index', switchTo: '日本語', switchLabel: '日本語', trail: 'Your path',
+    search: 'Search musicians, albums, songs', searchLabel: 'Search', index: 'Index', showAll: n => `Show all ${n.toLocaleString('en')}`, onPage: 'On this page', switchTo: '日本語', switchLabel: '日本語', trail: 'Your path',
     footer: 'Data: hand-entered entries plus personnel and tracklists from MusicBrainz (CC0). Click any name, album or song to follow album → players → their albums, and on.',
     // TOPページの検索結果向け説明文（meta description）にだけ使う
     intro: 'A jazz discography you browse by following links between albums, musicians, groups and songs.',
@@ -184,7 +184,12 @@ const cover = (r, big) => { const h = hash(r.id); return `<span class="cov p${h 
 const pY = y => `year/${y}.html`, pL = l => `label/${slugify(l)}.html`, pC = c => `country/${slugify(cName(c))}.html`;
 // カードはジャケット（作品へのリンク）と、年・レーベルのリンクを分けて持つ（リンクの入れ子を避ける）
 const card = (r, note) => `<div class="cw"><a class="cwa" href="${href(pR(r.id))}">${cover(r)}</a><span class="cap">${ylink(r.year, `<b>${esc(r.year)}</b>`)} · ${llink(r.label)}${note ? `<br>${note}` : ''}</span></div>`;
-const covers = (list, note) => `<div class="covers">${list.map(r => card(r, note && note(r))).join('')}</div>`;
+// 長い一覧は最初の数件だけ見せ、「Show all」で全部を開く（HTML には全件を書くので検索エンジンには全部見える）
+const more = n => `<button type="button" class="more" data-more>${esc(L('showAll', n))}</button>`;
+const clip = (cls, items, over) => items.length > over ? `<div class="${cls} clip">${items.join('')}</div>${more(items.length)}` : `<div class="${cls}">${items.join('')}</div>`;
+const covers = (list, note) => clip('covers', list.map(r => card(r, note && note(r))), 32);
+// ページ内の目次（見出しへジャンプ）
+const toc = secs => `<nav class="chips toc" aria-label="${esc(L('onPage'))}">${secs.filter(Boolean).map(([id, t, n]) => `<a href="#${id}" data-jump="${id}">${esc(t)}${n != null ? ` <small>${n.toLocaleString('en')}</small>` : ''}</a>`).join('')}</nav>`;
 const byYear = ids => ids.map(id => R[id]).sort((a, b) => a.year - b.year);
 const stat = (n, k) => `<div><b>${n}</b>${esc(L(k))}</div>`;
 // 数字をクリックすると、同じページの該当セクションへ移動する（0件のときはリンクにしない）
@@ -199,7 +204,7 @@ const instName = k => INST[k] || k;
 const playersOf = k => Object.values(M).filter(m => instKeys(m).includes(k)).sort((a, b) => recsOf(b.id).length - recsOf(a.id).length || a.name.localeCompare(b.name));
 const INSTS = Object.keys(INST).filter(k => playersOf(k).length);
 
-const coRows = (list, max, sub) => `<div class="co">${list.map(([cid, n]) => `<a class="cr" href="${href(pA(cid))}"><span class="nm">${esc(M[cid].name)}<small>${esc(sub(cid))}</small></span><span class="tr"><i style="width:${(n / max * 100).toFixed(1)}%"></i></span><span class="n">${n}</span></a>`).join('')}</div>`;
+const coRows = (list, max, sub) => clip('co', list.map(([cid, n]) => `<a class="cr" href="${href(pA(cid))}"><span class="nm">${esc(M[cid].name)}<small>${esc(sub(cid))}</small></span><span class="tr"><i style="width:${(n / max * 100).toFixed(1)}%"></i></span><span class="n">${n}</span></a>`), 40);
 const list3 = arr => arr.slice(0, 6).join(', ') + (arr.length > 6 ? ', …' : '');
 
 // ---- 共演ネットワーク図 ----
@@ -309,16 +314,17 @@ const countryBody = c => {
     <p class="where">${esc(L('countryWord'))}</p>
     <div class="nameline"><h1 class="disp">${esc(cName(c))}</h1>${flagImg(c, 'big')}</div>
     <div class="stats">${stat(ps.length, 'musicians')}</div>
+    ${toc([['c-mus', L('musicians'), ps.length], rs.length && ['c-alb', L('ledAlbums'), rs.length], ['c-oth', L('otherCountries'), null]])}
   </div></section>
-  <section class="band"><div class="in">
+  <section class="band" id="c-mus"><div class="in">
     <h2 class="disp">${esc(L('musicians'))} <small>${esc(L('countryNote', ps.length))}</small></h2>
     ${coRows(rows, Math.max(1, ...rows.map(x => x[1])), cid => `${M[cid].inst} · ${L('worksN', recsOf(cid).length)}`)}
   </div></section>
-  ${rs.length ? `<section class="band"><div class="in">
+  ${rs.length ? `<section class="band" id="c-alb"><div class="in">
     <h2 class="disp">${esc(L('ledAlbums'))} <small>${esc(L('nAlbums', rs.length))}</small></h2>
     ${covers(rs, r => esc(leaderNames(r)))}
   </div></section>` : ''}
-  <section class="band sec"><div class="in">
+  <section class="band sec" id="c-oth"><div class="in">
     <h2 class="disp">${esc(L('otherCountries'))}</h2>
     <div class="chips">${COUNTRIES.filter(x => x !== c).map(x => `<a href="${href(pC(x))}">${flagImg(x, 'chip')}${esc(cName(x))} <small>${playersFrom(x).length}</small></a>`).join('')}</div>
   </div></section>`;
@@ -413,34 +419,39 @@ const indexBody = () => {
   const rs = Object.values(R).sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
   const gs = Object.values(G).sort((a, b) => a.name.localeCompare(b.name));
   const ss = Object.values(S).filter(s => hasSongPage(s.key)).sort((a, b) => songRecs(b.key).length - songRecs(a.key).length || a.title.localeCompare(b.title));
-  const item = (p, name, sub) => `<a href="${href(p)}"><b>${esc(name)}</b><small>${esc(sub)}</small></a>`;
+  const item = (p, name, sub, id) => `<a href="${href(p)}"${id ? ` id="${id}"` : ''}><b>${esc(name)}</b><small>${esc(sub)}</small></a>`;
+  const ini = n => { const c = n.normalize('NFD').replace(/[^A-Za-z0-9]/g, '')[0]; return c && /[A-Za-z]/.test(c) ? c.toUpperCase() : '#'; };
+  const seen = new Set(), firstOf = m => { const c = ini(m.name); if (seen.has(c)) return ''; seen.add(c); return `m-${c === '#' ? 'num' : c}`; };
+  const msHtml = ms.map(m => item(pA(m.id), m.name, `${m.id in dist ? L('stepsShort', dist[m.id]) : '—'} · ${L('worksShort', recsOf(m.id).length)}`, firstOf(m)));
+  const az = `<nav class="az" aria-label="A–Z">${[...seen].sort((x, y) => (x === "#") - (y === "#") || x.localeCompare(y)).map(c => `<a href="#m-${c === '#' ? 'num' : c}" data-jump="m-${c === '#' ? 'num' : c}">${c}</a>`).join('')}</nav>`;
   return `
   <section class="band top"><div class="in"><h1 class="disp">${esc(L('index'))}</h1>
-    <div class="stats">${stat(ms.length, 'musicians')}${stat(gs.length, 'groups')}${stat(rs.length, 'albums')}<div><b>${Object.keys(dist).length}</b>${esc(L('connected', M[ROOT].name))}</div></div>
+    <div class="stats">${stat(ms.length, 'musicians')}${stat(gs.length, 'groups')}${stat(rs.length, 'albums')}</div>
+    ${toc([['ix-musicians', L('musicians'), ms.length], ['ix-years', L('years'), YEARS.length], ['ix-labels', L('labels'), LABELS.length], ['ix-countries', L('countries'), COUNTRIES.length], ['ix-instruments', L('instruments'), INSTS.length], ['ix-groups', L('groups'), gs.length], ['ix-sharedSongs', L('sharedSongs'), ss.length], ['ix-albums', L('albums'), rs.length]])}
   </div></section>
-  <section class="band"><div class="in"><h2 class="disp">${esc(L('musicians'))}</h2>
-    <div class="list">${ms.map(m => item(pA(m.id), m.name, `${m.id in dist ? L('stepsShort', dist[m.id]) : '—'} · ${L('worksShort', recsOf(m.id).length)}`)).join('')}</div>
+  <section class="band" id="ix-musicians"><div class="in"><h2 class="disp">${esc(L('musicians'))}</h2>
+    ${az}${clip('list', msHtml, 40)}
   </div></section>
-  <section class="band sec"><div class="in"><h2 class="disp">${esc(L('years'))}</h2>
-    <div class="list">${YEARS.map(y => item(pY(y), String(y), L('worksShort', recsInYear(y).length))).join('')}</div>
+  <section class="band sec" id="ix-years"><div class="in"><h2 class="disp">${esc(L('years'))}</h2>
+    ${clip('list', YEARS.map(y => item(pY(y), String(y), L('worksShort', recsInYear(y).length))), 40)}
   </div></section>
-  <section class="band sec"><div class="in"><h2 class="disp">${esc(L('labels'))}</h2>
-    <div class="list">${LABELS.map(l => item(pL(l), l, L('worksShort', recsOnLabel(l).length))).join('')}</div>
+  <section class="band sec" id="ix-labels"><div class="in"><h2 class="disp">${esc(L('labels'))}</h2>
+    ${clip('list', LABELS.map(l => item(pL(l), l, L('worksShort', recsOnLabel(l).length))), 40)}
   </div></section>
-  <section class="band sec"><div class="in"><h2 class="disp">${esc(L('countries'))}</h2>
-    <div class="list">${COUNTRIES.map(c => `<a href="${href(pC(c))}"><b>${flagImg(c, 'chip')}${esc(cName(c))}</b><small>${esc(pl(playersFrom(c).length, 'musician'))}</small></a>`).join('')}</div>
+  <section class="band sec" id="ix-countries"><div class="in"><h2 class="disp">${esc(L('countries'))}</h2>
+    ${clip('list', COUNTRIES.map(c => `<a href="${href(pC(c))}"><b>${flagImg(c, 'chip')}${esc(cName(c))}</b><small>${esc(pl(playersFrom(c).length, 'musician'))}</small></a>`), 40)}
   </div></section>
-  <section class="band sec"><div class="in"><h2 class="disp">${esc(L('instruments'))}</h2>
-    <div class="list">${INSTS.map(k => item(pI(k), instName(k), pl(playersOf(k).length, 'musician'))).join('')}</div>
+  <section class="band sec" id="ix-instruments"><div class="in"><h2 class="disp">${esc(L('instruments'))}</h2>
+    ${clip('list', INSTS.map(k => item(pI(k), instName(k), pl(playersOf(k).length, 'musician'))), 40)}
   </div></section>
-  <section class="band sec"><div class="in"><h2 class="disp">${esc(L('groups'))}</h2>
-    <div class="list">${gs.map(g => item(pG(g.id), g.name, `${L('peopleShort', g.members.length)} · ${L('worksShort', g.recs.length)}`)).join('')}</div>
+  <section class="band sec" id="ix-groups"><div class="in"><h2 class="disp">${esc(L('groups'))}</h2>
+    ${clip('list', gs.map(g => item(pG(g.id), g.name, `${L('peopleShort', g.members.length)} · ${L('worksShort', g.recs.length)}`)), 40)}
   </div></section>
-  <section class="band sec"><div class="in"><h2 class="disp">${esc(L('sharedSongs'))}</h2>
-    <div class="list">${ss.map(s => item(pS(s.key), s.title, L('worksShort', songRecs(s.key).length))).join('')}</div>
+  <section class="band sec" id="ix-sharedSongs"><div class="in"><h2 class="disp">${esc(L('sharedSongs'))}</h2>
+    ${clip('list', ss.map(s => item(pS(s.key), s.title, L('worksShort', songRecs(s.key).length))), 40)}
   </div></section>
-  <section class="band sec"><div class="in"><h2 class="disp">${esc(L('albums'))}</h2>
-    <div class="list">${rs.map(r => item(pR(r.id), r.title, `${r.year} · ${leaderNames(r)}`)).join('')}</div>
+  <section class="band sec" id="ix-albums"><div class="in"><h2 class="disp">${esc(L('albums'))}</h2>
+    ${clip('list', rs.map(r => item(pR(r.id), r.title, `${r.year} · ${leaderNames(r)}`)), 40)}
   </div></section>`;
 };
 

@@ -16,3 +16,16 @@ a.lang{display:inline-flex;align-items:center;text-decoration:none}
   .hd .sw{order:3;flex:1 1 100%}
 }
 @media (max-width:640px){.hd #cst{display:none}}
+/* 長い一覧: 最初の数件だけ見せる（「Show all」で全部）。演奏者などの一覧は 30 件、ジャケットは 24 枚 */
+.clip:not(.open)>:nth-child(n+31){display:none}
+.covers.clip:not(.open)>:nth-child(n+25){display:none}
+.more{display:block;margin:18px auto 0;font:700 14px Archivo,"Noto Sans JP",sans-serif;padding:10px 22px;min-height:44px;border-radius:99px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+.more:hover{border-color:var(--mus);color:var(--mus)}
+/* ページ内の目次と A–Z */
+.toc{margin-top:16px}
+.az{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.az a{min-width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;text-decoration:none;font:700 14px Archivo,sans-serif}
+.az a:hover{border-color:var(--mus);color:var(--mus)}
+/* 右下の「一番上へ」 */
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:4;width:48px;height:48px;border-radius:50%;border:0;background:var(--mus);color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.totop[hidden]{display:none}
