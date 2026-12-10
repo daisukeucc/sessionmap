@@ -69,3 +69,9 @@ a.lang{display:inline-flex;align-items:center;text-decoration:none}
 .cov.big:has(>img:not(.ok))::after{width:44px;height:44px;margin:-22px 0 0 -22px;border-width:4px}
 @keyframes covspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.cov:has(>img:not(.ok))::after{animation-duration:2.4s}}
+/* フッター: 出典の文と、権利・連絡先の文 */
+footer p{margin:0}
+footer p+p{margin-top:8px}
+footer a{color:inherit;text-decoration:underline}
+/* 一番下までスクロールしても「↑」ボタンがフッターの文字に重ならないよう、下に余白 */
+footer .in{padding-bottom:64px}
