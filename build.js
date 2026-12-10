@@ -256,7 +256,7 @@ const list3 = arr => arr.slice(0, 6).join(', ') + (arr.length > 6 ? ', …' : ''
 // ---- 共演ネットワーク図 ----
 const netKey = `<div class="netkey"><span><i style="background:var(--npk)"></i>Horns and voice</span><span><i style="background:var(--nbl)"></i>Piano and keyboards</span><span><i style="background:var(--ngr)"></i>Guitar and bass</span><span><i style="background:var(--nor)"></i>Drums and percussion</span></div>`;
 const netSection = id => hasNet(id) ? `<section class="band netb" id="map"><div class="in">
-    <h2 class="disp">${esc(L('mapTitle'))} <small>${esc(L('mapSub', '\u0000')).replace('\u0000', `<span data-netcount>${Math.min(22, GRAPH.a[GIX.get(id)].length)}</span>`)}</small></h2>
+    <h2 class="disp">${esc(L('mapTitle'))} <small>${esc(L('mapSub', '\u0000')).replace('\u0000', `<span data-netcount>${Math.min(25, GRAPH.a[GIX.get(id)].length)}</span>`)}</small></h2>
     <div data-net="${esc(id)}" data-mode="page"></div>${netKey}
   </div></section>` : '';
 
