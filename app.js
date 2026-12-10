@@ -208,7 +208,7 @@ const credit = id => {
   const p = document.querySelector(`[data-credit="${id}"]`), e = cache[id];
   // ジャケット検索で Apple Music の作品が見つかっていれば、検索結果ではなく作品ページへ直接リンクする
   if (e && e.k === 'it' && e.l) document.querySelectorAll(`a[data-shop="apple"][data-r="${id}"]`).forEach(a => { a.href = e.l.replace('/us/', a.dataset.region === 'jp' ? '/jp/' : '/us/'); });
-  if (!p) return;
+  if (!p || p.hasAttribute('data-fixed')) return; // 前もって調べた作品は build.js が書いた表記のまま
   p.innerHTML = !e ? (stopped ? '' : esc(L('coverSearching')))
     : e.k === 'none' ? esc(L('coverNone'))
     : `${esc(L('coverFrom'))}<a href="${esc(e.l)}" target="_blank" rel="noopener">${esc(e.from)}</a>`;

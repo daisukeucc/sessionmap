@@ -43,6 +43,21 @@ node tools/mbimport.js build                           # キャッシュから d
 - 連絡先を User-Agent に入れるときは `MB_CONTACT=連絡先 node tools/mbimport.js ...`（MusicBrainz の推奨）
 - `index.html`（1ファイル版）も `data.mb.js` を読み込む。アーティファクトを更新するときは `data.mb.js` と、増えた国旗も一緒に publish する
 
+## ジャケット画像
+
+画像そのものはサイトに置かず、配信元（Apple Music / Cover Art Archive）の画像を、その URL のまま表示する。
+
+```bash
+node build.js && node tools/covers.js --minutes 60   # まだ調べていない作品の画像の場所を調べ、mb/covers.json に足す
+node build.js                                        # 見つかった画像の URL をページの HTML に埋め込む
+```
+
+- 探し方は iTunes Search API → MusicBrainz 検索（Cover Art Archive）。iTunes の制限に合わせて3秒おきなので、1時間で約1,000作
+- `mb/covers.json` に記録した作品は、ページを開いた時点で画像が出る（ブラウザでの検索なし）。出典とリンクも HTML に書く
+- まだ記録の無い作品だけ、これまでどおりブラウザが検索する（`covers-meta.js` に載るのはその作品だけ）
+- 「見つからない」は90日たったら調べ直す。間違った画像が出る作品は、その行を `{"k":"none","t":"9999-12-31"}` にすると以後は使わない
+- 毎日の自動取り込みでも、新しい作品の分を調べる（1回40分まで）
+
 ## 毎日の自動取り込み
 
 `.github/workflows/daily-import.yml` が毎日 3:00（日本時間）に `node tools/mbimport.js daily` を実行し、`node build.js` と検査に通ったら `main` に push する（Cloudflare が自動で公開し直す）。

@@ -56,6 +56,7 @@ const I18N = {
     country: 'Country', countries: 'Countries', countryWord: 'Country', otherCountries: 'Other countries', countryNote: n => `${pl(n, 'musician')} · number = albums in DB`, ledAlbums: 'Albums led by these musicians',
     tCountry: c => `Jazz Musicians from ${c}`, dCountry: (c, n, names) => `${pl(n, 'jazz musician')} from ${c} in SessionMap: ${names}.`,
     tHome: 'SessionMap — The jazz discography linked by musicians',
+    coverFrom: 'Cover art: ', coverNone: 'No cover art found (generated sleeve shown)',
     mapTitle: 'Session map', mapSub: n => `the ${n} musicians they recorded with most`, mapCenter: 'Center of the map', openPage: 'Open their page', mapBack: 'Back',
     heroTitle: 'Follow the sessions', heroLede: 'Each line is albums two musicians recorded together. Click a name to move the map, and keep going.'
   }
@@ -165,13 +166,21 @@ const SHOPS = [
 ];
 const shopLinks = r => {
   const q = encodeURIComponent(`${leaderNames(r)} ${r.title}`);
-  return `<div class="shop"><span>${esc(L('buy'))}</span>${SHOPS.map(([k, name, g, u]) => `<a href="${esc(u(q))}" data-shop="${k}" data-region="${g}" data-r="${esc(r.id)}" target="_blank" rel="noopener nofollow"${g === 'jp' ? ' hidden' : ''}>${esc(name)}</a>`).join('')}</div>`;
+  return `<div class="shop"><span>${esc(L('buy'))}</span>${SHOPS.map(([k, name, g, u]) => `<a href="${esc(k === 'apple' && COVERS[r.id]?.k === 'it' ? COVERS[r.id].l.replace('/us/', g === 'jp' ? '/jp/' : '/us/') : u(q))}" data-shop="${k}" data-region="${g}" data-r="${esc(r.id)}" target="_blank" rel="noopener nofollow"${g === 'jp' ? ' hidden' : ''}>${esc(name)}</a>`).join('')}</div>`;
 };
 
 const mlink = id => `<a href="${href(pA(id))}">${esc(M[id].name)}</a>`;
 const glink = id => `<a href="${href(pG(id))}">${esc(G[id].name)}</a>`;
 const nlink = id => G[id] ? glink(id) : M[id] ? mlink(id) : esc(id);
-const cover = (r, big) => { const h = hash(r.id); return `<span class="cov p${h % 7} v${(h >> 3) % 5}${big ? ' big' : ''}" data-r="${esc(r.id)}"><span class="ld">${esc(leaderNames(r))}</span><span class="t">${esc(r.title)}</span></span>`; };
+// 前もって調べたジャケット画像（mb/covers.json、tools/covers.js が作る）。画像そのものは置かず、配信元の URL を埋め込む
+const COVERS = fs.existsSync(path.join(__dirname, 'mb', 'covers.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'mb', 'covers.json'), 'utf8')) : {};
+const coverHit = id => COVERS[id] && COVERS[id].k !== 'none' ? COVERS[id] : null;
+// 「見つからない」は 90 日たったら調べ直す（ブラウザ側と tools/covers.js の対象に戻す）
+const coverKnown = id => COVERS[id] && (COVERS[id].k !== 'none' || Date.now() - Date.parse(COVERS[id].t) < 90 * 864e5);
+const coverImg = (r, big) => { const e = coverHit(r.id); return e ? `<img src="${esc(Covers.src(e, big))}" alt="" class="ok"${big ? '' : ' loading="lazy"'} decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''; };
+const coverCredit = r => { const e = COVERS[r.id]; if (!coverKnown(r.id)) return '';
+  return e.k === 'none' ? esc(L('coverNone')) : `${esc(L('coverFrom'))}<a href="${esc(e.k === 'it' ? e.l : 'https://musicbrainz.org/release-group/' + e.id)}" target="_blank" rel="noopener">${e.k === 'it' ? 'Apple Music' : 'Cover Art Archive'}</a>`; };
+const cover = (r, big) => { const h = hash(r.id); return `<span class="cov p${h % 7} v${(h >> 3) % 5}${big ? ' big' : ''}" data-r="${esc(r.id)}"><span class="ld">${esc(leaderNames(r))}</span><span class="t">${esc(r.title)}</span>${coverImg(r, big)}</span>`; };
 const pY = y => `year/${y}.html`, pL = l => `label/${slugify(l)}.html`, pC = c => `country/${slugify(cName(c))}.html`;
 // カードはジャケット（作品へのリンク）と、年・レーベルのリンクを分けて持つ（リンクの入れ子を避ける）
 const card = (r, note) => `<div class="cw"><a class="cwa" href="${href(pR(r.id))}">${cover(r)}</a><span class="cap">${ylink(r.year, `<b>${esc(r.year)}</b>`)} · ${llink(r.label)}${note ? `<br>${note}` : ''}</span></div>`;
@@ -359,7 +368,7 @@ const albumBody = id => {
   const rel2 = Object.values(R).filter(o => o.id !== id).map(o => [o, o.people.filter(p => ids.has(p.id)).length]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || a[0].year - b[0].year);
   return `
   <section class="band"><div class="in rec">
-    <div>${cover(r, true)}<p class="credit" data-credit="${esc(r.id)}"></p></div>
+    <div>${cover(r, true)}<p class="credit" data-credit="${esc(r.id)}"${coverKnown(r.id) ? ' data-fixed' : ''}>${coverCredit(r)}</p></div>
     <div>
       <p class="where">${r.lead.map(nlink).join(' &amp; ')}${r.grp ? esc(L('groupCredit')) : ''}</p>
       <h1 class="disp">${esc(r.title)}</h1>
@@ -582,7 +591,7 @@ for (const c of COUNTRIES) {
 }
 fs.copyFileSync(path.join(__dirname, 'flags', 'LICENSE.txt'), path.join(OUT, 'assets', 'flags', 'LICENSE.txt'));
 const meta = {};
-for (const r of Object.values(R)) meta[r.id] = {t: r.title, q: Covers.term(r, ctx), k: Covers.artistKeys(r, ctx), ...(r.native ? {n: r.native} : {}), ...(Covers.nativeTerm(r, ctx) ? {j: Covers.nativeTerm(r, ctx)} : {})};
+for (const r of Object.values(R)) if (!coverKnown(r.id)) meta[r.id] = {t: r.title, q: Covers.term(r, ctx), k: Covers.artistKeys(r, ctx), ...(r.native ? {n: r.native} : {}), ...(Covers.nativeTerm(r, ctx) ? {j: Covers.nativeTerm(r, ctx)} : {})};
 fs.writeFileSync(path.join(OUT, 'assets', 'covers-meta.js'), `window.COVER_META=${JSON.stringify(meta)};\n`);
 
 // sitemap.xml / robots.txt
