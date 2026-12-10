@@ -1,4 +1,4 @@
-# 毎日 MusicBrainz から作品を少しずつ取り込み、検査に通ったら main に push する（push で Cloudflare が公開し直す）
+# 1日2回 MusicBrainz から作品を少しずつ取り込み、検査に通ったら main に push する（push で Cloudflare が公開し直す）
 # - 取り込む人: mb/queue.txt の先頭から。空なら登場の多い人を自動で選ぶ（tools/mbimport.js daily）
 # - 応答キャッシュ（mb/cache）は Actions のキャッシュに保存して次回に使う。初回はキャッシュが空なので、
 #   作り直しに数日かかる（その間は時間切れで公開せず、キャッシュだけ貯める）
@@ -8,7 +8,7 @@ name: Daily import
 
 on:
   schedule:
-    - cron: '0 18 * * *' # 毎日 3:00（日本時間）
+    - cron: '0 6,18 * * *' # 毎日 3:00 と 15:00（日本時間）。1回最大約5時間なので重ならない
   workflow_dispatch:
     inputs:
       albums:
