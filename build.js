@@ -128,8 +128,22 @@ const pA = id => `artist/${mSlug[id]}.html`, pR = id => `album/${rSlug[id]}.html
 const GRAPH = SessionNet.build(Object.values(M).map(m => ({id: m.id, name: m.name, inst: m.inst.split(/,\s*/)[0] || '', count: [...m.lead, ...m.grp, ...m.side].length, path: pA(m.id)})), Object.values(R).map(r => r.people.map(p => p.id)));
 const GIX = new Map(GRAPH.n.map((x, i) => [x[0], i]));
 const hasNet = id => GIX.has(id) && GRAPH.a[GIX.get(id)].length > 1;
-// TOP にランダムで出す候補（図が埋まる 22 人以上の共演者・参加作 8 枚以上）。誰を出すかはブラウザ側で選ぶ
-const POOL = GRAPH.n.filter((n, i) => GRAPH.a[i].length >= 22 && n[3] >= 8).map(n => n[0]).sort();
+// TOP にランダムで出す候補: 誰もが知っている主要なミュージシャン（名前で指定）。誰を出すかはブラウザ側で選ぶ
+// データに無い人・共演マップが埋まらない人（共演者 22 人未満）は自動で外す
+const FAMOUS = [
+  'Miles Davis', 'John Coltrane', 'Charlie Parker', 'Dizzy Gillespie', 'Thelonious Monk', 'Bill Evans', 'Duke Ellington', 'Louis Armstrong',
+  'Count Basie', 'Sonny Rollins', 'Art Blakey', 'Charles Mingus', 'Herbie Hancock', 'Wayne Shorter', 'Chet Baker', 'Stan Getz',
+  'Dexter Gordon', 'Cannonball Adderley', 'Clifford Brown', 'Bud Powell', 'Oscar Peterson', 'Ella Fitzgerald', 'Billie Holiday', 'Sarah Vaughan',
+  'Lester Young', 'Coleman Hawkins', 'Max Roach', 'Ornette Coleman', 'Eric Dolphy', 'Lee Morgan', 'Horace Silver', 'Wes Montgomery',
+  'Freddie Hubbard', 'McCoy Tyner', 'Elvin Jones', 'Chick Corea', 'Keith Jarrett', 'Paul Desmond', 'Dave Brubeck', 'Gerry Mulligan',
+  'Art Pepper', 'Hank Mobley', 'Jackie McLean', 'Kenny Burrell', 'Ron Carter', 'Lionel Hampton', 'Milt Jackson', 'Django Reinhardt',
+  'Art Tatum', 'Gil Evans', 'Benny Goodman', 'Ahmad Jamal', 'Erroll Garner'
+];
+// 同じ名前の人が複数いるときは、作品の多いほう
+const byName = new Map();
+for (const m of Object.values(M)) { const o = byName.get(m.name); if (!o || recsOf(m.id).length > recsOf(o).length) byName.set(m.name, m.id); }
+const POOL = FAMOUS.map(n => byName.get(n)).filter(id => id && GIX.has(id) && GRAPH.a[GIX.get(id)].length >= 22).sort();
+console.log(`home pool: ${POOL.length} / ${FAMOUS.length}`);
 const rel = target => { const r = P.relative(P.dirname(cur), target); return r || P.basename(target); };
 const href = p => rel(p);
 // 外向けの正式な URL は拡張子なし（Cloudflare は /x.html を /x へ転送するので、canonical もそれに合わせる）
