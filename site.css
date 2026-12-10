@@ -42,6 +42,8 @@ a.lang{display:inline-flex;align-items:center;text-decoration:none}
 .shrow{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px}
 .shrow .btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .shop .shrow>span{min-width:3.6em}
-.shop a.play{display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:9px 18px;background:var(--mus);border-color:var(--mus);color:#111}
+.shop a.play{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-size:18px;line-height:1;padding:14px 24px;background:var(--mus);border-color:var(--mus);color:#111}
+.shop a.play b{line-height:1;text-box:trim-both cap alphabetic}
+.shop a.play svg{flex:none;display:block}
 .shop a.play:hover,.shop a.play:focus-visible{filter:brightness(1.1)}
 .shop a[hidden]{display:none}
