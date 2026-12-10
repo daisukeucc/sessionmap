@@ -532,6 +532,7 @@ ${home ? homeGo() : ''}<meta name="viewport" content="width=device-width, initia
 <link rel="icon" href="${rel('favicon-32.png')}" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="${rel('apple-touch-icon.png')}">
 <meta name="theme-color" content="#1c1d21">
+<!-- Cloudflare Web Analytics（訪問者数の計測。Cookie は使わない）--><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "33b05b8a8afe47a48956f7e7be052c96"}'></script>
 <title>${esc(title)}${home ? '' : ' | SessionMap'}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(abs(p))}">
