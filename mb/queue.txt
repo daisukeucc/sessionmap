@@ -27,3 +27,9 @@ label c83e07b1-3b95-4b6a-a4b8-a094e013cbdb	Strata-East	1971-1980
 label a3a77264-6b11-442a-ac77-660439a16226	Black Saint	1975-1990
 label 1f78d416-5a0d-43c5-9946-2d8831fa760f	enja	1971-1990
 label ab638631-3198-4dba-846e-cd6bbc1e198f	Muse	1972-1990
+label 033fbe82-ccbf-400f-bad2-8e0eda0deb50	Black Jazz	1969-1980
+label 549428b8-8ae7-4eb8-9f49-6bb690c79617	Tribe	1970-1980
+label fb00d043-1ad1-4088-b546-7644d49a77d7	Nimbus West	1979-1990
+label faa6683b-711a-49ae-8ab6-54e536513d1c	Baystate	1975-1990
+label f91c6231-2dcd-431a-83b7-91e39c08dfdb	East Wind	1974-1985
+label 4b8b188f-d7b2-45ee-852b-a9dc7728d1da	BYG	1967-1976
