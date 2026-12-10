@@ -163,7 +163,8 @@ var c=pool.length>1?pool.filter(function(x){return x!==last;}):pool,pick=c[Math.
 try{localStorage.setItem('lastHome2',pick);}catch(e){}
 if(pick&&pick!==top){document.documentElement.style.visibility='hidden';location.replace(pick);}})();</script>
 `;
-const POOL = FAMOUS.map(n => byName.get(n)).filter(id => id && GIX.has(id) && GRAPH.a[GIX.get(id)].length >= 22).sort();
+// 作品が少ない人は外す: リーダー（グループ含む）作かサイドマン参加のどちらかが 10 作以上ある人だけ
+const POOL = FAMOUS.map(n => byName.get(n)).filter(id => id && GIX.has(id) && GRAPH.a[GIX.get(id)].length >= 22 && (M[id].lead.length + M[id].grp.length >= 10 || M[id].side.length >= 10)).sort();
 console.log(`home pool: ${POOL.length} / ${FAMOUS.length}`);
 const rel = target => { const r = P.relative(P.dirname(cur), target); return r || P.basename(target); };
 const href = p => rel(p);
