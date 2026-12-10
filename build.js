@@ -156,11 +156,11 @@ const FAMOUS = [
 const byName = new Map();
 for (const m of Object.values(M)) { const o = byName.get(m.name); if (!o || recsOf(m.id).length > recsOf(o).length) byName.set(m.name, m.id); }
 // ホームを開いたら、画面を描く前（<head> の先頭）に候補からランダムに 1 人選んでそのページへ移る。
-// 同じタブの中では同じ人、前回と同じ人は避ける。Miles Davis が選ばれたときはそのまま（ホーム自体が Miles Davis のページ）
-const homeGo = () => `<script>(function(){var pool=${JSON.stringify(POOL.map(pA))},top=${JSON.stringify(pA(ROOT))},pick=null,last=null;
-try{pick=sessionStorage.getItem('home2');last=localStorage.getItem('lastHome2');}catch(e){}
-if(pool.indexOf(pick)<0){var c=pool.length>1?pool.filter(function(x){return x!==last;}):pool;pick=c[Math.floor(Math.random()*c.length)];
-try{sessionStorage.setItem('home2',pick);localStorage.setItem('lastHome2',pick);}catch(e){}}
+// 開くたびに選び直す（直前に出した人は避ける）。Miles Davis が選ばれたときはそのまま（ホーム自体が Miles Davis のページ）
+const homeGo = () => `<script>(function(){var pool=${JSON.stringify(POOL.map(pA))},top=${JSON.stringify(pA(ROOT))},last=null;
+try{last=localStorage.getItem('lastHome2');}catch(e){}
+var c=pool.length>1?pool.filter(function(x){return x!==last;}):pool,pick=c[Math.floor(Math.random()*c.length)];
+try{localStorage.setItem('lastHome2',pick);}catch(e){}
 if(pick&&pick!==top){document.documentElement.style.visibility='hidden';location.replace(pick);}})();</script>
 `;
 const POOL = FAMOUS.map(n => byName.get(n)).filter(id => id && GIX.has(id) && GRAPH.a[GIX.get(id)].length >= 22).sort();
