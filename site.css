@@ -50,3 +50,16 @@ a.lang{display:inline-flex;align-items:center;text-decoration:none}
 .list.rows{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:32px}
 .list.rows .ltr{grid-column:1/-1;margin:22px 0 2px;font:900 22px Archivo,sans-serif;font-stretch:72%;color:var(--mus);border-bottom:1px solid var(--line);padding-bottom:4px}
 .list.rows .ltr:first-child{margin-top:0}
+/* 横向きのスマホ（画面の高さが低いとき）: ヘッダーを1行にまとめ、下へスクロールしたら隠す（上へスクロールで出す） */
+@media (max-height:500px) and (orientation:landscape){
+  .hd{padding-block:8px 4px;transition:transform .25s ease}
+  .hd .logo .tag{display:none}
+  .hd .brand{font-size:22px}
+  .hd .bar{max-width:none;flex-wrap:nowrap;gap:8px 14px}
+  .hd .logo{order:1;flex:none}
+  .hd .sw{order:2;flex:1 1 auto;min-width:0}
+  .hd .nav{order:3;margin-left:0;align-self:center}
+  .hd #q{padding:6px 10px}
+  .hd .trail{margin-top:4px}
+  .hd.away{transform:translateY(-100%)}
+}

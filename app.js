@@ -94,8 +94,29 @@ document.addEventListener('click', e => {
   e.preventDefault();
   openClip(el.closest('.clip'));
   jumpBack(el);
-  window.scrollTo({top: el.getBoundingClientRect().top + scrollY - (hd ? hd.offsetHeight : 0) - 10});
+  // 横向きのスマホではヘッダーが隠れるので、その分はずらさない
+  const off = hd && !SHORT.matches ? hd.offsetHeight : 0;
+  window.scrollTo({top: el.getBoundingClientRect().top + scrollY - off - 10});
+  if (hd && SHORT.matches) hd.classList.add('away');
 });
+
+// ---- 横向きのスマホ: 下へスクロールしたらヘッダーを隠し、上へスクロールしたら出す ----
+const SHORT = matchMedia('(max-height:500px) and (orientation:landscape)');
+(() => {
+  const hd = document.querySelector('header.hd');
+  if (!hd) return;
+  let y0 = scrollY;
+  // 検索窓に入力中・検索結果を表示中は隠さない
+  const busy = () => (document.activeElement && document.activeElement.id === 'q') || !(document.getElementById('res') || {hidden: true}).hidden;
+  addEventListener('scroll', () => {
+    const y = scrollY, d = y - y0;
+    if (!SHORT.matches || y < hd.offsetHeight) hd.classList.remove('away');
+    else if (d > 6 && !busy()) hd.classList.add('away');
+    else if (d < -6) hd.classList.remove('away');
+    if (Math.abs(d) > 6 || y < hd.offsetHeight) y0 = y;
+  }, {passive: true});
+  if (SHORT.addEventListener) SHORT.addEventListener('change', () => hd.classList.remove('away'));
+})();
 
 // ---- 長い一覧の「Show all」: 隠していた残りを開く（A–Z などで隠れた項目へ飛ぶときも開く）----
 const openClip = box => {
