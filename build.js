@@ -137,7 +137,20 @@ const FAMOUS = [
   'Lester Young', 'Coleman Hawkins', 'Max Roach', 'Ornette Coleman', 'Eric Dolphy', 'Lee Morgan', 'Horace Silver', 'Wes Montgomery',
   'Freddie Hubbard', 'McCoy Tyner', 'Elvin Jones', 'Chick Corea', 'Keith Jarrett', 'Paul Desmond', 'Dave Brubeck', 'Gerry Mulligan',
   'Art Pepper', 'Hank Mobley', 'Jackie McLean', 'Kenny Burrell', 'Ron Carter', 'Lionel Hampton', 'Milt Jackson', 'Django Reinhardt',
-  'Art Tatum', 'Gil Evans', 'Benny Goodman', 'Ahmad Jamal', 'Erroll Garner'
+  'Art Tatum', 'Gil Evans', 'Benny Goodman', 'Ahmad Jamal', 'Erroll Garner',
+  // 1965〜1975 年ごろに活躍した各パートの主要な人
+  // ベース
+  'Jimmy Garrison', 'Dave Holland', 'Stanley Clarke', 'Charlie Haden', 'Eddie Gomez',
+  // ドラム・パーカッション
+  'Tony Williams', 'Jack DeJohnette', 'Billy Cobham', 'Roy Haynes', 'Billy Higgins', 'Lenny White', 'Airto Moreira',
+  // ピアノ・キーボード・オルガン
+  'Joe Zawinul', 'Cedar Walton', 'Kenny Barron', 'Alice Coltrane', 'Jimmy Smith',
+  // ギター
+  'John McLaughlin', 'George Benson', 'Grant Green', 'Larry Coryell',
+  // 管楽器
+  'Joe Henderson', 'Woody Shaw', 'Pharoah Sanders', 'Archie Shepp', 'Donald Byrd', 'Stanley Turrentine', 'Rahsaan Roland Kirk', 'Charles Lloyd',
+  // ヴィブラフォン・フルート
+  'Bobby Hutcherson', 'Hubert Laws'
 ];
 // 同じ名前の人が複数いるときは、作品の多いほう
 const byName = new Map();
