@@ -25,7 +25,7 @@ const isoDur = s => s ? `PT${Math.floor(s / 60)}M${s % 60}S` : undefined;
 const I18N = {
   en: {
     search: 'Search musicians, albums, songs', searchLabel: 'Search', index: 'Index', showAll: n => `Show all ${n.toLocaleString('en')}`, onPage: 'On this page', switchTo: '日本語', switchLabel: '日本語', trail: 'Your path',
-    rights: 'Album cover images are shown from Apple and the Cover Art Archive; all rights belong to their respective owners. SessionMap is not affiliated with any artist or label. For removal requests or corrections, please ', contactLink: 'open an issue on GitHub',
+    rights: 'Album cover images are shown from Apple and the Cover Art Archive; all rights belong to their respective owners. SessionMap is not affiliated with any artist or label.',
     footer: 'Data: hand-entered entries plus personnel and tracklists from MusicBrainz (CC0). Click any name, album or song to follow album → players → their albums, and on.',
     // TOPページの検索結果向け説明文（meta description）にだけ使う
     intro: 'A jazz discography you browse by following links between albums, musicians, groups and songs.',
@@ -561,7 +561,7 @@ ${json}
   </div>
 </header>
 <main>${body}</main>
-<footer class="band sec"><div class="in"><p>${esc(L('footer'))}</p><p class="rights">${esc(L('rights'))}<a href="https://github.com/daisukeucc/sessionmap/issues" target="_blank" rel="noopener">${esc(L('contactLink'))}</a>.</p></div></footer>
+<footer class="band sec"><div class="in"><p>${esc(L('footer'))}</p><p class="rights">${esc(L('rights'))}</p></div></footer>
 <script src="${asset('covers.js')}"></script>
 <script src="${asset('covers-meta.js')}"></script>
 <script src="${asset('search.js')}"></script>
