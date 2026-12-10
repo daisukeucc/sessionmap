@@ -47,3 +47,8 @@ a.lang{display:inline-flex;align-items:center;text-decoration:none}
 .shop a.play svg{flex:none;display:block}
 .shop a.play:hover,.shop a.play:focus-visible{filter:brightness(1.1)}
 .shop a[hidden]{display:none}
+/* Index のミュージシャン一覧: 縦の段組みではなく左→右・上→下の順に並べ、頭文字ごとに見出しを入れる
+   （A–Z で飛んだあと、下へスクロールすればその頭文字の人を順に全部見られるように） */
+.list.rows{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:32px}
+.list.rows .ltr{grid-column:1/-1;margin:22px 0 2px;font:900 22px Archivo,sans-serif;font-stretch:72%;color:var(--mus);border-bottom:1px solid var(--line);padding-bottom:4px}
+.list.rows .ltr:first-child{margin-top:0}

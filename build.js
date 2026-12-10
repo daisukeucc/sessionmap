@@ -421,14 +421,17 @@ const songBody = key => {
 };
 
 const indexBody = () => {
-  const ms = Object.values(M).sort((a, b) => a.name.localeCompare(b.name));
+  // 並べ替えは記号（‘Doc’ などの引用符）とアクセントを無視して、頭文字ごとにまとまるようにする
+  const sk = n => n.normalize('NFD').replace(/[^\p{L}\p{N} ]/gu, '').trim();
+  const ms = Object.values(M).sort((a, b) => sk(a.name).localeCompare(sk(b.name), 'en', {sensitivity: 'base'}));
   const rs = Object.values(R).sort((a, b) => yk(a.year) - yk(b.year) || a.title.localeCompare(b.title));
   const gs = Object.values(G).sort((a, b) => a.name.localeCompare(b.name));
   const ss = Object.values(S).filter(s => hasSongPage(s.key)).sort((a, b) => songRecs(b.key).length - songRecs(a.key).length || a.title.localeCompare(b.title));
   const item = (p, name, sub, id) => `<a href="${href(p)}"${id ? ` id="${id}"` : ''}><b>${esc(name)}</b><small>${esc(sub)}</small></a>`;
   const ini = n => { const c = n.normalize('NFD').replace(/[^A-Za-z0-9]/g, '')[0]; return c && /[A-Za-z]/.test(c) ? c.toUpperCase() : '#'; };
   const seen = new Set(), firstOf = m => { const c = ini(m.name); if (seen.has(c)) return ''; seen.add(c); return `m-${c === '#' ? 'num' : c}`; };
-  const msHtml = ms.map(m => item(pA(m.id), m.name, L('worksShort', recsOf(m.id).length), firstOf(m)));
+  // 頭文字が変わるところに見出しを入れる（A–Z の飛び先）
+  const msHtml = ms.flatMap(m => { const id = firstOf(m), row = item(pA(m.id), m.name, L('worksShort', recsOf(m.id).length)); return id ? [`<h3 class="ltr" id="${id}">${id === 'm-num' ? '#' : id.slice(2)}</h3>`, row] : [row]; });
   const az = `<nav class="az" aria-label="A–Z">${[...seen].sort((x, y) => (x === "#") - (y === "#") || x.localeCompare(y)).map(c => `<a href="#m-${c === '#' ? 'num' : c}" data-jump="m-${c === '#' ? 'num' : c}">${c}</a>`).join('')}</nav>`;
   return `
   <section class="band top"><div class="in"><h1 class="disp">${esc(L('index'))}</h1>
@@ -436,7 +439,7 @@ const indexBody = () => {
     ${toc([['ix-musicians', L('musicians'), ms.length], ['ix-years', L('years'), YEARS.length], ['ix-labels', L('labels'), LABELS.length], ['ix-countries', L('countries'), COUNTRIES.length], ['ix-instruments', L('instruments'), INSTS.length], ['ix-groups', L('groups'), gs.length], ['ix-sharedSongs', L('sharedSongs'), ss.length], ['ix-albums', L('albums'), rs.length]])}
   </div></section>
   <section class="band" id="ix-musicians"><div class="in"><h2 class="disp">${esc(L('musicians'))}</h2>
-    ${az}${clip('list', msHtml, 40)}
+    ${az}${clip('list rows', msHtml, 40)}
   </div></section>
   <section class="band sec" id="ix-years"><div class="in"><h2 class="disp">${esc(L('years'))}</h2>
     ${clip('list', YEARS.map(y => item(pY(y), yr(y), L('worksShort', recsInYear(y).length))), 40)}

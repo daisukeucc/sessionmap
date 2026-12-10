@@ -94,7 +94,7 @@ document.addEventListener('click', e => {
   e.preventDefault();
   openClip(el.closest('.clip'));
   jumpBack(el);
-  window.scrollTo({top: el.getBoundingClientRect().top + scrollY - (hd ? hd.offsetHeight : 0)});
+  window.scrollTo({top: el.getBoundingClientRect().top + scrollY - (hd ? hd.offsetHeight : 0) - 10});
 });
 
 // ---- 長い一覧の「Show all」: 隠していた残りを開く（A–Z などで隠れた項目へ飛ぶときも開く）----
