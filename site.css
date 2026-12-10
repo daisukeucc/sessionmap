@@ -37,3 +37,11 @@ a.lang{display:inline-flex;align-items:center;text-decoration:none}
 /* Index のアルバム一覧: 1行目にタイトル、2行目に「年 · リーダー」。入りきらない部分は … にする */
 .list.two a{flex-direction:column;justify-content:flex-start;gap:0}
 .list.two b,.list.two small{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Buy / Listen: 試聴できる Apple Music を「Listen」の段で目立たせ、販売サイトは「Buy」の段に */
+.shop{display:grid;gap:12px}
+.shrow{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:8px}
+.shrow .btns{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.shop .shrow>span{min-width:3.6em}
+.shop a.play{display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:9px 18px;background:var(--mus);border-color:var(--mus);color:#111}
+.shop a.play:hover,.shop a.play:focus-visible{filter:brightness(1.1)}
+.shop a[hidden]{display:none}

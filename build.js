@@ -37,7 +37,7 @@ const I18N = {
     tracks: 'Tracklist', tracksSub: (n, s) => `${pl(n, 'track')}${s ? ` · ${s} also on other albums` : ''}`, also: n => `+${pl(n, 'album')}`,
     song: 'Song', onAlbums: 'Albums', chrono: 'by year',
     trackNo: (nos, k) => `track ${nos}${k > 1 ? ` (${k} takes)` : ''}`, playedThis: 'Musicians who recorded it', playedNote: 'number = albums',
-    buy: 'Buy / listen', groupCredit: ' (group album)', year: y => `${y}`, nPlayers: n => pl(n, 'musician'), leader: 'Leader', member: 'Member',
+    buy: 'Buy', listen: 'Listen', groupCredit: ' (group album)', year: y => `${y}`, nPlayers: n => pl(n, 'musician'), leader: 'Leader', member: 'Member',
     related: 'Connected by personnel', relatedSub: n => `${pl(n, 'album')} · most shared players first`, sharedPlayers: n => pl(n, 'shared player'), noRelated: 'No connected albums yet.',
     musicians: 'Musicians', groups: 'Groups', worksShort: n => pl(n, 'album'), peopleShort: n => pl(n, 'member'),
     sharedSongs: 'Songs on more than one album',
@@ -166,7 +166,9 @@ const SHOPS = [
 ];
 const shopLinks = r => {
   const q = encodeURIComponent(`${leaderNames(r)} ${r.title}`);
-  return `<div class="shop"><span>${esc(L('buy'))}</span>${SHOPS.map(([k, name, g, u]) => `<a href="${esc(k === 'apple' && COVERS[r.id]?.k === 'it' ? COVERS[r.id].l.replace('/us/', g === 'jp' ? '/jp/' : '/us/') : u(q))}" data-shop="${k}" data-region="${g}" data-r="${esc(r.id)}" target="_blank" rel="noopener nofollow"${g === 'jp' ? ' hidden' : ''}>${esc(name)}</a>`).join('')}</div>`;
+  // 試聴できる Apple Music は「Listen」の段に目立つボタンで、販売サイトは「Buy」の段に並べる
+  const a = ([k, name, g, u]) => `<a href="${esc(k === 'apple' && COVERS[r.id]?.k === 'it' ? COVERS[r.id].l.replace('/us/', g === 'jp' ? '/jp/' : '/us/') : u(q))}" data-shop="${k}" data-region="${g}" data-r="${esc(r.id)}"${k === 'apple' ? ' class="play"' : ''} target="_blank" rel="noopener nofollow"${g === 'jp' ? ' hidden' : ''}>${k === 'apple' ? '<svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path d="M0 0v12l10-6z" fill="currentColor"/></svg>' : ''}${esc(name)}</a>`;
+  return `<div class="shop"><div class="shrow"><span>${esc(L('listen'))}</span><div class="btns">${SHOPS.filter(x => x[0] === 'apple').map(a).join('')}</div></div><div class="shrow"><span>${esc(L('buy'))}</span><div class="btns">${SHOPS.filter(x => x[0] !== 'apple').map(a).join('')}</div></div></div>`;
 };
 
 const mlink = id => `<a href="${href(pA(id))}">${esc(M[id].name)}</a>`;
