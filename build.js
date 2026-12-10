@@ -451,7 +451,7 @@ const indexBody = () => {
     ${clip('list', ss.map(s => item(pS(s.key), s.title, L('worksShort', songRecs(s.key).length))), 40)}
   </div></section>
   <section class="band sec" id="ix-albums"><div class="in"><h2 class="disp">${esc(L('albums'))}</h2>
-    ${clip('list', rs.map(r => item(pR(r.id), r.title, `${r.year} · ${leaderNames(r)}`)), 40)}
+    ${clip('list two', rs.map(r => item(pR(r.id), r.title, `${r.year} · ${leaderNames(r)}`)), 40)}
   </div></section>`;
 };
 
