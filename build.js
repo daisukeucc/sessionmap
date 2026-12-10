@@ -206,7 +206,7 @@ const COVERS = fs.existsSync(path.join(__dirname, 'mb', 'covers.json')) ? JSON.p
 const coverHit = id => COVERS[id] && COVERS[id].k !== 'none' ? COVERS[id] : null;
 // 「見つからない」は 90 日たったら調べ直す（ブラウザ側と tools/covers.js の対象に戻す）
 const coverKnown = id => COVERS[id] && (COVERS[id].k !== 'none' || Date.now() - Date.parse(COVERS[id].t) < 90 * 864e5);
-const coverImg = (r, big) => { const e = coverHit(r.id); return e ? `<img src="${esc(Covers.src(e, big))}" alt="" class="ok"${big ? '' : ' loading="lazy"'} decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''; };
+const coverImg = (r, big) => { const e = coverHit(r.id); return e ? `<img src="${esc(Covers.src(e, big))}" alt=""${big ? '' : ' loading="lazy"'} decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="this.remove()">` : ''; };
 const coverCredit = r => { const e = COVERS[r.id]; if (!coverKnown(r.id)) return '';
   return e.k === 'none' ? esc(L('coverNone')) : `${esc(L('coverFrom'))}<a href="${esc(e.k === 'it' ? e.l : 'https://musicbrainz.org/release-group/' + e.id)}" target="_blank" rel="noopener">${e.k === 'it' ? 'Apple Music' : 'Cover Art Archive'}</a>`; };
 const cover = (r, big) => { const h = hash(r.id); return `<span class="cov p${h % 7} v${(h >> 3) % 5}${big ? ' big' : ''}" data-r="${esc(r.id)}"><span class="ld">${esc(leaderNames(r))}</span><span class="t">${esc(r.title)}</span>${coverImg(r, big)}</span>`; };
