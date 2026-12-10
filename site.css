@@ -5,3 +5,14 @@ form.sw{margin:0}
 a.lang{display:inline-flex;align-items:center;text-decoration:none}
 .tracks .plain{font-weight:700}
 .trail:empty{display:none}
+/* ヘッダー: 検索窓と Index の間を詰める。読み込み表示が空のときは場所を取らない */
+#cst:empty{display:none}
+.hd .nav{margin-left:-8px;gap:12px}
+/* スマホ・タブレット: Index はロゴの説明文と同じ行の右端へ、検索窓は次の行で横いっぱい（横向きでは長くなりすぎないよう、ロゴの行ごと 600px まで） */
+@media (max-width:900px){
+  .hd .logo{order:1;flex:1 1 auto}
+  .hd .nav{order:2;margin-left:auto;align-self:flex-end;line-height:1.2}
+  .hd .bar{max-width:600px}
+  .hd .sw{order:3;flex:1 1 100%}
+}
+@media (max-width:640px){.hd #cst{display:none}}
