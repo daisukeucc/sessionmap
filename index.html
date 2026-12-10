@@ -171,12 +171,12 @@ footer{color:var(--mute);font-size:13px}
 .net circle{stroke:none;stroke-width:1.5}
 :root{--npk:var(--red);--nbl:var(--blue);--ngr:var(--green);--nor:var(--mus)}
 .net .f1 circle{fill:var(--npk)}.net .f2 circle{fill:var(--nbl)}.net .f4 circle{fill:var(--ngr)}.net .f3 circle{fill:var(--nor)}
-.net .nl{font:700 13px "Noto Sans JP",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.net .nl{font:700 13px "Noto Sans JP",sans-serif;fill:var(--ink);stroke-width:0}
 .net .ring{fill:none!important;stroke:var(--ink);stroke-width:2;transform-box:fill-box;transform-origin:center;opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){.net .ring{animation:netring 3.6s ease-out infinite}.net .ring.r1{animation-delay:1.2s}.net .ring.r2{animation-delay:2.4s}}
 @keyframes netring{0%{transform:scale(1);opacity:.35}100%{transform:scale(2.2);opacity:0}}
-.net .nl.sm{font-size:11px;stroke-width:3px}
-.net .hubl{font:700 19px "Noto Sans JP",sans-serif;letter-spacing:.01em;stroke-width:0}
+.net .nl.sm{font-size:11px}
+.net .hubl{font:700 19px "Noto Sans JP",sans-serif;letter-spacing:.01em}
 .net a:hover .nl,.net a:focus-visible .nl{text-decoration:underline}
 .net a:focus{outline:none}.net a:focus-visible circle{stroke:var(--ink)}
 .netcap{margin:4px 0 0;font-size:13px;color:var(--mute);min-height:1.6em}
