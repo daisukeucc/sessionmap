@@ -270,7 +270,6 @@ const artistBody = (id, home = false) => {
     <div class="nameline">
       <${home ? 'h2' : 'h1'} class="disp"><a class="restart" href="${href(pA(id))}" data-restart>${esc(m.name)}</a></${home ? 'h2' : 'h1'}>
     </div>
-    ${native(m.native)}
     </div>
     <div class="hmeta">${flags(m.cc)}${wikiTitle(id) ? `<a class="wiki" href="${esc(wikiUrl(wikiTitle(id)))}"${wikiLang(wikiTitle(id))[0] === 'en' ? ` data-wiki="${esc(wikiTitle(id))}"` : ` hreflang="${wikiLang(wikiTitle(id))[0]}"`} target="_blank" rel="noopener">Wikipedia</a>` : ''}</div></div>
     <div class="statrow"><div class="stats"><div><b>${instKeys(m).map(k => INST[k] ? `<a href="${href(pI(k))}" title="${esc(instName(k))}">${esc(k)}</a>` : esc(k)).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div>${m.groups.length ? `<div class="chips">${m.groups.map(g => `<a href="${href(pG(g))}">${esc(G[g].name)} <small>${esc(G[g].members.find(p => p.id === id).years)}</small></a>`).join('')}</div>` : ''}</div>
@@ -324,6 +323,7 @@ const playersFrom = c => Object.values(M).filter(m => m.cc.includes(c)).sort((a,
 const recsLedFrom = c => Object.values(R).filter(r => r.lead.some(x => M[x] && M[x].cc.includes(c))).sort((a, b) => yk(a.year) - yk(b.year) || a.title.localeCompare(b.title));
 // 母語での表記（日本語など）。文字種から lang 属性を決める
 const nativeLang = s => /[\u3040-\u30ff\u3400-\u9fff]/.test(s) ? 'ja' : '';
+// 日本語の名前・題名を添える（アルバムのみ。人の日本語表記は出さない。検索では日本語でも見つかる）
 const native = s => s ? `<p class="native"${nativeLang(s) ? ` lang="${nativeLang(s)}"` : ''}>${esc(s)}</p>` : '';
 
 // 年別・レーベル別の一覧（アルバムの年・レーベルのリンク先）

@@ -174,7 +174,7 @@ const showHits = () => {
   const order = {a: 0, g: 1, r: 2, s: 3};
   hits = IDX.filter(x => x[2].toLowerCase().includes(s) || (x[4] || '').toLowerCase().includes(s)).sort((a, b) => order[a[0]] - order[b[0]]).slice(0, 14);
   sel = 0;
-  res.innerHTML = hits.length ? hits.map((x, i) => `<a href="${esc(go(x[1]))}" class="${i === sel ? 'on' : ''}"><span>${esc(x[2])}${x[4] ? ` ${esc(x[4])}` : ''}</span><small>${esc(x[3])}</small></a>`).join('') : `<p class="empty" style="margin:8px 10px">${esc(L('notFound'))}</p>`;
+  res.innerHTML = hits.length ? hits.map((x, i) => `<a href="${esc(go(x[1]))}" class="${i === sel ? 'on' : ''}"><span>${esc(x[2])}${x[4] && x[0] === 'r' ? ` ${esc(x[4])}` : ''}</span><small>${esc(x[3])}</small></a>`).join('') : `<p class="empty" style="margin:8px 10px">${esc(L('notFound'))}</p>`;
   res.hidden = false;
 };
 if (q && res) {
