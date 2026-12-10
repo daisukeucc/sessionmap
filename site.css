@@ -31,3 +31,6 @@ a.lang{display:inline-flex;align-items:center;text-decoration:none}
 .totop[hidden]{display:none}
 /* スマホ: 共演マップの下の説明文と色の凡例の上の余白を少し広げる（凡例が2段になったときの段の間は詰める） */
 @media (max-width:640px){.netcap{line-height:1.9}.netkey{gap:2px 16px;margin-top:10px}}
+/* 一覧の右側の小さい文字（長いリーダー名など）が行からはみ出して、スマホでページの横幅が広がらないようにする */
+.list b{min-width:0;overflow-wrap:anywhere}
+.list small{min-width:0;max-width:60%;overflow:hidden;text-overflow:ellipsis}
