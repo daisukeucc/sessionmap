@@ -43,14 +43,14 @@ const I18N = {
     sharedSongs: 'Songs on more than one album',
     tArtist: n => `${n} Discography, Sideman Credits & Collaborators`,
     dArtist: (m, a, b, c, n) => `${m.name} (${m.inst}) discography: ${pl(a, 'album')} as leader, ${b} with groups, ${c} as sideman, and ${pl(n, 'musician')} played with, linked album by album.`,
-    tAlbum: (t, by, y) => `${t} (${by}, ${y}) – Personnel & Tracklist`,
-    dAlbum: (t, by, y, lb, ppl) => `${t} by ${by} (${y}, ${lb}). Personnel: ${ppl}. Tracklist and albums connected by the same players.`,
+    tAlbum: (t, by, y) => `${t} (${by}${y ? `, ${y}` : ''}) – Personnel & Tracklist`,
+    dAlbum: (t, by, y, lb, ppl) => `${t} by ${by} (${y ? `${y}, ` : ''}${lb}). Personnel: ${ppl}. Tracklist and albums connected by the same players.`,
     tSong: t => `${t} – Recordings & Musicians`, dSong: (t, n, l) => `"${t}" recorded on ${pl(n, 'album')}: ${l}. Follow the players to their other albums.`,
     tGroup: n => `${n} – Members & Albums`, dGroup: (n, m, r) => `${n}: ${pl(m, 'member')} with roles and tenure, and ${pl(r, 'album')} under the group name.`,
     instrument: 'Instrument', instruments: 'Instruments', otherInst: 'Other instruments', instNote: n => `${pl(n, 'musician')} · number = albums in DB`,
     tInst: n => `${n} – Jazz Musicians`, dInst: (n, c, names) => `${pl(c, 'jazz musician')} listed under ${n} in SessionMap: ${names}.`,
     albumOne: 'Album', yearWord: 'Year', labelWord: 'Label', years: 'Years', labels: 'Labels', otherYears: 'Other years', otherLabels: 'Other labels',
-    tYear: y => `Jazz Albums of ${y}`, dYear: (y, n, list) => `${pl(n, 'jazz album')} from ${y} in SessionMap: ${list}.`,
+    tYear: y => y ? `Jazz Albums of ${y}` : 'Jazz Albums with Unknown Release Year', dYear: (y, n, list) => `${pl(n, 'jazz album')} from ${y || 'an unknown year'} in SessionMap: ${list}.`,
     tLabel: l => `${l} – Jazz Albums on the Label`, dLabel: (l, n, list) => `${pl(n, 'jazz album')} on ${l} in SessionMap: ${list}.`,
     tIndex: 'Index of Musicians, Groups, Albums & Songs', dIndex: n => `Index of ${n} jazz musicians, their albums and songs.`,
     country: 'Country', countries: 'Countries', countryWord: 'Country', otherCountries: 'Other countries', countryNote: n => `${pl(n, 'musician')} · number = albums in DB`, ledAlbums: 'Albums led by these musicians',
@@ -183,14 +183,18 @@ const coverCredit = r => { const e = COVERS[r.id]; if (!coverKnown(r.id)) return
 const cover = (r, big) => { const h = hash(r.id); return `<span class="cov p${h % 7} v${(h >> 3) % 5}${big ? ' big' : ''}" data-r="${esc(r.id)}"><span class="ld">${esc(leaderNames(r))}</span><span class="t">${esc(r.title)}</span>${coverImg(r, big)}</span>`; };
 const pY = y => `year/${y}.html`, pL = l => `label/${slugify(l)}.html`, pC = c => `country/${slugify(cName(c))}.html`;
 // カードはジャケット（作品へのリンク）と、年・レーベルのリンクを分けて持つ（リンクの入れ子を避ける）
-const card = (r, note) => `<div class="cw"><a class="cwa" href="${href(pR(r.id))}">${cover(r)}</a><span class="cap">${ylink(r.year, `<b>${esc(r.year)}</b>`)} · ${llink(r.label)}${note ? `<br>${note}` : ''}</span></div>`;
+const card = (r, note) => `<div class="cw"><a class="cwa" href="${href(pR(r.id))}">${cover(r)}</a><span class="cap">${ylink(r.year, `<b>${esc(yr(r.year))}</b>`)} · ${llink(r.label)}${note ? `<br>${note}` : ''}</span></div>`;
 // 長い一覧は最初の数件だけ見せ、「Show all」で全部を開く（HTML には全件を書くので検索エンジンには全部見える）
 const more = n => `<button type="button" class="more" data-more>${esc(L('showAll', n))}</button>`;
 const clip = (cls, items, over) => items.length > over ? `<div class="${cls} clip">${items.join('')}</div>${more(items.length)}` : `<div class="${cls}">${items.join('')}</div>`;
 const covers = (list, note) => clip('covers', list.map(r => card(r, note && note(r))), 32);
 // ページ内の目次（見出しへジャンプ）
 const toc = secs => `<nav class="chips toc" aria-label="${esc(L('onPage'))}">${secs.filter(Boolean).map(([id, t, n]) => `<a href="#${id}" data-jump="${id}">${esc(t)}${n != null ? ` <small>${n.toLocaleString('en')}</small>` : ''}</a>`).join('')}</nav>`;
-const byYear = ids => ids.map(id => R[id]).sort((a, b) => a.year - b.year);
+// 年の並べ替え: 年が不明（0）の作品は最後に回す
+const yk = y => y || 1e4;
+// 年の表示: 不明（0）は「—」
+const yr = y => y ? String(y) : '—';
+const byYear = ids => ids.map(id => R[id]).sort((a, b) => yk(a.year) - yk(b.year));
 const stat = (n, k) => `<div><b>${n}</b>${esc(L(k))}</div>`;
 // 数字をクリックすると、同じページの該当セクションへ移動する（0件のときはリンクにしない）
 const jstat = (n, k, id) => n ? `<a href="#${id}" data-jump="${id}"><b>${n}</b>${esc(L(k))}</a>` : stat(n, k);
@@ -276,16 +280,16 @@ const flagImg = (c, cls = '') => `<img class="flagimg${cls ? ' ' + cls : ''}" sr
 const flags = cc => cc.length ? `<span class="flags">${cc.map(c => `<a class="flag" href="${esc(href(pC(c)))}" title="${esc(cName(c))}" aria-label="${esc(cName(c))}">${flagImg(c)}</a>`).join('')}</span>` : '';
 const COUNTRIES = [...new Set(Object.values(M).flatMap(m => m.cc))].sort((a, b) => cName(a).localeCompare(cName(b)));
 const playersFrom = c => Object.values(M).filter(m => m.cc.includes(c)).sort((a, b) => recsOf(b.id).length - recsOf(a.id).length || a.name.localeCompare(b.name));
-const recsLedFrom = c => Object.values(R).filter(r => r.lead.some(x => M[x] && M[x].cc.includes(c))).sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
+const recsLedFrom = c => Object.values(R).filter(r => r.lead.some(x => M[x] && M[x].cc.includes(c))).sort((a, b) => yk(a.year) - yk(b.year) || a.title.localeCompare(b.title));
 // 母語での表記（日本語など）。文字種から lang 属性を決める
 const nativeLang = s => /[\u3040-\u30ff\u3400-\u9fff]/.test(s) ? 'ja' : '';
 const native = s => s ? `<p class="native"${nativeLang(s) ? ` lang="${nativeLang(s)}"` : ''}>${esc(s)}</p>` : '';
 
 // 年別・レーベル別の一覧（アルバムの年・レーベルのリンク先）
-const YEARS = [...new Set(Object.values(R).map(r => r.year))].sort((a, b) => a - b);
+const YEARS = [...new Set(Object.values(R).map(r => r.year))].sort((a, b) => yk(a) - yk(b));
 const LABELS = [...new Set(Object.values(R).map(r => r.label))].sort((a, b) => a.localeCompare(b));
 const recsInYear = y => Object.values(R).filter(r => r.year === y).sort((a, b) => a.title.localeCompare(b.title));
-const recsOnLabel = l => Object.values(R).filter(r => r.label === l).sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
+const recsOnLabel = l => Object.values(R).filter(r => r.label === l).sort((a, b) => yk(a.year) - yk(b.year) || a.title.localeCompare(b.title));
 const ylink = (y, inner) => `<a href="${href(pY(y))}">${inner || esc(y)}</a>`;
 const llink = (l, inner) => `<a href="${href(pL(l))}">${inner || esc(l)}</a>`;
 const listBody = (where, h1, rs, statsHtml, note, otherTitle, chips) => `
@@ -304,8 +308,8 @@ const listBody = (where, h1, rs, statsHtml, note, otherTitle, chips) => `
   </div></section>`;
 const yearBody = y => {
   const rs = recsInYear(y);
-  return listBody(esc(L('yearWord')), String(y), rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
-    esc(L('otherYears')), YEARS.filter(x => x !== y).map(x => `<a href="${href(pY(x))}">${x} <small>${recsInYear(x).length}</small></a>`).join(''));
+  return listBody(esc(L('yearWord')), yr(y), rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
+    esc(L('otherYears')), YEARS.filter(x => x !== y).map(x => `<a href="${href(pY(x))}">${yr(x)} <small>${recsInYear(x).length}</small></a>`).join(''));
 };
 const countryBody = c => {
   const ps = playersFrom(c), rs = recsLedFrom(c), rows = ps.map(m => [m.id, recsOf(m.id).length]);
@@ -371,7 +375,7 @@ const trackList = r => {
 
 const albumBody = id => {
   const r = R[id], ids = new Set(r.people.map(p => p.id));
-  const rel2 = Object.values(R).filter(o => o.id !== id).map(o => [o, o.people.filter(p => ids.has(p.id)).length]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || a[0].year - b[0].year);
+  const rel2 = Object.values(R).filter(o => o.id !== id).map(o => [o, o.people.filter(p => ids.has(p.id)).length]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || yk(a[0].year) - yk(b[0].year));
   return `
   <section class="band"><div class="in rec">
     <div>${cover(r, true)}<p class="credit" data-credit="${esc(r.id)}"${coverKnown(r.id) ? ' data-fixed' : ''}>${coverCredit(r)}</p></div>
@@ -379,7 +383,7 @@ const albumBody = id => {
       <p class="where">${r.lead.map(nlink).join(' &amp; ')}${r.grp ? esc(L('groupCredit')) : ''}</p>
       <h1 class="disp">${esc(r.title)}</h1>
       ${native(r.native)}
-      <div class="facts"><span>${ylink(r.year, esc(L('year', r.year)))}</span><span>${llink(r.label)}</span><span>${esc(L('nPlayers', r.people.length))}</span></div>
+      <div class="facts"><span>${ylink(r.year, esc(L('year', yr(r.year))))}</span><span>${llink(r.label)}</span><span>${esc(L('nPlayers', r.people.length))}</span></div>
       <table>
         <thead><tr><th>${esc(L('thMusician'))}</th><th>${esc(L('thRole'))}</th><th class="num">${esc(L('thInDb'))}</th></tr></thead>
         <tbody>${r.people.map(p => `<tr><td>${mlink(p.id)}${r.lead.includes(p.id) ? `<span class="ldr">${esc(L('leader'))}</span>` : isMember(r.grp, p.id) ? `<span class="ldr mem">${esc(L('member'))}</span>` : ''}</td><td><span class="role">${esc(p.role)}</span></td><td class="num">${recsOf(p.id).length}</td></tr>`).join('')}</tbody>
@@ -416,7 +420,7 @@ const songBody = key => {
 
 const indexBody = () => {
   const ms = Object.values(M).sort((a, b) => a.name.localeCompare(b.name));
-  const rs = Object.values(R).sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
+  const rs = Object.values(R).sort((a, b) => yk(a.year) - yk(b.year) || a.title.localeCompare(b.title));
   const gs = Object.values(G).sort((a, b) => a.name.localeCompare(b.name));
   const ss = Object.values(S).filter(s => hasSongPage(s.key)).sort((a, b) => songRecs(b.key).length - songRecs(a.key).length || a.title.localeCompare(b.title));
   const item = (p, name, sub, id) => `<a href="${href(p)}"${id ? ` id="${id}"` : ''}><b>${esc(name)}</b><small>${esc(sub)}</small></a>`;
@@ -433,7 +437,7 @@ const indexBody = () => {
     ${az}${clip('list', msHtml, 40)}
   </div></section>
   <section class="band sec" id="ix-years"><div class="in"><h2 class="disp">${esc(L('years'))}</h2>
-    ${clip('list', YEARS.map(y => item(pY(y), String(y), L('worksShort', recsInYear(y).length))), 40)}
+    ${clip('list', YEARS.map(y => item(pY(y), yr(y), L('worksShort', recsInYear(y).length))), 40)}
   </div></section>
   <section class="band sec" id="ix-labels"><div class="in"><h2 class="disp">${esc(L('labels'))}</h2>
     ${clip('list', LABELS.map(l => item(pL(l), l, L('worksShort', recsOnLabel(l).length))), 40)}
@@ -451,7 +455,7 @@ const indexBody = () => {
     ${clip('list', ss.map(s => item(pS(s.key), s.title, L('worksShort', songRecs(s.key).length))), 40)}
   </div></section>
   <section class="band sec" id="ix-albums"><div class="in"><h2 class="disp">${esc(L('albums'))}</h2>
-    ${clip('list two', rs.map(r => item(pR(r.id), r.title, `${r.year} · ${leaderNames(r)}`)), 40)}
+    ${clip('list two', rs.map(r => item(pR(r.id), r.title, `${yr(r.year)} · ${leaderNames(r)}`)), 40)}
   </div></section>`;
 };
 
@@ -462,7 +466,7 @@ const ldArtist = id => ({'@context': 'https://schema.org', '@type': 'Person', na
 const ldGroup = id => ({'@context': 'https://schema.org', '@type': 'MusicGroup', name: G[id].name, url: abs(pG(id)),
   member: G[id].members.map(p => ({'@type': 'Person', name: M[p.id].name, url: abs(pA(p.id))})),
   album: G[id].recs.map(r => ({'@type': 'MusicAlbum', name: R[r].title, url: abs(pR(r))}))});
-const ldAlbum = id => { const r = R[id]; return {'@context': 'https://schema.org', '@type': 'MusicAlbum', name: r.title, ...(r.native ? {alternateName: r.native} : {}), url: abs(pR(id)), datePublished: String(r.year),
+const ldAlbum = id => { const r = R[id]; return {'@context': 'https://schema.org', '@type': 'MusicAlbum', name: r.title, ...(r.native ? {alternateName: r.native} : {}), url: abs(pR(id)), ...(r.year ? {datePublished: String(r.year)} : {}),
   byArtist: r.lead.map(who), contributor: r.people.filter(p => !r.lead.includes(p.id)).map(p => ({'@type': 'Person', name: M[p.id].name, url: abs(pA(p.id))})),
   numTracks: r.tracks.length, track: r.tracks.length ? {'@type': 'ItemList', numberOfItems: r.tracks.length, itemListElement: r.tracks.map(t => ({'@type': 'ListItem', position: t.no, item: {'@type': 'MusicRecording', name: t.title, duration: isoDur(t.sec)}}))} : undefined}; };
 const ldSong = key => ({'@context': 'https://schema.org', '@type': 'MusicComposition', name: S[key].title, url: abs(pS(key)),
@@ -555,11 +559,11 @@ const ctx = {M, G};
   }
   for (const y of YEARS) {
     cur = pY(y);
-    page({p: pY(y), title: L('tYear', y), desc: L('dYear', y, recsInYear(y).length, list3(recsInYear(y).map(r => `${r.title} (${leaderNames(r)})`))), label: String(y), body: yearBody(y)});
+    page({p: pY(y), title: L('tYear', y), desc: L('dYear', y, recsInYear(y).length, list3(recsInYear(y).map(r => `${r.title} (${leaderNames(r)})`))), label: yr(y), body: yearBody(y)});
   }
   for (const l of LABELS) {
     cur = pL(l);
-    page({p: pL(l), title: L('tLabel', l), desc: L('dLabel', l, recsOnLabel(l).length, list3(recsOnLabel(l).map(r => `${r.title} (${r.year})`))), label: l, body: labelBody(l)});
+    page({p: pL(l), title: L('tLabel', l), desc: L('dLabel', l, recsOnLabel(l).length, list3(recsOnLabel(l).map(r => `${r.title} (${yr(r.year)})`))), label: l, body: labelBody(l)});
   }
   for (const c of COUNTRIES) {
     cur = pC(c);
@@ -572,13 +576,13 @@ const ctx = {M, G};
   for (const key of Object.keys(S).filter(hasSongPage)) {
     cur = pS(key);
     const recs = byYear(songRecs(key));
-    page({p: pS(key), title: L('tSong', S[key].title), desc: L('dSong', S[key].title, recs.length, list3(recs.map(r => `${r.title} (${leaderNames(r)}, ${r.year})`))), label: '♪ ' + S[key].title, body: songBody(key), ld: ldSong(key)});
+    page({p: pS(key), title: L('tSong', S[key].title), desc: L('dSong', S[key].title, recs.length, list3(recs.map(r => `${r.title} (${leaderNames(r)}${r.year ? `, ${r.year}` : ''})`))), label: '♪ ' + S[key].title, body: songBody(key), ld: ldSong(key)});
   }
   // 検索用の索引（パスは言語ルートからの相対）
   const idx = [
     ...Object.values(M).map(m => ['a', pA(m.id), m.name, `${m.inst} · ${L('worksShort', recsOf(m.id).length)}`, m.native || '']),
     ...Object.values(G).map(g => ['g', pG(g.id), g.name, `${L('group')} · ${L('worksShort', g.recs.length)}`]),
-    ...Object.values(R).map(r => ['r', pR(r.id), r.title, `${r.year} · ${leaderNames(r)}`, r.native || '']),
+    ...Object.values(R).map(r => ['r', pR(r.id), r.title, `${yr(r.year)} · ${leaderNames(r)}`, r.native || '']),
     ...Object.keys(S).filter(hasSongPage).map(k => ['s', pS(k), '♪ ' + S[k].title, `${L('song')} · ${L('worksShort', songRecs(k).length)}`])
   ];
   fs.mkdirSync(path.join(OUT, 'assets'), {recursive: true});
