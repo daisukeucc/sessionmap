@@ -87,6 +87,45 @@
     return y;
   };
 
+  // スマホの名前の置き場所: 点の下 → 上 → 右 → 左 の順に試し、ほかの名前・点・図の端とぶつからない所を選ぶ。
+  // どこもぶつかるときは、重なりが一番小さい所。返すのは点からのずれ {dx, dy, anchor}
+  const labelSpots = (nodes, P, W, H) => {
+    const FS = 11, M = 4; // 名前の文字の大きさ（.nl.sm）と、名前どうしの最小のすき間（揺れる分も見込む）
+    const wOf = n => { let w = 0; try { w = n.t.getComputedTextLength(); } catch (e) {} return (w || n.t.textContent.length * 6.2) * 1.04; };
+    const box = (x, y, w, anchor) => { const l = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x; return {l: l - M, r: l + w + M, t: y - FS + 1 - M / 2, b: y + 3 + M / 2}; };
+    const hit = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+    const taken = [];
+    // 点（中心も含む）と中心の名前は先に場所を取っておく
+    nodes.forEach((n, j) => taken.push({l: P[j].x - n.r - 1, r: P[j].x + n.r + 1, t: P[j].y - n.r - 1, b: P[j].y + n.r + 1}));
+    const c0 = nodes[0], cw = (() => { let w = 0; try { w = c0.t.getComputedTextLength(); } catch (e) {} return w || c0.t.textContent.length * 10.5; })();
+    taken.push({l: P[0].x - cw / 2 - 10, r: P[0].x + cw / 2 + 10, t: P[0].y + c0.r + 18 - 20, b: P[0].y + c0.r + 18 + 8}); // 中心の名前は大きく、揺れもあるので広めに
+    const out = nodes.map(() => null);
+    // 上にある人から順に決める
+    const order = nodes.map((n, j) => j).filter(j => j).sort((a, b) => P[a].y - P[b].y);
+    for (const j of order) {
+      const n = nodes[j], w = wOf(n), r = n.r, x = P[j].x, y = P[j].y;
+      // 候補: 真下・真上・右・左を先に、続いて少し左右や上下にずらした位置（前にあるほど優先）
+      const spots = [{dx: 0, dy: r + 13, anchor: 'middle'}, {dx: 0, dy: -(r + 5), anchor: 'middle'}, {dx: r + 5, dy: 4, anchor: 'start'}, {dx: -(r + 5), dy: 4, anchor: 'end'}];
+      for (const k of [0.3, 0.5]) for (const sg of [1, -1]) { spots.push({dx: sg * w * k, dy: r + 13, anchor: 'middle'}, {dx: sg * w * k, dy: -(r + 5), anchor: 'middle'}); }
+      for (const ey of [-9, 9]) spots.push({dx: r + 5, dy: 4 + ey, anchor: 'start'}, {dx: -(r + 5), dy: 4 + ey, anchor: 'end'});
+      for (const ey of [11, 22, 33]) spots.push({dx: 0, dy: r + 13 + ey, anchor: 'middle'}, {dx: 0, dy: -(r + 5 + ey), anchor: 'middle'});
+      let best = null, bestCost = Infinity;
+      for (const s0 of spots) {
+        let s = s0, bx = box(x + s.dx, y + s.dy, w, s.anchor);
+        // 左右が図の端からはみ出すときは、先に内側へ寄せてから比べる
+        const sh = bx.l < 0 ? -bx.l : bx.r > W ? W - bx.r : 0;
+        if (sh) { s = {...s, dx: s.dx + sh}; bx = {...bx, l: bx.l + sh, r: bx.r + sh}; }
+        // 図の端からはみ出す分もぶつかりとして数える
+        const edge = Math.max(0, -bx.l) + Math.max(0, bx.r - W) + Math.max(0, -bx.t) + Math.max(0, bx.b - H);
+        const cost = taken.reduce((sum, t) => sum + hit(bx, t), 0) + edge * 40;
+        if (cost < bestCost) { best = {s, bx}; bestCost = cost; }
+        if (cost === 0) break;
+      }
+      out[j] = best.s; taken.push(best.bx);
+    }
+    return out;
+  };
+
   let softN = 0;
   const el = (tag, attrs, parent) => {
     const x = document.createElementNS(NS, tag);
@@ -188,6 +227,10 @@
       });
       // 中心の人は最後に置き直して一番上に描く（まわりの点や名前に隠れないように）
       NG.appendChild(nodes[0].a);
+      // スマホ: 名前は点の下が基本。ほかの名前や点とぶつかるときは、上・右・左のうち空いている所に置く
+      let LP = narrow ? labelSpots(nodes, P, W, H) : null;
+      // 文字（Web フォント）の読み込みが終わると名前の幅が変わるので、そのとき測り直す
+      if (narrow && document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (svg.contains(nodes[0].a)) LP = labelSpots(nodes, P, W, H); });
       cap.textContent = capText();
 
       // 位置を置く（中心が移ったときは、前の位置から動かす）
@@ -205,8 +248,9 @@
           n.ci.setAttribute('cx', p.x.toFixed(1)); n.ci.setAttribute('cy', p.y.toFixed(1));
           for (const rg of n.rings) { rg.setAttribute('cx', p.x.toFixed(1)); rg.setAttribute('cy', p.y.toFixed(1)); }
           if (j === 0) { n.t.setAttribute('x', p.x.toFixed(1)); n.t.setAttribute('y', (p.y + n.r + 18).toFixed(1)); n.t.setAttribute('text-anchor', 'middle'); }
-          else if (narrow) { // スマホでは名前を点の下に置く（左右に余白を取れないため）
-            n.t.setAttribute('x', p.x.toFixed(1)); n.t.setAttribute('y', (p.y + n.r + 13).toFixed(1)); n.t.setAttribute('text-anchor', 'middle');
+          else if (narrow) { // スマホでは名前を点の下に置く（ぶつかるときは labelSpots が選んだ場所）
+            const s = LP[j];
+            n.t.setAttribute('x', (p.x + s.dx).toFixed(1)); n.t.setAttribute('y', (p.y + s.dy).toFixed(1)); n.t.setAttribute('text-anchor', s.anchor);
           } else {
             const left = P[j].x < W / 2;
             n.t.setAttribute('x', (p.x + (left ? -(n.r + 6) : n.r + 6)).toFixed(1));
