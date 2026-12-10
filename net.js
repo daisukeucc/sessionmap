@@ -186,6 +186,8 @@
         if (tag && !toPage && !toTop) a.addEventListener('click', ev => { ev.preventDefault(); recenter(gi); });
         return {a, ci, t, r, i, gi, rings};
       });
+      // 中心の人は最後に置き直して一番上に描く（まわりの点や名前に隠れないように）
+      NG.appendChild(nodes[0].a);
       cap.textContent = capText();
 
       // 位置を置く（中心が移ったときは、前の位置から動かす）
