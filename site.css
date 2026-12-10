@@ -29,3 +29,5 @@ a.lang{display:inline-flex;align-items:center;text-decoration:none}
 /* 右下の「一番上へ」 */
 .totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:4;width:48px;height:48px;border-radius:50%;border:0;background:var(--mus);color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .totop[hidden]{display:none}
+/* スマホ: 共演マップの下の説明文と色の凡例の行間を少し広げる */
+@media (max-width:640px){.netcap{line-height:1.9}.netkey{gap:10px 16px;margin-top:10px}}
