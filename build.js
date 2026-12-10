@@ -485,6 +485,10 @@ const shell = ({p, title, desc, body, label, ld, home = false, lead, net = false
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google" content="notranslate">
+<link rel="icon" href="${rel('favicon.svg')}" type="image/svg+xml">
+<link rel="icon" href="${rel('favicon-32.png')}" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="${rel('apple-touch-icon.png')}">
+<meta name="theme-color" content="#1c1d21">
 <title>${esc(title)}${home ? '' : ' | SessionMap'}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(abs(p))}">
@@ -596,6 +600,8 @@ const css = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').match(/<
 fs.writeFileSync(path.join(OUT, 'assets', 'style.css'), css + fs.readFileSync(path.join(__dirname, 'site.css'), 'utf8'));
 fs.copyFileSync(path.join(__dirname, 'covers.js'), path.join(OUT, 'assets', 'covers.js'));
 fs.copyFileSync(path.join(__dirname, 'app.js'), path.join(OUT, 'assets', 'app.js'));
+// タブ・ホーム画面のアイコン（icons/icon.svg が元。PNG は icon.svg から書き出したもの。favicon.ico は 32px の PNG をそのまま使う）
+for (const [from, to] of [['icon.svg', 'favicon.svg'], ['favicon-32.png', 'favicon-32.png'], ['favicon-32.png', 'favicon.ico'], ['apple-touch-icon.png', 'apple-touch-icon.png']]) fs.copyFileSync(path.join(__dirname, 'icons', from), path.join(OUT, to));
 fs.copyFileSync(path.join(__dirname, 'net.js'), path.join(OUT, 'assets', 'net.js'));
 // パスは言語ルートからの相対（app.js が root を付ける）
 fs.writeFileSync(path.join(OUT, 'assets', 'graph.js'), `window.GRAPH=${JSON.stringify(GRAPH)};\n`);
