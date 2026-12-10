@@ -27,7 +27,7 @@ const I18N = {
     search: 'Search musicians, albums, songs', searchLabel: 'Search', index: 'Index', switchTo: '日本語', switchLabel: '日本語', trail: 'Your path',
     footer: 'Data: hand-entered entries plus personnel and tracklists from MusicBrainz (CC0). Click any name, album or song to follow album → players → their albums, and on.',
     // TOPページの検索結果向け説明文（meta description）にだけ使う
-    intro: 'A jazz discography you browse by following links between albums, musicians, groups and songs. Start with Miles Davis.',
+    intro: 'A jazz discography you browse by following links between albums, musicians, groups and songs.',
     inst: 'Instruments', leadWorks: 'As leader', groupWorks: 'With groups', sideWorks: 'As sideman', coPlayers: 'Played with', memberOf: 'Groups',
     nAlbums: n => pl(n, 'album'), asMember: 'as a member', noLead: 'No albums as leader in the database yet.', noSide: 'No sideman appearances in the database yet.',
     coNote: n => `${pl(n, 'musician')} · number = albums together`, worksN: n => pl(n, 'album'),
