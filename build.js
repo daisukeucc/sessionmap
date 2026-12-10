@@ -195,7 +195,7 @@ const shopLinks = r => {
   const q = encodeURIComponent(`${leaderNames(r)} ${r.title}`);
   // 試聴できる Apple Music は「Listen」の段に目立つボタンで、販売サイトは「Buy」の段に並べる
   const a = ([k, name, g, u]) => `<a href="${esc(k === 'apple' && COVERS[r.id]?.k === 'it' ? COVERS[r.id].l.replace('/us/', g === 'jp' ? '/jp/' : '/us/') : u(q))}" data-shop="${k}" data-region="${g}" data-r="${esc(r.id)}"${k === 'apple' ? ' class="play"' : ''} target="_blank" rel="noopener nofollow"${g === 'jp' ? ' hidden' : ''}>${k === 'apple' ? '<svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path d="M0 0v12l10-6z" fill="currentColor"/></svg>' : ''}${k === 'apple' ? `<b>${esc(name)}</b>` : esc(name)}</a>`;
-  return `<div class="shop"><div class="shrow"><span>${esc(L('listen'))}</span><div class="btns">${SHOPS.filter(x => x[0] === 'apple').map(a).join('')}</div></div><div class="shrow"><span>${esc(L('buy'))}</span><div class="btns">${SHOPS.filter(x => x[0] !== 'apple').map(a).join('')}</div></div></div>`;
+  return `<div class="shop"><div class="btns" role="group" aria-label="${esc(L('listen'))}">${SHOPS.filter(x => x[0] === 'apple').map(a).join('')}</div><div class="btns" role="group" aria-label="${esc(L('buy'))}">${SHOPS.filter(x => x[0] !== 'apple').map(a).join('')}</div></div>`;
 };
 
 const mlink = id => `<a href="${href(pA(id))}">${esc(M[id].name)}</a>`;
