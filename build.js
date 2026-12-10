@@ -150,7 +150,10 @@ const FAMOUS = [
   // 管楽器
   'Joe Henderson', 'Woody Shaw', 'Pharoah Sanders', 'Archie Shepp', 'Donald Byrd', 'Stanley Turrentine', 'Rahsaan Roland Kirk', 'Charles Lloyd', 'Bennie Maupin', 'Dewey Redman', 'Gato Barbieri', 'Randy Brecker', 'Joe Farrell', 'Gary Bartz',
   // ヴィブラフォン・フルート
-  'Bobby Hutcherson', 'Hubert Laws'
+  'Bobby Hutcherson', 'Hubert Laws',
+  // 作品の少ない人を外した分の補充（1965〜75年ごろに活躍した人を中心に、各パートから）
+  'Michael Brecker', 'Don Cherry', 'Yusef Lateef', 'George Coleman', 'Nat Adderley', 'Curtis Fuller', 'Blue Mitchell',
+  'Jim Hall', 'Pat Metheny', 'Tommy Flanagan', 'Jaco Pastorius', 'Paul Chambers', 'Niels-Henning Ørsted Pedersen', 'Jimmy Cobb', 'Billy Hart'
 ];
 // 同じ名前の人が複数いるときは、作品の多いほう
 const byName = new Map();
