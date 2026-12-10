@@ -39,7 +39,7 @@ const I18N = {
     trackNo: (nos, k) => `track ${nos}${k > 1 ? ` (${k} takes)` : ''}`, playedThis: 'Musicians who recorded it', playedNote: 'number = albums',
     buy: 'Buy / listen', groupCredit: ' (group album)', year: y => `${y}`, nPlayers: n => pl(n, 'musician'), leader: 'Leader', member: 'Member',
     related: 'Connected by personnel', relatedSub: n => `${pl(n, 'album')} · most shared players first`, sharedPlayers: n => pl(n, 'shared player'), noRelated: 'No connected albums yet.',
-    musicians: 'Musicians', groups: 'Groups', connected: n => `connected to ${n}`, stepsShort: d => pl(d, 'step'), worksShort: n => pl(n, 'album'), peopleShort: n => pl(n, 'member'),
+    musicians: 'Musicians', groups: 'Groups', worksShort: n => pl(n, 'album'), peopleShort: n => pl(n, 'member'),
     sharedSongs: 'Songs on more than one album',
     tArtist: n => `${n} Discography, Sideman Credits & Collaborators`,
     dArtist: (m, a, b, c, n) => `${m.name} (${m.inst}) discography: ${pl(a, 'album')} as leader, ${b} with groups, ${c} as sideman, and ${pl(n, 'musician')} played with, linked album by album.`,
@@ -422,7 +422,7 @@ const indexBody = () => {
   const item = (p, name, sub, id) => `<a href="${href(p)}"${id ? ` id="${id}"` : ''}><b>${esc(name)}</b><small>${esc(sub)}</small></a>`;
   const ini = n => { const c = n.normalize('NFD').replace(/[^A-Za-z0-9]/g, '')[0]; return c && /[A-Za-z]/.test(c) ? c.toUpperCase() : '#'; };
   const seen = new Set(), firstOf = m => { const c = ini(m.name); if (seen.has(c)) return ''; seen.add(c); return `m-${c === '#' ? 'num' : c}`; };
-  const msHtml = ms.map(m => item(pA(m.id), m.name, `${m.id in dist ? L('stepsShort', dist[m.id]) : '—'} · ${L('worksShort', recsOf(m.id).length)}`, firstOf(m)));
+  const msHtml = ms.map(m => item(pA(m.id), m.name, L('worksShort', recsOf(m.id).length), firstOf(m)));
   const az = `<nav class="az" aria-label="A–Z">${[...seen].sort((x, y) => (x === "#") - (y === "#") || x.localeCompare(y)).map(c => `<a href="#m-${c === '#' ? 'num' : c}" data-jump="m-${c === '#' ? 'num' : c}">${c}</a>`).join('')}</nav>`;
   return `
   <section class="band top"><div class="in"><h1 class="disp">${esc(L('index'))}</h1>
