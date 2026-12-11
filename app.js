@@ -39,7 +39,7 @@ if (tr) {
 
 // ---- 販売リンク: ブラウザが日本語設定なら日本のお店に切り替える ----
 const JP = (navigator.languages || [navigator.language || '']).some(x => /^ja\b/i.test(x));
-if (JP) document.querySelectorAll('.shop a[data-region]').forEach(a => { if (a.dataset.region !== 'all') a.hidden = a.dataset.region !== 'jp'; });
+if (JP) document.querySelectorAll('.shop a[data-region], .vinyl a[data-region]').forEach(a => { if (a.dataset.region !== 'all') a.hidden = a.dataset.region !== 'jp'; });
 
 // ---- Wikipedia: ブラウザの言語設定に合う版の記事へ差し替える（その言語の記事が無ければ英語版のまま）----
 const WLANGS = (() => {

@@ -75,3 +75,24 @@ footer p+p{margin-top:8px}
 footer a{color:inherit;text-decoration:underline}
 /* 一番下までスクロールしても「↑」ボタンがフッターの文字に重ならないよう、下に余白 */
 footer .in{padding-bottom:64px}
+/* アルバムのページの「On vinyl」: 年・レーベルと品番（注記）・国 の行 */
+.vinyl{display:block}
+.vinyl li,.vinyl>a{list-style:none}
+.vinyl>*{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.vinyl .vy{font:800 15px Archivo,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums;text-decoration:none}
+.vinyl .vy:hover{color:var(--ink);text-decoration:underline}
+.vinyl .vl{min-width:0;overflow-wrap:anywhere}
+.vinyl .vl small{color:var(--mute);font-size:13px;margin-left:4px}
+.vinyl .vl em{display:block;font-style:normal;color:var(--mute);font-size:13px;margin-top:2px}
+.vinyl .vc{color:var(--mute);font-size:13px;letter-spacing:.04em}
+.vtag{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:700;line-height:1.5;vertical-align:1px;border:1px solid var(--line);color:var(--mute)}
+.vtag.new{border-color:var(--mus);color:var(--mus)}
+.vsrc{margin:10px 0 0;color:var(--mute);font-size:12px}
+/* On vinyl の行の右端: 国と、Buy（最近の再発盤）・Discogs のリンク */
+.vinyl .vc{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.vinyl .vlinks{display:flex;gap:6px}
+.vinyl .vlinks a{font-size:12px;font-weight:700;letter-spacing:0;color:var(--ink);text-decoration:none;padding:3px 9px;border:1px solid var(--line);border-radius:12px}
+.vinyl .vlinks a:hover{border-color:var(--ink)}
+.vinyl .vlinks a.vbuy{background:var(--mus);border-color:var(--mus);color:#111}
+.vinyl .vlinks a[hidden]{display:none}
+@media (max-width:640px){.vinyl>*{grid-template-columns:3.2em minmax(0,1fr);row-gap:6px}.vinyl .vc{grid-column:2;justify-content:space-between}}

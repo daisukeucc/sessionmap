@@ -27,6 +27,7 @@ const I18N = {
     search: 'Search musicians, albums, songs', searchLabel: 'Search', index: 'Index', showAll: n => `Show all ${n.toLocaleString('en')}`, onPage: 'On this page', switchTo: '日本語', switchLabel: '日本語', trail: 'Your path',
     rights: 'Album cover images are shown from Apple and the Cover Art Archive; all rights belong to their respective owners. SessionMap is not affiliated with any artist or label.',
     contact: 'Contact', contactFor: 'questions, feedback, corrections or removal requests',
+    vinyl: 'On vinyl', vinylSub: n => `${pl(n, 'vinyl edition')}, original and reissues`, vinylOrig: 'Original', vinylNew: 'Recent', vinylSrc: 'Vinyl editions from MusicBrainz', vinylBuy: 'Buy', vinylDiscogs: 'Discogs',
     footer: 'Data: hand-entered entries plus personnel and tracklists from MusicBrainz (CC0). Click any name, album or song to follow album → players → their albums, and on.',
     // TOPページの検索結果向け説明文（meta description）にだけ使う
     intro: 'A jazz discography you browse by following links between albums, musicians, groups and songs.',
@@ -216,6 +217,8 @@ const mlink = id => `<a href="${href(pA(id))}">${esc(M[id].name)}</a>`;
 const glink = id => `<a href="${href(pG(id))}">${esc(G[id].name)}</a>`;
 const nlink = id => G[id] ? glink(id) : M[id] ? mlink(id) : esc(id);
 // 前もって調べたジャケット画像（mb/covers.json、tools/covers.js が作る）。画像そのものは置かず、配信元の URL を埋め込む
+// レコード（アナログ盤）の発売の一覧（tools/vinyl.js が作る）。作品 ID → {at, v: [[発売日, 国, レーベル, 品番, 注記, 盤の MBID, バーコード], ...]}
+const VINYL = fs.existsSync(path.join(__dirname, 'mb', 'vinyl.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'mb', 'vinyl.json'), 'utf8')) : {};
 const COVERS = fs.existsSync(path.join(__dirname, 'mb', 'covers.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'mb', 'covers.json'), 'utf8')) : {};
 const coverHit = id => COVERS[id] && COVERS[id].k !== 'none' ? COVERS[id] : null;
 // 「見つからない」は 90 日たったら調べ直す（ブラウザ側と tools/covers.js の対象に戻す）
@@ -406,6 +409,27 @@ const groupBody = id => {
   </div></section>`;
 };
 
+// アルバムのページの「On vinyl」: 初出盤と再発盤を古い順に。最初の盤が録音年の翌年までなら「Original」、ここ 5 年の盤は「Recent」
+// どの盤にも Discogs（品番で検索。中古の出品にもたどり着ける）、Recent の盤には Buy（Amazon をバーコードか品番で検索。日本語のブラウザなら Amazon.co.jp）のリンク
+// 雑誌の付録として出たレコード（お店では買えない）には Buy を付けない
+const PARTWORK = /Jazz на виниле|Jazz (at|@) 33/i;
+const vinylList = r => {
+  const v = (VINYL[r.id] || {}).v || [];
+  if (!v.length) return '';
+  const now = new Date().getFullYear();
+  const items = v.map(([date, cc, label, cat, note, mbid, bc], i) => {
+    const y = +date.slice(0, 4);
+    const dq = encodeURIComponent(cat ? `${label} ${cat}` : `${leaderNames(r)} ${r.title}`), bq = encodeURIComponent(bc || (cat ? `${label} ${cat}` : `${leaderNames(r)} ${r.title} vinyl`));
+    const links = `<span class="vlinks">${y >= now - 5 && !PARTWORK.test(note) ? `<a class="vbuy" data-region="intl" href="https://www.amazon.com/s?k=${bq}&i=popular" target="_blank" rel="noopener nofollow">${esc(L('vinylBuy'))}</a><a class="vbuy" data-region="jp" href="https://www.amazon.co.jp/s?k=${bq}&i=popular" target="_blank" rel="noopener nofollow" hidden>${esc(L('vinylBuy'))}</a>` : ''}<a href="https://www.discogs.com/search/?q=${dq}&type=release&format_exact=Vinyl" target="_blank" rel="noopener nofollow">${esc(L('vinylDiscogs'))}</a></span>`;
+    const tag = i === 0 && y && r.year && y <= r.year + 1 ? `<span class="vtag">${esc(L('vinylOrig'))}</span>` : y >= now - 5 ? `<span class="vtag new">${esc(L('vinylNew'))}</span>` : '';
+    return `<li><a class="vy" href="https://musicbrainz.org/release/${esc(mbid)}" target="_blank" rel="noopener nofollow">${esc(date ? date.slice(0, 4) : '—')}</a><span class="vl"><b>${esc(label || '—')}</b>${cat ? ` <small>${esc(cat)}</small>` : ''}${tag}${note ? `<em>${esc(note)}</em>` : ''}</span><span class="vc"><span${cc ? ` title="${esc(cName(cc))}"` : ''}>${esc(cc)}</span>${links}</span></li>`;
+  });
+  return `<section class="band sec"><div class="in">
+    <h2 class="disp">${esc(L('vinyl'))} <small>${esc(L('vinylSub', v.length))}</small></h2>
+    ${clip('vinyl', items, 30)}
+    <p class="vsrc">${esc(L('vinylSrc'))}</p>
+  </div></section>`;
+};
 const trackList = r => {
   if (!r.tracks.length) return '';
   const shared = r.tracks.filter(t => hasSongPage(t.key)).length;
@@ -438,6 +462,7 @@ const albumBody = id => {
     </div>
   </div></section>
   ${trackList(r)}
+  ${vinylList(r)}
   <section class="band sec"><div class="in">
     <h2 class="disp">${esc(L('related'))} <small>${esc(L('relatedSub', rel2.length))}</small></h2>
     ${rel2.length ? covers(rel2.map(x => x[0]), o => esc(L('sharedPlayers', rel2.find(x => x[0] === o)[1]))) : `<p class="empty">${esc(L('noRelated'))}</p>`}

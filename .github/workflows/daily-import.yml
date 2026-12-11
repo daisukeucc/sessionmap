@@ -2,6 +2,7 @@
 # - 取り込む人: mb/queue.txt の先頭から。空なら登場の多い人を自動で選ぶ（tools/mbimport.js daily）
 # - 応答キャッシュ（mb/cache）は Actions のキャッシュに保存して次回に使う。初回はキャッシュが空なので、
 #   作り直しに数日かかる（その間は時間切れで公開せず、キャッシュだけ貯める）
+# - アルバムごとのレコードの盤（初出・再発）も集めて mb/vinyl.json に足す（tools/vinyl.js。1回25分まで）
 # - ジャケット画像の場所も前もって調べて mb/covers.json に足す（tools/covers.js。1回40分まで）
 # - 手動実行: GitHub の Actions タブ → Daily import → Run workflow
 name: Daily import
@@ -44,7 +45,14 @@ jobs:
         id: import
         env:
           MB_CONTACT: https://github.com/${{ github.repository }}
-        run: node tools/mbimport.js daily --albums "${{ inputs.albums || '60' }}" --minutes 260
+        run: node tools/mbimport.js daily --albums "${{ inputs.albums || '60' }}" --minutes 235
+
+      - name: Find vinyl editions
+        continue-on-error: true
+        env:
+          MB_CONTACT: https://github.com/${{ github.repository }}
+        # アルバムごとのレコードの盤（初出・再発）を mb/vinyl.json に。新しいアルバムを先に、60日たったものは取り直す（1回25分まで）
+        run: node tools/vinyl.js --minutes 25 --max 400 --refresh-days 60
 
       - name: Find cover art
         continue-on-error: true
@@ -61,7 +69,7 @@ jobs:
 
       - name: Commit and push
         run: |
-          git add data.mb.js mb/covers.json mb/albums.json mb/ids.json mb/done.json mb/queue.txt flags
+          git add data.mb.js mb/vinyl.json mb/covers.json mb/albums.json mb/ids.json mb/done.json mb/queue.txt flags
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
