@@ -83,7 +83,7 @@ node tools/discogs.js   # 最新のダンプをダウンロードしながら読
 
 ## 毎日の自動取り込み
 
-`.github/workflows/daily-import.yml` が毎日 3:00（日本時間）に `node tools/mbimport.js daily` を実行し、`node build.js` と検査に通ったら `main` に push する（Cloudflare が自動で公開し直す）。
+`.github/workflows/daily-import.yml` が毎日4回（日本時間 0:17・6:17・12:17・18:17）`node tools/mbimport.js daily` を実行し、`node build.js` と検査に通ったら `main` に push する（Cloudflare が自動で公開し直す）。
 
 - 1回あたり60作まで（手動実行では作品数を変えられる）。`mb/queue.txt` に書いたものを上から扱い、空になったら登場回数の多い人（リーダー作10作未満）を自動で選ぶ。扱った人は `mb/done.json` に記録して二度選ばない
 - `mb/queue.txt` の書き方: 人のリーダー作は `<MBID>\t<名前>`、参加作は `sideman <MBID>\t<名前>`、レーベルは `label <MBID>\t<名前>\t<年の範囲>`（全部入るまで毎日続き、終わった行は消える）
