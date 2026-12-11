@@ -69,7 +69,17 @@ node build.js
 - 1行: 年（MusicBrainz の盤のページへ）・レーベルと品番・注記・国。最初の盤が録音の翌年までなら Original、ここ5年の盤は Recent
 - リンク: Discogs（品番で検索）はすべての盤、Buy（Amazon をバーコードか品番で検索）は Recent の盤だけ。雑誌の付録（`PARTWORK`）には Buy を付けない
 - 手入力の作品は MusicBrainz の ID が無いので対象外。毎日の自動取り込みでも1回25分まで集める
-- 毎日の自動取り込みでも、新しい作品の分を調べる（1回40分まで）
+
+MusicBrainz には最近の再発盤があまり登録されていないので、Discogs の毎月のデータダンプ（CC0、https://data.discogs.com/ ）で補う（`tools/discogs.js` → `mb/discogs.json`。API もトークンも使わない）。
+
+```bash
+node tools/discogs.js   # 最新のダンプをダウンロードしながら読む（releases は約10GB、1時間ほど）
+```
+
+- 作品（master）を、ジャンル Jazz・主なアーティスト名・タイトル・年（3年以内）でアルバムに対応づける。手入力の作品も対象
+- 表示するのは、MusicBrainz と同じ年・品番の盤を除いた残りのうち、ここ5年の盤・（MusicBrainz に無ければ）初出の頃の盤・（MusicBrainz に1枚も無く40枚以下なら）全部。非公式盤は除く
+- Discogs の盤は年とリンクから Discogs の盤のページへ。出典に「data provided by Discogs」
+- GitHub Actions の Discogs monthly が毎月6日に集め直す
 
 ## 毎日の自動取り込み
 

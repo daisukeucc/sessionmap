@@ -1,0 +1,46 @@
+# 毎月1回、Discogs のデータダンプ（https://data.discogs.com/ 、CC0。毎月初めに公開）から
+# アルバムごとのレコード盤を集め直して mb/discogs.json を更新し、検査に通ったら main に push する
+# - releases のダンプは約 10GB。保存せずにダウンロードしながら読む（tools/discogs.js）
+# - 手動実行: GitHub の Actions タブ → Discogs monthly → Run workflow
+name: Discogs monthly
+
+on:
+  schedule:
+    - cron: '41 3 6 * *' # 毎月6日 12:41（日本時間）。ダンプの公開を待ってから
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: discogs-monthly
+  cancel-in-progress: false
+
+jobs:
+  discogs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+
+      - name: Read Discogs dump
+        run: node tools/discogs.js
+
+      - name: Build and check
+        run: |
+          node build.js
+          node tools/checksite.js dist
+
+      - name: Commit and push
+        run: |
+          git add mb/discogs.json
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Discogs のダンプからレコード盤を更新（$(node -e "console.log(require('./mb/discogs.json').month)")）"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
