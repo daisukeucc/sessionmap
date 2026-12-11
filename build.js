@@ -26,6 +26,7 @@ const I18N = {
   en: {
     search: 'Search musicians, albums, songs', searchLabel: 'Search', index: 'Index', showAll: n => `Show all ${n.toLocaleString('en')}`, onPage: 'On this page', switchTo: '日本語', switchLabel: '日本語', trail: 'Your path',
     rights: 'Album cover images are shown from Apple and the Cover Art Archive; all rights belong to their respective owners. SessionMap is not affiliated with any artist or label.',
+    contact: 'Contact', contactFor: 'questions, feedback, corrections or removal requests',
     footer: 'Data: hand-entered entries plus personnel and tracklists from MusicBrainz (CC0). Click any name, album or song to follow album → players → their albums, and on.',
     // TOPページの検索結果向け説明文（meta description）にだけ使う
     intro: 'A jazz discography you browse by following links between albums, musicians, groups and songs.',
@@ -219,6 +220,9 @@ const COVERS = fs.existsSync(path.join(__dirname, 'mb', 'covers.json')) ? JSON.p
 const coverHit = id => COVERS[id] && COVERS[id].k !== 'none' ? COVERS[id] : null;
 // 「見つからない」は 90 日たったら調べ直す（ブラウザ側と tools/covers.js の対象に戻す）
 const coverKnown = id => COVERS[id] && (COVERS[id].k !== 'none' || Date.now() - Date.parse(COVERS[id].t) < 90 * 864e5);
+// 連絡先のメールアドレス。業者のプログラムに集められにくいよう、HTML には分けて書き、画面では app.js がリンクに組み立てる（JavaScript が動かないときは「[at]」表記のまま）
+const MAIL = ['sessionmapnet', 'gmail.com'];
+const mailHtml = `<span class="mail" data-u="${MAIL[0]}" data-d="${MAIL[1]}">${MAIL[0]} [at] ${MAIL[1]}</span>`;
 const coverImg = (r, big) => { const e = coverHit(r.id); return e ? `<img src="${esc(Covers.src(e, big))}" alt=""${big ? '' : ' loading="lazy"'} decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="this.remove()">` : ''; };
 const coverCredit = r => { const e = COVERS[r.id]; if (!coverKnown(r.id)) return '';
   return e.k === 'none' ? esc(L('coverNone')) : `${esc(L('coverFrom'))}<a href="${esc(e.k === 'it' ? e.l : 'https://musicbrainz.org/release-group/' + e.id)}" target="_blank" rel="noopener">${e.k === 'it' ? 'Apple Music' : 'Cover Art Archive'}</a>`; };
@@ -562,7 +566,7 @@ ${json}
   </div>
 </header>
 <main>${body}</main>
-<footer class="band sec"><div class="in"><p>${esc(L('footer'))}</p><p class="rights">${esc(L('rights'))}</p></div></footer>
+<footer class="band sec"><div class="in"><p>${esc(L('footer'))}</p><p class="rights">${esc(L('rights'))}</p><p class="contact"><b>${esc(L('contact'))}:</b> ${mailHtml} — ${esc(L('contactFor'))}</p></div></footer>
 <script src="${asset('covers.js')}"></script>
 <script src="${asset('covers-meta.js')}"></script>
 <script src="${asset('search.js')}"></script>

@@ -268,3 +268,9 @@ if (C) {
   run();
 }
 }
+
+// ---- 連絡先: 分けて書いたメールアドレスを、画面ではクリックできるリンクに組み立てる ----
+for (const s of document.querySelectorAll('.mail[data-u]')) {
+  const m = s.dataset.u + '@' + s.dataset.d, a = document.createElement('a');
+  a.href = 'mailto:' + m; a.textContent = m; s.replaceWith(a);
+}
