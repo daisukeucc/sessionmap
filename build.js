@@ -160,12 +160,12 @@ const FAMOUS = [
 const byName = new Map();
 for (const m of Object.values(M)) { const o = byName.get(m.name); if (!o || recsOf(m.id).length > recsOf(o).length) byName.set(m.name, m.id); }
 // ホームを開いたら、画面を描く前（<head> の先頭）に候補からランダムに 1 人選んでそのページへ移る。
-// 開くたびに選び直す（直前に出した人は避ける）。Miles Davis が選ばれたときはそのまま（ホーム自体が Miles Davis のページ）
+// 開くたびに選び直す（直前に出した人は避ける）。検索エンジンのロボットには移動しない（ホームを Miles Davis のページとして登録してもらうため）。Miles Davis が選ばれたときはそのまま（ホーム自体が Miles Davis のページ）
 const homeGo = () => `<script>(function(){var pool=${JSON.stringify(POOL.map(pA))},top=${JSON.stringify(pA(ROOT))},last=null;
 try{last=localStorage.getItem('lastHome2');}catch(e){}
 var c=pool.length>1?pool.filter(function(x){return x!==last;}):pool,pick=c[Math.floor(Math.random()*c.length)];
 try{localStorage.setItem('lastHome2',pick);}catch(e){}
-if(pick&&pick!==top){document.documentElement.style.visibility='hidden';location.replace(pick);}})();</script>
+if(pick&&pick!==top&&!/bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(navigator.userAgent)){document.documentElement.style.visibility='hidden';location.replace(pick);}})();</script>
 `;
 // 作品が少ない人は外す: リーダー（グループ含む）作かサイドマン参加のどちらかが 10 作以上ある人だけ
 const POOL = FAMOUS.map(n => byName.get(n)).filter(id => id && GIX.has(id) && GRAPH.a[GIX.get(id)].length >= 22 && (M[id].lead.length + M[id].grp.length >= 10 || M[id].side.length >= 10)).sort();
@@ -662,9 +662,9 @@ for (const r of Object.values(R)) if (!coverKnown(r.id)) meta[r.id] = {t: r.titl
 fs.writeFileSync(path.join(OUT, 'assets', 'covers-meta.js'), `window.COVER_META=${JSON.stringify(meta)};\n`);
 
 // sitemap.xml / robots.txt
-const today = new Date().toLocaleDateString('sv');
 const uniqPaths = [...new Set(written)];
-const urls = uniqPaths.map(p => `  <url><loc>${esc(abs(p))}</loc><lastmod>${today}</lastmod></url>`);
+// 更新日（lastmod）は書かない。ビルドのたびに全ページが「今日」になり、あてにならない日付だと Google に判断されるため
+const urls = uniqPaths.map(p => `  <url><loc>${esc(abs(p))}</loc></url>`);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 
