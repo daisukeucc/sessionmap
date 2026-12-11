@@ -67,7 +67,7 @@ node build.js
 ```
 
 - 1行: 年（MusicBrainz の盤のページへ）・レーベルと品番・注記・国。最初の盤が録音の翌年までなら Original、ここ5年の盤は Recent
-- リンク: Discogs（品番で検索）はすべての盤、Buy（Amazon をバーコードか品番で検索）は Recent の盤だけ。雑誌の付録（`PARTWORK`）には Buy を付けない
+- リンク: Discogs（品番で検索）はすべての盤、Buy（Amazon の CD・レコードをアーティスト名とタイトルで検索）は Recent の盤だけ。雑誌の付録（`PARTWORK`）には Buy を付けない
 - 手入力の作品は MusicBrainz の ID が無いので対象外。毎日の自動取り込みでも1回25分まで集める
 
 MusicBrainz には最近の再発盤があまり登録されていないので、Discogs の毎月のデータダンプ（CC0、https://data.discogs.com/ ）で補う（`tools/discogs.js` → `mb/discogs.json`。API もトークンも使わない）。

@@ -412,7 +412,7 @@ const groupBody = id => {
 };
 
 // アルバムのページの「On vinyl」: 初出盤と再発盤を古い順に。最初の盤が録音年の翌年までなら「Original」、ここ 5 年の盤は「Recent」
-// どの盤にも Discogs（品番で検索。中古の出品にもたどり着ける）、Recent の盤には Buy（Amazon をバーコードか品番で検索。日本語のブラウザなら Amazon.co.jp）のリンク
+// どの盤にも Discogs（品番で検索。中古の出品にもたどり着ける）、Recent の盤には Buy（Amazon の CD・レコードをアーティスト名とタイトルで検索。品番では見つからないことが多い。日本語のブラウザなら Amazon.co.jp）のリンク
 // 雑誌の付録として出たレコード（お店では買えない）には Buy を付けない
 const PARTWORK = /Jazz на виниле|Jazz (at|@) 33/i;
 const vkey = (date, label, cat, cc) => date.slice(0, 4) + '|' + (cat ? cat.toLowerCase().replace(/[^a-z0-9]/g, '') : label.toLowerCase().replace(/[^a-z0-9]/g, '') + cc);
@@ -432,7 +432,7 @@ const vinylList = r => {
   if (!v.length) return '';
   const items = v.map(({date, cc, label, cat, note, bc, url, dg: rid}, i) => {
     const y = +date.slice(0, 4);
-    const dq = encodeURIComponent(cat ? `${label} ${cat}` : `${leaderNames(r)} ${r.title}`), bq = encodeURIComponent(bc || (cat ? `${label} ${cat}` : `${leaderNames(r)} ${r.title} vinyl`));
+    const dq = encodeURIComponent(cat ? `${label} ${cat}` : `${leaderNames(r)} ${r.title}`), bq = encodeURIComponent(`${leaderNames(r)} ${r.title}`);
     const dhref = rid ? url : `https://www.discogs.com/search/?q=${dq}&type=release&format_exact=Vinyl`;
     const links = `<span class="vlinks">${y >= now - 5 && !PARTWORK.test(note) ? `<a class="vbuy" data-region="intl" href="https://www.amazon.com/s?k=${bq}&i=popular" target="_blank" rel="noopener nofollow">${esc(L('vinylBuy'))}</a><a class="vbuy" data-region="jp" href="https://www.amazon.co.jp/s?k=${bq}&i=popular" target="_blank" rel="noopener nofollow" hidden>${esc(L('vinylBuy'))}</a>` : ''}<a href="${esc(dhref)}" target="_blank" rel="noopener${rid ? '' : ' nofollow'}">${esc(L('vinylDiscogs'))}</a></span>`;
     const tag = i === 0 && y && r.year && y <= r.year + 1 ? `<span class="vtag">${esc(L('vinylOrig'))}</span>` : y >= now - 5 ? `<span class="vtag new">${esc(L('vinylNew'))}</span>` : '';
