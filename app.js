@@ -40,6 +40,14 @@ if (tr) {
 // ---- 販売リンク: ブラウザが日本語設定なら日本のお店に切り替える ----
 const JP = (navigator.languages || [navigator.language || '']).some(x => /^ja\b/i.test(x));
 if (JP) document.querySelectorAll('.shop a[data-region], .vinyl a[data-region]').forEach(a => { if (a.dataset.region !== 'all') a.hidden = a.dataset.region !== 'jp'; });
+// 日本以外は、ブラウザの言語設定の地域（en-GB なら GB）か言語（de なら ドイツ）に合う国の Amazon へ。合う国が無ければ amazon.com のまま
+const AMZ_C = {GB: 'co.uk', IE: 'co.uk', DE: 'de', AT: 'de', CH: 'de', LU: 'de', FR: 'fr', BE: 'com.be', IT: 'it', ES: 'es', NL: 'nl', SE: 'se', PL: 'pl', CA: 'ca', AU: 'com.au', BR: 'com.br', MX: 'com.mx', IN: 'in', TR: 'com.tr', SG: 'sg'};
+const AMZ_L = {de: 'de', fr: 'fr', it: 'it', es: 'es', nl: 'nl', sv: 'se', pl: 'pl', tr: 'com.tr'};
+const amzHost = (() => {
+  const [l, r] = (navigator.languages || [navigator.language || ''])[0].split('-');
+  return AMZ_C[(r || '').toUpperCase()] || (r ? '' : AMZ_L[(l || '').toLowerCase()]) || '';
+})();
+if (!JP && amzHost) document.querySelectorAll('a[href^="https://www.amazon.com/"]').forEach(a => { a.href = a.href.replace('https://www.amazon.com/', `https://www.amazon.${amzHost}/`); a.textContent = a.textContent.replace(/^Amazon$/, `Amazon.${amzHost}`); });
 
 // ---- Wikipedia: ブラウザの言語設定に合う版の記事へ差し替える（その言語の記事が無ければ英語版のまま）----
 const WLANGS = (() => {
