@@ -41,7 +41,7 @@ if (tr) {
 const JP = (navigator.languages || [navigator.language || '']).some(x => /^ja\b/i.test(x));
 if (JP) document.querySelectorAll('.shop a[data-region], .vinyl a[data-region]').forEach(a => { if (a.dataset.region !== 'all') a.hidden = a.dataset.region !== 'jp'; });
 // 日本以外は、ブラウザの言語設定の地域（en-GB なら GB）か言語（de なら ドイツ）に合う国の Amazon へ。合う国が無ければ amazon.com のまま
-const AMZ_C = {GB: 'co.uk', IE: 'co.uk', DE: 'de', AT: 'de', CH: 'de', LU: 'de', FR: 'fr', BE: 'com.be', IT: 'it', ES: 'es', NL: 'nl', SE: 'se', PL: 'pl', CA: 'ca', AU: 'com.au', BR: 'com.br', MX: 'com.mx', IN: 'in', TR: 'com.tr', SG: 'sg'};
+const AMZ_C = {GB: 'co.uk', IE: 'co.uk', DE: 'de', AT: 'de', CH: 'de', LU: 'de', FR: 'fr', BE: 'com.be', IT: 'it', ES: 'es', NL: 'nl', SE: 'se', PL: 'pl', CA: 'ca', AU: 'com.au', BR: 'com.br', MX: 'com.mx', IN: 'in', TR: 'com.tr', SG: 'sg', AE: 'ae', SA: 'sa'};
 const AMZ_L = {de: 'de', fr: 'fr', it: 'it', es: 'es', nl: 'nl', sv: 'se', pl: 'pl', tr: 'com.tr'};
 const amzHost = (() => {
   const [l, r] = (navigator.languages || [navigator.language || ''])[0].split('-');
