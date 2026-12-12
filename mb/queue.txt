@@ -18,6 +18,7 @@ sideman f09d8f8d-fe50-4d3f-83fe-1db717dd16ed	Shamek Farrah
 92a0f97c-311e-4ca9-8bb3-247b3d96d41b	Weldon Irvine
 sideman 92a0f97c-311e-4ca9-8bb3-247b3d96d41b	Weldon Irvine
 8abb043a-c0f0-47e9-a90f-ad4d828b234d	Music Inc.（Charles Tolliver）
+7aa9a7fb-9891-40e8-9444-ffe76dc1d038	Oneness of Juju
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
 label 713c4a95-6616-442b-9cf6-14e1ddfd5946	Blue Note	1939-1979
 label 11847c89-4b2c-4866-84c3-f72e264c0f66	Prestige	1949-1979
