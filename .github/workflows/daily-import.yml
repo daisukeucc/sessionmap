@@ -6,7 +6,8 @@
 # - ジャケット画像の場所も前もって調べて mb/covers.json に足す（tools/covers.js。1回40分まで）
 # - 手動実行: GitHub の Actions タブ → Daily import → Run workflow
 # - 時刻指定（schedule）が GitHub 側で動かないため、1回終わるたびに次の回を自分で起動する（下の chain）。
-#   失敗したときは 20 分待ってから起動する。止めたいときは Actions タブで Daily import を Disable workflow にする
+#   次の回は前の回の開始から 6 時間後（1日4回）。取り込みが早く終わったら、その分 chain の中で待つ。
+#   止めたいときは Actions タブで Daily import を Disable workflow にする
 name: Daily import
 
 on:
@@ -92,7 +93,7 @@ jobs:
     needs: import
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v5
         with:
@@ -109,9 +110,17 @@ jobs:
           busy=$(gh run list --repo "${{ github.repository }}" --workflow discogs-monthly.yml --json status --jq '[.[] | select(.status != "completed")] | length')
           echo "今月 $month / 読み込み済み $have / 実行中 $busy"
           if [ "$day" -ge 6 ] && [ "$have" \< "$month" ] && [ "$busy" = 0 ]; then gh workflow run discogs-monthly.yml --repo "${{ github.repository }}" --ref main; fi
-      - name: Wait after a failure
-        if: ${{ needs.import.result != 'success' }}
-        run: sleep 1200
+      # この回の開始から 6 時間たつまで待つ（失敗したときも最低 20 分は待つ）
+      - name: Wait until 6 hours after this run started
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          start=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" --jq .run_started_at)
+          left=$(( $(date -d "$start" +%s) + 6*3600 - $(date +%s) ))
+          [ "${{ needs.import.result }}" != success ] && [ "$left" -lt 1200 ] && left=1200
+          [ "$left" -gt 20700 ] && left=20700
+          echo "次の回まで $((left / 60)) 分待ちます"
+          [ "$left" -gt 0 ] && sleep "$left" || true
       - name: Start the next run
         env:
           GH_TOKEN: ${{ github.token }}
