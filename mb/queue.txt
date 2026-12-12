@@ -2,7 +2,14 @@
 #   MBID か名前<TAB>注記                        リーダー作を最大10作
 #   sideman MBID か名前<TAB>注記                参加作を最大10作
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
+#     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 0f9997bd-e079-429e-8ccd-9378c9b0c746	Weather Report
+c62ceb28-084f-47e4-b780-f47ab701b7b5	Frank Foster
+sideman c62ceb28-084f-47e4-b780-f47ab701b7b5	Frank Foster
+56ffba91-807f-44cb-a2f0-49e9eab73167	Nathan Davis
+sideman 56ffba91-807f-44cb-a2f0-49e9eab73167	Nathan Davis
+13f630fb-7c5c-46b1-a643-24c3d30cb8c5	Eddie Gale
+sideman 13f630fb-7c5c-46b1-a643-24c3d30cb8c5	Eddie Gale
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
 label 713c4a95-6616-442b-9cf6-14e1ddfd5946	Blue Note	1939-1979
 label 11847c89-4b2c-4866-84c3-f72e264c0f66	Prestige	1949-1979
@@ -44,3 +51,20 @@ label a3a77264-6b11-442a-ac77-660439a16226	Black Saint	1975-1995
 label 20973134-46d0-4b99-811b-3a41b94aee93	Timeless	1975-1995
 label cd13c875-62b7-4a40-9649-bcce410ad979	Survival（Rashied Ali）	1972-1980
 label 582afbb0-b765-42da-a26d-7d76831f01c7	Freelance	1970-1995
+label 9909535b-db9e-4515-a6c4-951bba622261	Theresa	1975-1995
+label 3b0053b8-078a-404c-a2ae-f90d43c69e99	Theresa（別登録）	1975-1995
+label d5c8c564-14dc-40dc-bc10-9a69c44aec16	Im-Hotep	1970-1985
+label 0c6f2f2f-d50f-44f8-8311-692852bdad4c	Zulu（Phil Cohran）	1965-1980
+label f1238ae1-7299-48eb-9fd8-cb95199c4d59	IPS	1970-1985
+label 4366f8ed-5e8b-4720-8e69-2e43561f09b6	Catalyst	1970-1980
+label 4c119b4a-d398-454a-be5d-96b7aac653bc	Folkways	1948-1987	jazz
+label fc9558f3-763a-45b4-a8da-26d25438cb82	Idibib	1975-1990
+label 32e1b749-523c-43ff-9532-2d074f9ea325	Mainstream	1964-1979	jazz
+label 9fa5de6a-af56-44f6-b93d-4ce063547aad	Mbari	1970-1985
+label a254f848-1e11-4d1b-8c6c-f6edd9915549	Universal Justice	1970-1985
+label 1245d2e7-3a04-4f71-8f61-fffe9fc1d626	Nodlew	1968-1990
+label 081eeac9-0867-41ef-bbbd-0da57a12c512	Bija	1970-1990
+label 342dfc5a-eab6-46eb-81ad-08ec6faa84c6	Delmark	1953-1995	jazz
+label 1172fd92-3283-403b-a000-afbb9fae553a	CJR	
+label 39e7fa0c-def3-4751-9a7e-cc3e79cdd088	EPI	1970-1990
+label e280b190-f31f-445f-9ca9-f07f79f42dba	Muntu	1975-1985

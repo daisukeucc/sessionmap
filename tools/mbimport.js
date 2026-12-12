@@ -157,10 +157,26 @@ async function labelAlbums(mbid, years = '') {
   }
   return [...rgs].sort((a, b) => a[1].localeCompare(b[1])).map(x => x[0]);
 }
-async function addLabel(mbid, max, albums, years) {
+// ジャズ以外も多いレーベル（ブルースやフォークなど）用: 作品か、その名義の人に「jazz」を含むジャンル・タグが付いているものだけ取る
+const jazzArtist = new Map();
+const hasJazz = x => [...(x.genres || []), ...(x.tags || [])].some(g => /jazz/i.test(g.name));
+async function isJazz(rgid) {
+  const g = await ws(`release-group/${rgid}`, 'inc=genres+tags+artist-credits');
+  if (hasJazz(g)) return true;
+  for (const c of (g['artist-credit'] || []).slice(0, 2)) {
+    const id = c.artist && c.artist.id;
+    if (!id) continue;
+    if (!jazzArtist.has(id)) jazzArtist.set(id, hasJazz(await ws(`artist/${id}`, 'inc=genres+tags')));
+    if (jazzArtist.get(id)) return true;
+  }
+  return false;
+}
+async function addLabel(mbid, max, albums, years, jazzOnly = false) {
   let n = 0, done = true;
   for (const rg of await labelAlbums(mbid, years)) {
     if (n >= max) { done = false; break; }
+    if (albums.includes(rg)) continue;
+    if (jazzOnly && !(await isJazz(rg))) continue;
     if (await addAlbum(rg, albums)) n++;
   }
   return {n, done};
@@ -414,6 +430,7 @@ function candidates(min, maxlead) {
     //   MBID か名前<TAB>注記                 その人のリーダー作（最大10作）
     //   sideman MBID か名前<TAB>注記         その人の参加作（最大10作）
     //   label レーベルMBID<TAB>注記<TAB>年の範囲  そのレーベルの作品を古い順に（全部取り込むまで毎日続ける）
+    //     4 列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
     // キューが尽きたら、登場の多い人（リーダー作が10作未満で、まだ daily で扱っていない人）を自動で選ぶ。
     // 扱った人は mb/done.json に記録し、二度選ばない
     const QUEUE = path.join(MB, 'queue.txt'), DONE = path.join(MB, 'done.json');
@@ -423,8 +440,8 @@ function candidates(min, maxlead) {
     const todo = [];
     for (const [i, l] of qLines.entries()) {
       if (!l.trim() || l.startsWith('#')) continue;
-      const kind = (l.match(/^(sideman|label)\s+/) || [, 'artist'])[1], [q, note = '', years = ''] = l.replace(/^(sideman|label)\s+/, '').split('\t');
-      todo.push({q: q.trim(), name: note || q, kind, years: years.trim(), line: i});
+      const kind = (l.match(/^(sideman|label)\s+/) || [, 'artist'])[1], [q, note = '', years = '', flag = ''] = l.replace(/^(sideman|label)\s+/, '').split('\t');
+      todo.push({q: q.trim(), name: note || q, kind, years: years.trim(), jazz: flag.trim() === 'jazz', line: i});
     }
     // 自動で選んだ人は、新しい作品が無ければ（取り込み済みなど）飛ばして次の人へ
     for (const c of candidates(3, 10)) if (!doneSet.has(c.mbid)) todo.push({q: c.mbid, name: c.name, kind: 'artist', auto: true});
@@ -435,7 +452,7 @@ function candidates(min, maxlead) {
       console.log(`=== ${t.name}${t.kind === 'sideman' ? '（参加作）' : t.kind === 'label' ? '（レーベル）' : ''}  [${added}/${budget} 作]`);
       try {
         if (t.kind === 'label') {
-          const r = await addLabel(t.q, budget - added, albums, t.years);
+          const r = await addLabel(t.q, budget - added, albums, t.years, t.jazz);
           save(); console.log(`${r.n} 作を追加${r.done ? '（このレーベルは全部取り込み済み）' : ''}`);
           added += r.n;
           if (!r.done) continue; // 残りは次回
