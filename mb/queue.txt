@@ -10,6 +10,14 @@ sideman c62ceb28-084f-47e4-b780-f47ab701b7b5	Frank Foster
 sideman 56ffba91-807f-44cb-a2f0-49e9eab73167	Nathan Davis
 13f630fb-7c5c-46b1-a643-24c3d30cb8c5	Eddie Gale
 sideman 13f630fb-7c5c-46b1-a643-24c3d30cb8c5	Eddie Gale
+c27cac8e-4c4a-48c0-a4ba-41399b9c176d	Sun Ra
+d9733f21-71d7-4fa7-813d-67eca0f0eaaf	The Sun Ra Arkestra
+68246781-237e-47da-8507-fab54b3d7f19	Juju
+f09d8f8d-fe50-4d3f-83fe-1db717dd16ed	Shamek Farrah
+sideman f09d8f8d-fe50-4d3f-83fe-1db717dd16ed	Shamek Farrah
+92a0f97c-311e-4ca9-8bb3-247b3d96d41b	Weldon Irvine
+sideman 92a0f97c-311e-4ca9-8bb3-247b3d96d41b	Weldon Irvine
+8abb043a-c0f0-47e9-a90f-ad4d828b234d	Music Inc.（Charles Tolliver）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
 label 713c4a95-6616-442b-9cf6-14e1ddfd5946	Blue Note	1939-1979
 label 11847c89-4b2c-4866-84c3-f72e264c0f66	Prestige	1949-1979
