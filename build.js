@@ -389,7 +389,7 @@ const listBody = (where, h1, rs, statsHtml, note, otherTitle, chips) => `
   </div></section>`;
 const yearBody = y => {
   const rs = recsInYear(y);
-  return listBody(esc(L('yearWord')), yr(y), rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
+  return listBody(`<a href="${href('list.html')}#ix-years">${esc(L('yearWord'))}</a>`, yr(y), rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
     esc(L('otherYears')), YEARS.filter(x => x !== y).map(x => `<a href="${href(pY(x))}">${yr(x)} <small>${recsInYear(x).length}</small></a>`).join(''));
 };
 const countryBody = c => {
@@ -416,13 +416,13 @@ const countryBody = c => {
 };
 const labelBody = l => {
   const rs = recsOnLabel(l);
-  return listBody(esc(L('labelWord')), l, rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
+  return listBody(`<a href="${href('list.html')}#ix-labels">${esc(L('labelWord'))}</a>`, l, rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
     esc(L('otherLabels')), LABELS.filter(x => x !== l).map(x => `<a href="${href(pL(x))}">${esc(x)} <small>${recsOnLabel(x).length}</small></a>`).join(''));
 };
 
 const styleBody = st => {
   const rs = recsInStyle(st);
-  return listBody(esc(L('styleWord')), st, rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
+  return listBody(`<a href="${href('list.html')}#ix-styles">${esc(L('styleWord'))}</a>`, st, rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
     esc(L('otherStyles')), STYLES.filter(x => x !== st).map(x => `<a href="${href(pSt(x))}">${esc(x)} <small>${STYLE_N[x]}</small></a>`).join(''));
 };
 

@@ -282,3 +282,15 @@ for (const s of document.querySelectorAll('.mail[data-u]')) {
   const m = s.dataset.u + '@' + s.dataset.d, a = document.createElement('a');
   a.href = 'mailto:' + m; a.textContent = m; s.replaceWith(a);
 }
+
+// ---- 別のページから「#見出し」付きで来たとき（Label → 索引の Labels など）も、固定ヘッダーの高さ分ずらして見出しを見せる ----
+if (location.hash.length > 1) {
+  const goHash = () => {
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1))), hd = document.querySelector('header');
+    if (!el) return;
+    const off = hd && !matchMedia('(max-height:500px) and (orientation:landscape)').matches ? hd.offsetHeight : 0;
+    window.scrollTo({top: el.getBoundingClientRect().top + scrollY - off - 10});
+  };
+  requestAnimationFrame(goHash);
+  addEventListener('load', goHash, {once: true});
+}
