@@ -174,11 +174,20 @@ if (window.SessionNet && window.GRAPH) document.querySelectorAll('[data-net]').f
 
 // ---- 検索 ----
 const q = document.getElementById('q'), res = document.getElementById('res');
-const IDX = window.SEARCH || [];
+// 検索用の索引（作品が増えるほど大きくなる）は、ページを開いたときではなく検索欄を使い始めたときに読み込む
+let IDX = window.SEARCH || [], idxLoading = null;
+const loadIdx = () => idxLoading || (idxLoading = new Promise(ok => {
+  const s = document.createElement('script');
+  s.src = q.dataset.idx;
+  s.onload = () => { IDX = window.SEARCH || []; ok(); };
+  s.onerror = () => { idxLoading = null; ok(); };
+  document.head.appendChild(s);
+}));
 let hits = [], sel = 0;
 const showHits = () => {
   const s = q.value.trim().toLowerCase();
   if (!s) { res.hidden = true; return; }
+  if (!IDX.length) { loadIdx().then(() => { if (IDX.length) showHits(); }); return; }
   const order = {a: 0, g: 1, r: 2, s: 3};
   hits = IDX.filter(x => x[2].toLowerCase().includes(s) || (x[4] || '').toLowerCase().includes(s)).sort((a, b) => order[a[0]] - order[b[0]]).slice(0, 14);
   sel = 0;
@@ -187,6 +196,7 @@ const showHits = () => {
 };
 if (q && res) {
   q.addEventListener('input', showHits);
+  ['focus', 'pointerdown'].forEach(ev => q.addEventListener(ev, loadIdx, {once: true}));
   q.addEventListener('keydown', e => {
     if (res.hidden || !hits.length) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {

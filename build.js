@@ -640,7 +640,7 @@ ${json}
     <div class="bar">
       <div class="logo"><a class="brand disp" translate="no" href="${href('index.html')}">Session<b>Map</b></a><span class="tag">The jazz discography linked by musicians</span></div>
       <form class="sw" action="${href('list.html')}" role="search">
-        <input id="q" type="search" autocomplete="off" placeholder="${esc(L('search'))}" aria-label="${esc(L('searchLabel'))}">
+        <input id="q" type="search" autocomplete="off" data-idx="${asset('search.js')}" placeholder="${esc(L('search'))}" aria-label="${esc(L('searchLabel'))}">
         <div id="res" hidden></div>
       </form>
       <nav class="nav"><span id="cst"></span><a href="${href('list.html')}">${esc(L('index'))}</a></nav>
@@ -652,7 +652,6 @@ ${json}
 <footer class="band sec"><div class="in"><p>${esc(L('footer'))}</p><p class="rights">${esc(L('rights'))}</p><p class="contact"><b>${esc(L('contact'))}:</b> ${mailHtml} — ${esc(L('contactFor'))}</p></div></footer>
 <script src="${asset('covers.js')}"></script>
 <script src="${asset('covers-meta.js')}"></script>
-<script src="${asset('search.js')}"></script>
 ${net ? `<script src="${asset('net.js')}"></script>
 <script src="${asset('graph.js')}"></script>
 ` : ''}<script src="${asset('app.js')}"></script>
