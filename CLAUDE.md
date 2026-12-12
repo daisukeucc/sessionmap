@@ -24,7 +24,7 @@
 - サイトに載せる連絡先は `sessionmapnet@gmail.com`（HTML では分割して app.js で mailto を組み立てる）。GitHub リポジトリへのリンクはサイトに載せない
 - アカウント登録・API キーの発行（Amazon アソシエイト、Discogs、Cloudflare の設定など）は持ち主が自分で行う
 - MusicBrainz への問い合わせは 1.1 秒に 1 回まで。Discogs は API を使わず毎月のデータダンプ（CC0）を使う（API の利用規約がこのサイトの作りと合わないため）
-- Cloudflare のファイル数の上限は 2 万。`find dist -type f | wc -l` が 1.6 万を超えそうなら持ち主に知らせる
+- Cloudflare の無料プランのファイル数の上限は 2 万（`find dist -type f | wc -l`）。持ち主は有料プランに上げてでもデータを増やしたい方針なので、超えそうになったら知らせる
 
 ## 主な決めごと
 

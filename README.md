@@ -87,9 +87,9 @@ node tools/discogs.js   # 最新のダンプをダウンロードしながら読
 
 `.github/workflows/daily-import.yml` が毎日4回（日本時間 0:17・6:17・12:17・18:17）`node tools/mbimport.js daily` を実行し、`node build.js` と検査に通ったら `main` に push する（Cloudflare が自動で公開し直す）。
 
-GitHub の時刻指定（schedule）がこのリポジトリでは動かなかったため、1回終わるたびに次の回を自分で起動して続ける（ワークフローの `chain`）。次の回は前の回の開始から6時間後なので1日4回。取り込みが早く終わったら chain の中で待つ。止めるときは Actions タブで Daily import を Disable workflow、再開は Enable してから Run workflow。
+GitHub の時刻指定（schedule）がこのリポジトリでは動かなかったため、1回終わるたびに次の回を自分で起動して続ける（ワークフローの `chain`）。1回は1000作・約4時間まで。時間いっぱい使った回のあとはすぐ次を起動し（1日5回ほど）、取り込むものが少なく早く終わった回のあとは開始から6時間たつまで待つ。止めるときは Actions タブで Daily import を Disable workflow、再開は Enable してから Run workflow。
 
-- 1回あたり60作まで（手動実行では作品数を変えられる）。`mb/queue.txt` に書いたものを上から扱い、空になったら登場回数の多い人（リーダー作10作未満）を自動で選ぶ。扱った人は `mb/done.json` に記録して二度選ばない
+- 1回あたり1000作・約4時間まで（手動実行では作品数を変えられる）。`mb/queue.txt` に書いたものを上から扱い、空になったら登場回数の多い人（リーダー作10作未満）を自動で選ぶ。扱った人は `mb/done.json` に記録して二度選ばない
 - `mb/queue.txt` の書き方: 人のリーダー作は `<MBID>\t<名前>`、参加作は `sideman <MBID>\t<名前>`、レーベルは `label <MBID>\t<名前>\t<年の範囲>`（全部入るまで毎日続き、終わった行は消える）
 - 2026-12 時点のキューは、Blue Note・Prestige・Riverside・Impulse! など定番レーベル24の 1940〜80年代の作品
 - 応答キャッシュは Actions のキャッシュに保存する。初回はキャッシュが空なので作り直しに数日かかり、その間は時間切れ（`--minutes`）で公開しない
