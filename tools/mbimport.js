@@ -36,7 +36,7 @@ const norm = s => String(s).toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N
 // ---- 通信（キャッシュ付き・1 秒 1 回・混雑時は待って再試行）----
 let last = 0;
 // --minutes N: 起動から N 分を過ぎたら新しい通信をせずに止める（GitHub Actions の時間制限対策）
-const DEADLINE = process.argv.includes('--minutes') ? Date.now() + +process.argv[process.argv.indexOf('--minutes') + 1] * 60000 : 0;
+let DEADLINE = process.argv.includes('--minutes') ? Date.now() + +process.argv[process.argv.indexOf('--minutes') + 1] * 60000 : 0;
 const cacheFile = url => path.join(CACHE, url.replace(/^https:\/\/[^/]+\//, '').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 200) + '.json');
 async function get(url) {
   const f = cacheFile(url);
@@ -475,6 +475,8 @@ function candidates(min, maxlead) {
     }
     writeJson(DONE, done);
     if (finished.size) fs.writeFileSync(QUEUE, qLines.filter((_, i) => !finished.has(i)).join('\n'));
+    // 仕上げ（新しく出てきた人の国・Wikipedia など）にも通信が要る。取り込みが時間いっぱいまで進んでも止まらないよう、ここから 30 分を別に取る
+    if (DEADLINE) DEADLINE = Date.now() + 30 * 60000;
     await build();
     // 国旗の無い国は flag-icons から取ってきて作り直す（取れない国はそのまま）
     const miss = lastMissingFlags.filter(c => !fs.existsSync(path.join(ROOT, 'flags', c.toLowerCase() + '.svg')));

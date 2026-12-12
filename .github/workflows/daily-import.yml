@@ -50,7 +50,7 @@ jobs:
         id: import
         env:
           MB_CONTACT: https://github.com/${{ github.repository }}
-        run: node tools/mbimport.js daily --albums "${{ inputs.albums || '1000' }}" --minutes 235
+        run: node tools/mbimport.js daily --albums "${{ inputs.albums || '1000' }}" --minutes 205
 
       - name: Find vinyl editions
         continue-on-error: true
