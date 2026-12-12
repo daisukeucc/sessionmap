@@ -47,7 +47,7 @@ const I18N = {
     tArtist: n => `${n} Discography, Sideman Credits & Collaborators`,
     dArtist: (m, a, b, c, n) => `${m.name} (${m.inst}) discography: ${pl(a, 'album')} as leader, ${b} with groups, ${c} as sideman, and ${pl(n, 'musician')} played with, linked album by album.`,
     tAlbum: (t, by, y) => `${t} (${by}${y ? `, ${y}` : ''}) – Personnel & Tracklist`,
-    dAlbum: (t, by, y, lb, ppl) => `${t} by ${by} (${y ? `${y}, ` : ''}${lb}). Personnel: ${ppl}. Tracklist and albums connected by the same players.`,
+    dAlbum: (t, by, y, lb, ppl) => `${t} by ${by}${y || lb ? ` (${[y, lb].filter(Boolean).join(', ')})` : ''}. Personnel: ${ppl}. Tracklist and albums connected by the same players.`,
     tSong: t => `${t} – Recordings & Musicians`, dSong: (t, n, l) => `"${t}" recorded on ${pl(n, 'album')}: ${l}. Follow the players to their other albums.`,
     tGroup: n => `${n} – Members & Albums`, dGroup: (n, m, r) => `${n}: ${pl(m, 'member')} with roles and tenure, and ${pl(r, 'album')} under the group name.`,
     instrument: 'Instrument', instruments: 'Instruments', otherInst: 'Other instruments', instNote: n => `${pl(n, 'musician')} · number = albums in DB`,
@@ -88,7 +88,8 @@ for (const [id, title, year, label, leaders, ppl, native] of D.records) {
   const people = ppl.split(';').map(x => { const [pid, role] = x.split(':'); return {id: pid, role}; }).filter(p => M[p.id]);
   const lead = leaders.split(',');
   const grp = lead.find(x => G[x]);
-  R[id] = {id, title, year, label, lead, grp, people, native, tracks: []};
+  // レーベル不明（空、または MusicBrainz の「[no label]」）はレーベルなしとして扱う（リンクも一覧も出さない）
+  R[id] = {id, title, year, label: label && !/^\[no label\]$/i.test(label) ? label : '', lead, grp, people, native, tracks: []};
   if (grp) G[grp].recs.push(id);
   for (const p of people) (lead.includes(p.id) ? M[p.id].lead : isMember(grp, p.id) ? M[p.id].grp : M[p.id].side).push(id);
 }
@@ -235,7 +236,7 @@ const coverCredit = r => { const e = COVERS[r.id]; if (!coverKnown(r.id)) return
 const cover = (r, big) => { const h = hash(r.id); return `<span class="cov p${h % 7} v${(h >> 3) % 5}${big ? ' big' : ''}" data-r="${esc(r.id)}"><span class="ld">${esc(leaderNames(r))}</span><span class="t">${esc(r.title)}</span>${coverImg(r, big)}</span>`; };
 const pY = y => `year/${y}.html`, pL = l => `label/${slugify(l)}.html`, pC = c => `country/${slugify(cName(c))}.html`;
 // カードはジャケット（作品へのリンク）と、年・レーベルのリンクを分けて持つ（リンクの入れ子を避ける）
-const card = (r, note) => `<div class="cw"><a class="cwa" href="${href(pR(r.id))}">${cover(r)}</a><span class="cap">${ylink(r.year, `<b>${esc(yr(r.year))}</b>`)} · ${llink(r.label)}${note ? `<br>${note}` : ''}</span></div>`;
+const card = (r, note) => `<div class="cw"><a class="cwa" href="${href(pR(r.id))}">${cover(r)}</a><span class="cap">${ylink(r.year, `<b>${esc(yr(r.year))}</b>`)}${r.label ? ` · ${llink(r.label)}` : ''}${note ? `<br>${note}` : ''}</span></div>`;
 // 長い一覧は最初の数件だけ見せ、「Show all」で全部を開く（HTML には全件を書くので検索エンジンには全部見える）
 const more = n => `<button type="button" class="more" data-more>${esc(L('showAll', n))}</button>`;
 const clip = (cls, items, over) => items.length > over ? `<div class="${cls} clip">${items.join('')}</div>${more(items.length)}` : `<div class="${cls}">${items.join('')}</div>`;
@@ -357,7 +358,7 @@ const native = s => s ? `<p class="native"${nativeLang(s) ? ` lang="${nativeLang
 
 // 年別・レーベル別の一覧（アルバムの年・レーベルのリンク先）
 const YEARS = [...new Set(Object.values(R).map(r => r.year))].sort((a, b) => yk(a) - yk(b));
-const LABELS = [...new Set(Object.values(R).map(r => r.label))].sort((a, b) => a.localeCompare(b));
+const LABELS = [...new Set(Object.values(R).map(r => r.label).filter(Boolean))].sort((a, b) => a.localeCompare(b));
 const recsInYear = y => Object.values(R).filter(r => r.year === y).sort((a, b) => a.title.localeCompare(b.title));
 const recsOnLabel = l => Object.values(R).filter(r => r.label === l).sort((a, b) => yk(a.year) - yk(b.year) || a.title.localeCompare(b.title));
 // スタイル（Discogs の作品に付いた Hard Bop・Soul-Jazz など）。3 作以上あるスタイルだけ一覧ページを作る
@@ -372,7 +373,7 @@ const recsInStyle = st => Object.values(R).filter(r => stylesOf(r).includes(st))
 const styleAlbums = st => `${st} Albums`;
 const stlink = st => hasStylePage(st) ? `<a href="${href(pSt(st))}">${esc(st)}</a>` : `<span>${esc(st)}</span>`;
 const ylink = (y, inner) => `<a href="${href(pY(y))}">${inner || esc(y)}</a>`;
-const llink = (l, inner) => `<a href="${href(pL(l))}">${inner || esc(l)}</a>`;
+const llink = (l, inner) => l ? `<a href="${href(pL(l))}">${inner || esc(l)}</a>` : '';
 const listBody = (where, h1, rs, statsHtml, note, otherTitle, chips) => `
   <section class="band top"><div class="in">
     <p class="where">${where}</p>
@@ -505,7 +506,7 @@ const albumBody = id => {
       <p class="where">${r.lead.map(nlink).join(' &amp; ')}${r.grp ? esc(L('groupCredit')) : ''}</p>
       <h1 class="disp">${esc(r.title)}</h1>
       ${native(r.native)}
-      <div class="facts"><span>${ylink(r.year, esc(L('year', yr(r.year))))}</span><span>${llink(r.label)}</span><span>${esc(L('nPlayers', r.people.length))}</span></div>
+      <div class="facts"><span>${ylink(r.year, esc(L('year', yr(r.year))))}</span>${r.label ? `<span>${llink(r.label)}</span>` : ''}<span>${esc(L('nPlayers', r.people.length))}</span></div>
       ${stylesOf(r).length ? `<p class="stytags" title="${esc(L('styleSrc'))}">${stylesOf(r).map(stlink).join('')}</p>` : ''}
       ${albumLede(r)}
       <table>
