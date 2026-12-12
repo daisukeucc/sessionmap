@@ -52,8 +52,9 @@ const I18N = {
     tGroup: n => `${n} – Members & Albums`, dGroup: (n, m, r) => `${n}: ${pl(m, 'member')} with roles and tenure, and ${pl(r, 'album')} under the group name.`,
     instrument: 'Instrument', instruments: 'Instruments', otherInst: 'Other instruments', instNote: n => `${pl(n, 'musician')} · number = albums in DB`,
     tInst: n => `${n} – Jazz Musicians`, dInst: (n, c, names) => `${pl(c, 'jazz musician')} listed under ${n} in SessionMap: ${names}.`,
-    albumOne: 'Album', yearWord: 'Year', labelWord: 'Label', years: 'Years', labels: 'Labels', otherYears: 'Other years', otherLabels: 'Other labels',
+    albumOne: 'Album', yearWord: 'Year', labelWord: 'Label', years: 'Years', labels: 'Labels', otherYears: 'Other years', otherLabels: 'Other labels', styleWord: 'Style', styles: 'Styles', otherStyles: 'Other styles', styleSrc: 'Styles from Discogs',
     tYear: y => y ? `Jazz Albums of ${y}` : 'Jazz Albums with Unknown Release Year', dYear: (y, n, list) => `${pl(n, 'jazz album')} from ${y || 'an unknown year'} in SessionMap: ${list}.`,
+    tStyle: st => `${styleAlbums(st)} – Classic Records & Personnel`, dStyle: (st, n, list) => `${n} ${styleAlbums(st).replace(/^Jazz /, '').toLowerCase()} in SessionMap: ${list}.`,
     tLabel: l => `${l} – Jazz Albums on the Label`, dLabel: (l, n, list) => `${pl(n, 'jazz album')} on ${l} in SessionMap: ${list}.`,
     tIndex: 'Index of Musicians, Groups, Albums & Songs', dIndex: n => `Index of ${n} jazz musicians, their albums and songs.`,
     country: 'Country', countries: 'Countries', countryWord: 'Country', otherCountries: 'Other countries', countryNote: n => `${pl(n, 'musician')} · number = albums in DB`, ledAlbums: 'Albums led by these musicians',
@@ -282,9 +283,10 @@ const artistLede = (m, lead, grp, side, co) => {
 const albumLede = r => {
   const others = r.people.filter(p => !r.lead.includes(p.id)).map(p => nameOf(p.id));
   const feat = others.length ? `, featuring ${others.length > 4 ? others.slice(0, 4).join(', ') + ' and others' : andList(others)}` : '';
-  const what = [r.year && String(r.year), 'album'].filter(Boolean).join(' ');
+  const st = stylesOf(r)[0];
+  const what = [r.year && String(r.year), st && st.toLowerCase(), 'album'].filter(Boolean).join(' ');
   const parts = ['personnel', r.tracks.length && 'tracklist', vinylList(r) && 'vinyl editions (original and reissues)'].filter(Boolean);
-  return lede(`${r.title} is a ${what} by ${r.grp ? 'the group ' : ''}${leaderNames(r)}${r.label ? ` on ${r.label}` : ''}${feat}. Below are the ${andList(parts)}, and albums connected by the same players.`);
+  return lede(`${r.title} is ${/^[aeiou]/i.test(what) ? 'an' : 'a'} ${what} by ${r.grp ? 'the group ' : ''}${leaderNames(r)}${r.label ? ` on ${r.label}` : ''}${feat}. Below are the ${andList(parts)}, and albums connected by the same players.`);
 };
 const artistBody = (id, home = false) => {
   const m = M[id], co = coOf(id), max = co.length ? co[0][1] : 1;
@@ -358,6 +360,17 @@ const YEARS = [...new Set(Object.values(R).map(r => r.year))].sort((a, b) => yk(
 const LABELS = [...new Set(Object.values(R).map(r => r.label))].sort((a, b) => a.localeCompare(b));
 const recsInYear = y => Object.values(R).filter(r => r.year === y).sort((a, b) => a.title.localeCompare(b.title));
 const recsOnLabel = l => Object.values(R).filter(r => r.label === l).sort((a, b) => yk(a.year) - yk(b.year) || a.title.localeCompare(b.title));
+// スタイル（Discogs の作品に付いた Hard Bop・Soul-Jazz など）。3 作以上あるスタイルだけ一覧ページを作る
+const stylesOf = r => (DISCOGS[r.id] || {}).s || [];
+const STYLE_N = {};
+for (const r of Object.values(R)) for (const st of stylesOf(r)) STYLE_N[st] = (STYLE_N[st] || 0) + 1;
+const STYLES = Object.keys(STYLE_N).filter(st => STYLE_N[st] >= 3).sort((a, b) => a.localeCompare(b));
+const hasStylePage = st => STYLE_N[st] >= 3;
+const pSt = st => `style/${slugify(st)}.html`;
+const recsInStyle = st => Object.values(R).filter(r => stylesOf(r).includes(st)).sort((a, b) => yk(a.year) - yk(b.year) || a.title.localeCompare(b.title));
+// 一覧ページの題名は「Hard Bop Albums」「Cool Jazz Albums」のようにスタイル名＋ Albums
+const styleAlbums = st => `${st} Albums`;
+const stlink = st => hasStylePage(st) ? `<a href="${href(pSt(st))}">${esc(st)}</a>` : `<span>${esc(st)}</span>`;
 const ylink = (y, inner) => `<a href="${href(pY(y))}">${inner || esc(y)}</a>`;
 const llink = (l, inner) => `<a href="${href(pL(l))}">${inner || esc(l)}</a>`;
 const listBody = (where, h1, rs, statsHtml, note, otherTitle, chips) => `
@@ -405,6 +418,12 @@ const labelBody = l => {
   const rs = recsOnLabel(l);
   return listBody(esc(L('labelWord')), l, rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
     esc(L('otherLabels')), LABELS.filter(x => x !== l).map(x => `<a href="${href(pL(x))}">${esc(x)} <small>${recsOnLabel(x).length}</small></a>`).join(''));
+};
+
+const styleBody = st => {
+  const rs = recsInStyle(st);
+  return listBody(esc(L('styleWord')), st, rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
+    esc(L('otherStyles')), STYLES.filter(x => x !== st).map(x => `<a href="${href(pSt(x))}">${esc(x)} <small>${STYLE_N[x]}</small></a>`).join(''));
 };
 
 const groupBody = id => {
@@ -487,6 +506,7 @@ const albumBody = id => {
       <h1 class="disp">${esc(r.title)}</h1>
       ${native(r.native)}
       <div class="facts"><span>${ylink(r.year, esc(L('year', yr(r.year))))}</span><span>${llink(r.label)}</span><span>${esc(L('nPlayers', r.people.length))}</span></div>
+      ${stylesOf(r).length ? `<p class="stytags" title="${esc(L('styleSrc'))}">${stylesOf(r).map(stlink).join('')}</p>` : ''}
       ${albumLede(r)}
       <table>
         <thead><tr><th>${esc(L('thMusician'))}</th><th>${esc(L('thRole'))}</th><th class="num">${esc(L('thInDb'))}</th></tr></thead>
@@ -539,7 +559,7 @@ const indexBody = () => {
   return `
   <section class="band top"><div class="in"><h1 class="disp">${esc(L('index'))}</h1>
     <div class="stats">${stat(ms.length, 'musicians')}${stat(gs.length, 'groups')}${stat(rs.length, 'albums')}</div>
-    ${toc([['ix-musicians', L('musicians'), ms.length], ['ix-years', L('years'), YEARS.length], ['ix-labels', L('labels'), LABELS.length], ['ix-countries', L('countries'), COUNTRIES.length], ['ix-instruments', L('instruments'), INSTS.length], ['ix-groups', L('groups'), gs.length], ['ix-sharedSongs', L('sharedSongs'), ss.length], ['ix-albums', L('albums'), rs.length]])}
+    ${toc([['ix-musicians', L('musicians'), ms.length], ['ix-years', L('years'), YEARS.length], ['ix-labels', L('labels'), LABELS.length], ['ix-styles', L('styles'), STYLES.length], ['ix-countries', L('countries'), COUNTRIES.length], ['ix-instruments', L('instruments'), INSTS.length], ['ix-groups', L('groups'), gs.length], ['ix-sharedSongs', L('sharedSongs'), ss.length], ['ix-albums', L('albums'), rs.length]])}
   </div></section>
   <section class="band" id="ix-musicians"><div class="in"><h2 class="disp">${esc(L('musicians'))}</h2>
     ${az}${clip('list rows', msHtml, 40)}
@@ -549,6 +569,9 @@ const indexBody = () => {
   </div></section>
   <section class="band sec" id="ix-labels"><div class="in"><h2 class="disp">${esc(L('labels'))}</h2>
     ${clip('list', LABELS.map(l => item(pL(l), l, L('worksShort', recsOnLabel(l).length))), 40)}
+  </div></section>
+  <section class="band sec" id="ix-styles"><div class="in"><h2 class="disp">${esc(L('styles'))}</h2>
+    ${clip('list', STYLES.map(st => item(pSt(st), st, L('worksShort', STYLE_N[st]))), 40)}
   </div></section>
   <section class="band sec" id="ix-countries"><div class="in"><h2 class="disp">${esc(L('countries'))}</h2>
     ${clip('list', COUNTRIES.map(c => `<a href="${href(pC(c))}"><b>${flagImg(c, 'chip')}${esc(cName(c))}</b><small>${esc(pl(playersFrom(c).length, 'musician'))}</small></a>`), 40)}
@@ -677,6 +700,11 @@ const ctx = {M, G};
   for (const l of LABELS) {
     cur = pL(l);
     page({p: pL(l), title: L('tLabel', l), desc: L('dLabel', l, recsOnLabel(l).length, list3(recsOnLabel(l).map(r => `${r.title} (${yr(r.year)})`))), label: l, body: labelBody(l)});
+  }
+  for (const st of STYLES) {
+    cur = pSt(st);
+    const rs = recsInStyle(st);
+    page({p: pSt(st), title: L('tStyle', st), desc: L('dStyle', st, rs.length, list3(rs.map(r => `${r.title} (${leaderNames(r)})`))), label: st, body: styleBody(st)});
   }
   for (const c of COUNTRIES) {
     cur = pC(c);

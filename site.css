@@ -100,3 +100,8 @@ footer .in{padding-bottom:64px}
 /* ページ冒頭の説明文 */
 .lede{color:var(--mute);font-size:14px;line-height:1.6;margin:14px 0 0;max-width:46em}
 .rec .lede{margin:-8px 0 18px}
+
+/* アルバムのスタイル（Discogs） */
+.stytags{display:flex;flex-wrap:wrap;gap:6px;margin:-10px 0 18px}
+.stytags a,.stytags>:not(a){font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute);text-decoration:none}
+.stytags a:hover{color:var(--ink);border-color:var(--ink)}

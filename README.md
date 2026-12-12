@@ -80,6 +80,8 @@ node tools/discogs.js   # 最新のダンプをダウンロードしながら読
 - 表示するのは、MusicBrainz と同じ年・品番の盤を除いた残りのうち、ここ5年の盤・（MusicBrainz に無ければ）初出の頃の盤・（MusicBrainz に1枚も無く40枚以下なら）全部。非公式盤は除く
 - Discogs の盤は年とリンクから Discogs の盤のページへ。出典に「data provided by Discogs」
 - GitHub Actions の Discogs monthly が毎月6日に集め直す
+- 作品（master）のスタイル（Hard Bop・Soul-Jazz・Modal など。Discogs が決めた一覧から選ばれる）も `s` に保存し、アルバムのページにタグとして出す。3作以上あるスタイルは一覧ページ（`style/<スタイル>.html`）を作る
+- `node tools/discogs.js --masters-only` は作品のダンプ（約600MB）だけ読み直して、対応づけとスタイルを更新する（盤の一覧は前回のまま）
 
 ## 毎日の自動取り込み
 

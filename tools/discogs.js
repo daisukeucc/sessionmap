@@ -4,10 +4,12 @@
 //   node tools/discogs.js [--month 20261201] [--masters ファイル] [--releases ファイル]
 //     --month     使うダンプの月（省略すると公開されている最新の月）
 //     --masters / --releases  ダウンロード済みの .xml.gz を使う（省略するとダウンロードしながら読む。保存はしない）
+//     --masters-only  作品（master）だけ読み直して、対応づけとスタイルを更新する（盤の一覧は前回のまま）
 //
 // 1. masters（約 600MB）: ジャンルが Jazz の「作品（master）」を、主なアーティスト名とタイトルでこのサイトのアルバムに対応づける
 // 2. releases（約 10GB）: その作品に属する盤のうちフォーマットがレコード（Vinyl）のものを集める（非公式盤 Unofficial Release は除く）
 // 盤 1 枚分: [発売日, 国コード, レーベル, 品番, 注記, Discogs の盤 ID]
+// あわせて作品のスタイル（Hard Bop・Soul-Jazz など。Discogs が決めた一覧から選ばれる）も s に書く
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -110,6 +112,7 @@ let MONTH;
   // 1. 作品（master）をアルバムに対応づける。同じアルバムに複数が当たったら、年が近いもの
   const master = new Map(); // master ID → アルバム ID
   const best = new Map();   // アルバム ID → {m, d}
+  const styles = new Map(); // master ID → スタイル
   await each(await open(opt('masters'), 'masters'), 'master', x => {
     if (!x.includes('<genre>Jazz</genre>')) return;
     const id = (/<master id="(\d+)"/.exec(x) || [])[1];
@@ -118,21 +121,31 @@ let MONTH;
     const year = +((/<year>(\d+)<\/year>/.exec(body) || [])[1] || 0);
     const artists = ((/<artists>([\s\S]*?)<\/artists>/.exec(body) || [])[1] || '').match(/<name>[\s\S]*?<\/name>/g) || [];
     if (!id || !title) return;
+    const st = (((/<styles>([\s\S]*?)<\/styles>/.exec(body) || [])[1] || '').match(/<style>[^<]*<\/style>/g) || []).map(x => unxml(x.slice(7, -8)));
     for (const a of artists) {
       for (const al of want.get(norm(dname(a.slice(6, -7))) + '|' + norm(unxml(title))) || []) {
         const d = year && al.year ? Math.abs(year - al.year) : 50;
         if (d > 3 && year && al.year) continue; // 年が離れすぎていたら同名の別作品
         const b = best.get(al.id);
-        if (!b || d < b.d) best.set(al.id, {m: id, d});
+        if (!b || d < b.d) { best.set(al.id, {m: id, d}); styles.set(id, st); }
       }
     }
   });
   for (const [aid, b] of best) master.set(b.m, aid);
   console.log(`対応づいたアルバム ${best.size} / ${D.records.length}`);
 
+  if (process.argv.includes('--masters-only')) {
+    const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')).albums : {};
+    const out = {};
+    for (const [aid, b] of best) out[aid] = {m: +b.m, s: styles.get(b.m) || [], v: prev[aid] && prev[aid].m === +b.m ? prev[aid].v : []};
+    fs.writeFileSync(OUT, JSON.stringify({month: MONTH, albums: out}) + '\n');
+    console.log(`書き出しました（作品だけ）: アルバム ${Object.keys(out).length}・スタイルあり ${Object.values(out).filter(a => a.s.length).length}`);
+    return;
+  }
+
   // 2. 盤（release）のうちレコードのもの
   const out = {};
-  for (const [aid, b] of best) out[aid] = {m: +b.m, v: []};
+  for (const [aid, b] of best) out[aid] = {m: +b.m, s: styles.get(b.m) || [], v: []};
   await each(await open(opt('releases'), 'releases'), 'release', x => {
     const mi = x.indexOf('<master_id');
     if (mi < 0) return;
