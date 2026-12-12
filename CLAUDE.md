@@ -31,4 +31,4 @@
 - アルバムのネイティブ表記（原題）は残す。日本人アーティストの日本語表記は出さない
 - ホームのランダム表示は `<head>` 内で決める（クローラーには出さない）
 - 販売リンクは日本語ブラウザなら日本のお店、それ以外は言語・地域に合う国の Amazon（app.js）
-- 自動取り込みは `.github/workflows/daily-import.yml`（1日4回）、Discogs は `discogs-monthly.yml`（毎月6日）
+- 自動取り込みは `.github/workflows/daily-import.yml`（1回終わると次の回を自分で起動して続ける）、Discogs は `discogs-monthly.yml`（毎月6日）

@@ -2,6 +2,7 @@
 # アルバムごとのレコード盤を集め直して mb/discogs.json を更新し、検査に通ったら main に push する
 # - releases のダンプは約 10GB。保存せずにダウンロードしながら読む（tools/discogs.js）
 # - 手動実行: GitHub の Actions タブ → Discogs monthly → Run workflow
+# - 時刻指定が動かないときのため、Daily import の最後でも「6日以降でその月のダンプが未読なら」これを起動する
 name: Discogs monthly
 
 on:

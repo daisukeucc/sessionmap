@@ -5,6 +5,8 @@
 # - アルバムごとのレコードの盤（初出・再発）も集めて mb/vinyl.json に足す（tools/vinyl.js。1回25分まで）
 # - ジャケット画像の場所も前もって調べて mb/covers.json に足す（tools/covers.js。1回40分まで）
 # - 手動実行: GitHub の Actions タブ → Daily import → Run workflow
+# - 時刻指定（schedule）が GitHub 側で動かないため、1回終わるたびに次の回を自分で起動する（下の chain）。
+#   失敗したときは 20 分待ってから起動する。止めたいときは Actions タブで Daily import を Disable workflow にする
 name: Daily import
 
 on:
@@ -18,6 +20,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: daily-import
@@ -83,3 +86,33 @@ jobs:
         with:
           path: mb/cache
           key: mb-cache-${{ github.run_id }}
+
+  # 次の回を起動する（GITHUB_TOKEN からの workflow_dispatch は新しい実行を作れる）
+  chain:
+    needs: import
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: mb/discogs.json
+          sparse-checkout-cone-mode: false
+      # Discogs の毎月の更新も時刻指定では動かないので、毎月6日以降にまだその月のダンプを読んでいなければここで起動する
+      - name: Start Discogs monthly if due
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          month=$(date -u +%Y%m01); day=$(date -u +%-d)
+          have=$(node -e "console.log(require('./mb/discogs.json').month)")
+          busy=$(gh run list --repo "${{ github.repository }}" --workflow discogs-monthly.yml --json status --jq '[.[] | select(.status != "completed")] | length')
+          echo "今月 $month / 読み込み済み $have / 実行中 $busy"
+          if [ "$day" -ge 6 ] && [ "$have" \< "$month" ] && [ "$busy" = 0 ]; then gh workflow run discogs-monthly.yml --repo "${{ github.repository }}" --ref main; fi
+      - name: Wait after a failure
+        if: ${{ needs.import.result != 'success' }}
+        run: sleep 1200
+      - name: Start the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run daily-import.yml --repo "${{ github.repository }}" --ref main
