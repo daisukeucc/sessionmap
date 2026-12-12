@@ -96,3 +96,7 @@ footer .in{padding-bottom:64px}
 .vinyl .vlinks a.vbuy{background:var(--mus);border-color:var(--mus);color:#111}
 .vinyl .vlinks a[hidden]{display:none}
 @media (max-width:640px){.vinyl>*{grid-template-columns:3.2em minmax(0,1fr);row-gap:6px}.vinyl .vc{grid-column:2;justify-content:space-between}}
+
+/* ページ冒頭の説明文 */
+.lede{color:var(--mute);font-size:14px;line-height:1.6;margin:14px 0 0;max-width:46em}
+.rec .lede{margin:-8px 0 18px}

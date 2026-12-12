@@ -270,6 +270,22 @@ const netSection = id => hasNet(id) ? `<section class="band netb" id="map"><div 
   </div></section>` : '';
 
 // ---- 各ページの本文 ----
+// ページ冒頭の説明文（検索結果と検索エンジン向けに、何のページかを自然な英文 1〜2 文で）
+const andList = a => a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const lede = t => `<p class="lede">${esc(t)}</p>`;
+const artistLede = (m, lead, grp, side, co) => {
+  const parts = [lead.length && `${lead.length} as leader`, grp.length && `${grp.length} with groups`, side.length && `${side.length} as sideman`].filter(Boolean);
+  const insts = instKeys(m).map(k => INST[k] ? instName(k).toLowerCase() : k).filter(Boolean);
+  const top = co.slice(0, 3).map(c => nameOf(c[0]));
+  return lede(`${m.name}${insts.length ? ` (${andList(insts)})` : ''} appears on ${pl(lead.length + grp.length + side.length, 'album')} here${parts.length ? ` — ${andList(parts)}` : ''}${top.length ? `, most often with ${andList(top)}` : ''}. Below are the discography, sideman credits and the musicians they recorded with.`);
+};
+const albumLede = r => {
+  const others = r.people.filter(p => !r.lead.includes(p.id)).map(p => nameOf(p.id));
+  const feat = others.length ? `, featuring ${others.length > 4 ? others.slice(0, 4).join(', ') + ' and others' : andList(others)}` : '';
+  const what = [r.year && String(r.year), 'album'].filter(Boolean).join(' ');
+  const parts = ['personnel', r.tracks.length && 'tracklist', vinylList(r) && 'vinyl editions (original and reissues)'].filter(Boolean);
+  return lede(`${r.title} is a ${what} by ${r.grp ? 'the group ' : ''}${leaderNames(r)}${r.label ? ` on ${r.label}` : ''}${feat}. Below are the ${andList(parts)}, and albums connected by the same players.`);
+};
 const artistBody = (id, home = false) => {
   const m = M[id], co = coOf(id), max = co.length ? co[0][1] : 1;
   const lead = byYear(m.lead), grp = byYear(m.grp), side = byYear(m.side);
@@ -283,6 +299,7 @@ const artistBody = (id, home = false) => {
     </div>
     <div class="hmeta">${flags(m.cc)}${wikiTitle(id) ? `<a class="wiki" href="${esc(wikiUrl(wikiTitle(id)))}"${wikiLang(wikiTitle(id))[0] === 'en' ? ` data-wiki="${esc(wikiTitle(id))}"` : ` hreflang="${wikiLang(wikiTitle(id))[0]}"`} target="_blank" rel="noopener">Wikipedia</a>` : ''}</div></div>
     <div class="statrow"><div class="stats"><div><b>${instKeys(m).map(k => INST[k] ? `<a href="${href(pI(k))}" title="${esc(instName(k))}">${esc(k)}</a>` : esc(k)).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div>${m.groups.length ? `<div class="chips">${m.groups.map(g => `<a href="${href(pG(g))}">${esc(G[g].name)} <small>${esc(G[g].members.find(p => p.id === id).years)}</small></a>`).join('')}</div>` : ''}</div>
+    ${home ? '' : artistLede(m, lead, grp, side, co)}
   </div></section>
   ${home ? '' : netSection(id)}
   <section class="band" id="lead"><div class="in">
@@ -397,6 +414,7 @@ const groupBody = id => {
     <p class="where">${esc(L('group'))}</p>
     <h1 class="disp">${esc(g.name)}</h1>
     <div class="stats">${stat(g.members.length, 'members')}${stat(recs.length, 'groupWorksStat')}</div>
+    ${lede(`${g.name} is a jazz group${g.members.length ? ` whose members include ${g.members.length > 5 ? g.members.slice(0, 5).map(p => nameOf(p.id)).join(', ') + ' and others' : andList(g.members.map(p => nameOf(p.id)))}` : ''}. Below are their ${pl(recs.length, 'album')} and the members with their years in the group.`)}
   </div></section>
   <section class="band"><div class="in">
     <h2 class="disp">${esc(L('albums'))} <small>${esc(L('nAlbums', recs.length))}</small></h2>
@@ -469,6 +487,7 @@ const albumBody = id => {
       <h1 class="disp">${esc(r.title)}</h1>
       ${native(r.native)}
       <div class="facts"><span>${ylink(r.year, esc(L('year', yr(r.year))))}</span><span>${llink(r.label)}</span><span>${esc(L('nPlayers', r.people.length))}</span></div>
+      ${albumLede(r)}
       <table>
         <thead><tr><th>${esc(L('thMusician'))}</th><th>${esc(L('thRole'))}</th><th class="num">${esc(L('thInDb'))}</th></tr></thead>
         <tbody>${r.people.map(p => `<tr><td>${mlink(p.id)}${r.lead.includes(p.id) ? `<span class="ldr">${esc(L('leader'))}</span>` : isMember(r.grp, p.id) ? `<span class="ldr mem">${esc(L('member'))}</span>` : ''}</td><td><span class="role">${esc(p.role)}</span></td><td class="num">${recsOf(p.id).length}</td></tr>`).join('')}</tbody>
