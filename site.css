@@ -106,3 +106,6 @@ footer .in{padding-bottom:64px}
 .stytags{display:flex;flex-wrap:wrap;gap:6px;margin:-10px 0 18px}
 .stytags a,.stytags>:not(a){font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--mute);text-decoration:none}
 .stytags a:hover{color:var(--ink);border-color:var(--ink)}
+
+/* ページの無いミュージシャン（参加作が 1 作だけ）は名前だけ */
+.cr.nolink:hover .nm{text-decoration:none}

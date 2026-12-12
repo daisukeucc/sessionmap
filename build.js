@@ -129,8 +129,10 @@ for (const m of Object.values(M)) mSlug[m.id] = uniq(mSlug, slugify(m.name));
 for (const r of Object.values(R)) rSlug[r.id] = uniq(rSlug, slugify(r.title));
 for (const g of Object.values(G)) gSlug[g.id] = uniq(gSlug, slugify(g.name));
 const pA = id => `artist/${mSlug[id]}.html`, pR = id => `album/${rSlug[id]}.html`, pG = id => `group/${gSlug[id]}.html`, pS = k => `song/${k}.html`;
-// 共演ネットワーク図のデータ（全ページ共通の assets/graph.js に書き出し、ブラウザで描く）
-const GRAPH = SessionNet.build(Object.values(M).map(m => ({id: m.id, name: m.name, inst: m.inst.split(/,\s*/)[0] || '', count: [...m.lead, ...m.grp, ...m.side].length, path: pA(m.id)})), Object.values(R).map(r => r.people.map(p => p.id)));
+// ミュージシャンのページを作る人: 2 作以上に参加しているか、グループに所属している人（1 作だけの人は名前だけ出し、2 作目が入ったらページを作る）
+const hasPage = id => !!M[id] && (id === ROOT || recsOf(id).length >= 2 || M[id].groups.length > 0);
+// 共演ネットワーク図のデータ（全ページ共通の assets/graph.js に書き出し、ブラウザで描く）。ページのある人だけ
+const GRAPH = SessionNet.build(Object.values(M).filter(m => hasPage(m.id)).map(m => ({id: m.id, name: m.name, inst: m.inst.split(/,\s*/)[0] || '', count: [...m.lead, ...m.grp, ...m.side].length, path: pA(m.id)})), Object.values(R).map(r => r.people.map(p => p.id)));
 const GIX = new Map(GRAPH.n.map((x, i) => [x[0], i]));
 const hasNet = id => GIX.has(id) && GRAPH.a[GIX.get(id)].length > 1;
 // TOP にランダムで出す候補: 誰もが知っている主要なミュージシャン（名前で指定）。誰を出すかはブラウザ側で選ぶ
@@ -215,7 +217,7 @@ const shopLinks = r => {
   return `<div class="shop"><div class="btns" role="group" aria-label="${esc(L('listen'))}">${SHOPS.filter(x => x[0] === 'apple').map(a).join('')}</div><div class="btns" role="group" aria-label="${esc(L('buy'))}">${SHOPS.filter(x => x[0] !== 'apple').map(a).join('')}</div></div>`;
 };
 
-const mlink = id => `<a href="${href(pA(id))}">${esc(M[id].name)}</a>`;
+const mlink = id => hasPage(id) ? `<a href="${href(pA(id))}">${esc(M[id].name)}</a>` : `<span class="nolink">${esc(M[id].name)}</span>`;
 const glink = id => `<a href="${href(pG(id))}">${esc(G[id].name)}</a>`;
 const nlink = id => G[id] ? glink(id) : M[id] ? mlink(id) : esc(id);
 // 前もって調べたジャケット画像（mb/covers.json、tools/covers.js が作る）。画像そのものは置かず、配信元の URL を埋め込む
@@ -261,7 +263,7 @@ const instName = k => INST[k] || k;
 const playersOf = k => Object.values(M).filter(m => instKeys(m).includes(k)).sort((a, b) => recsOf(b.id).length - recsOf(a.id).length || a.name.localeCompare(b.name));
 const INSTS = Object.keys(INST).filter(k => playersOf(k).length);
 
-const coRows = (list, max, sub) => clip('co', list.map(([cid, n]) => `<a class="cr" href="${href(pA(cid))}"><span class="nm">${esc(M[cid].name)}<small>${esc(sub(cid))}</small></span><span class="tr"><i style="width:${(n / max * 100).toFixed(1)}%"></i></span><span class="n">${n}</span></a>`), 40);
+const coRows = (list, max, sub) => clip('co', list.map(([cid, n]) => { const tag = hasPage(cid) ? `a class="cr" href="${href(pA(cid))}"` : 'div class="cr nolink"'; return `<${tag}><span class="nm">${esc(M[cid].name)}<small>${esc(sub(cid))}</small></span><span class="tr"><i style="width:${(n / max * 100).toFixed(1)}%"></i></span><span class="n">${n}</span></${tag.split(' ')[0]}>`; }), 40);
 const list3 = arr => arr.slice(0, 6).join(', ') + (arr.length > 6 ? ', …' : '');
 
 // ---- 共演ネットワーク図 ----
@@ -547,7 +549,7 @@ const songBody = key => {
 const indexBody = () => {
   // 並べ替えは記号（‘Doc’ などの引用符）とアクセントを無視して、頭文字ごとにまとまるようにする
   const sk = n => n.normalize('NFD').replace(/[^\p{L}\p{N} ]/gu, '').trim();
-  const ms = Object.values(M).sort((a, b) => sk(a.name).localeCompare(sk(b.name), 'en', {sensitivity: 'base'}));
+  const ms = Object.values(M).filter(m => hasPage(m.id)).sort((a, b) => sk(a.name).localeCompare(sk(b.name), 'en', {sensitivity: 'base'}));
   const rs = Object.values(R).sort((a, b) => yk(a.year) - yk(b.year) || a.title.localeCompare(b.title));
   const gs = Object.values(G).sort((a, b) => a.name.localeCompare(b.name));
   const ss = Object.values(S).filter(s => hasSongPage(s.key)).sort((a, b) => songRecs(b.key).length - songRecs(a.key).length || a.title.localeCompare(b.title));
@@ -592,14 +594,14 @@ const indexBody = () => {
 };
 
 // ---- 構造化データ（schema.org）----
-const who = id => G[id] ? {'@type': 'MusicGroup', name: G[id].name, url: abs(pG(id))} : {'@type': 'Person', name: M[id].name, url: abs(pA(id))};
+const who = id => G[id] ? {'@type': 'MusicGroup', name: G[id].name, url: abs(pG(id))} : {'@type': 'Person', name: M[id].name, ...(hasPage(id) ? {url: abs(pA(id))} : {})};
 const ldArtist = id => ({'@context': 'https://schema.org', '@type': 'Person', name: M[id].name, url: abs(pA(id)), description: `${M[id].inst}`, ...(wikiTitle(id) ? {sameAs: wikiUrl(wikiTitle(id))} : {}), ...(M[id].native ? {alternateName: M[id].native} : {}), ...(M[id].cc.length ? {nationality: M[id].cc.map(c => ({'@type': 'Country', name: cName(c)}))} : {}),
   memberOf: M[id].groups.map(g => ({'@type': 'MusicGroup', name: G[g].name, url: abs(pG(g))}))});
 const ldGroup = id => ({'@context': 'https://schema.org', '@type': 'MusicGroup', name: G[id].name, url: abs(pG(id)),
-  member: G[id].members.map(p => ({'@type': 'Person', name: M[p.id].name, url: abs(pA(p.id))})),
+  member: G[id].members.map(p => ({'@type': 'Person', name: M[p.id].name, ...(hasPage(p.id) ? {url: abs(pA(p.id))} : {})})),
   album: G[id].recs.map(r => ({'@type': 'MusicAlbum', name: R[r].title, url: abs(pR(r))}))});
 const ldAlbum = id => { const r = R[id]; return {'@context': 'https://schema.org', '@type': 'MusicAlbum', name: r.title, ...(r.native ? {alternateName: r.native} : {}), url: abs(pR(id)), ...(r.year ? {datePublished: String(r.year)} : {}),
-  byArtist: r.lead.map(who), contributor: r.people.filter(p => !r.lead.includes(p.id)).map(p => ({'@type': 'Person', name: M[p.id].name, url: abs(pA(p.id))})),
+  byArtist: r.lead.map(who), contributor: r.people.filter(p => !r.lead.includes(p.id)).map(p => ({'@type': 'Person', name: M[p.id].name, ...(hasPage(p.id) ? {url: abs(pA(p.id))} : {})})),
   numTracks: r.tracks.length, track: r.tracks.length ? {'@type': 'ItemList', numberOfItems: r.tracks.length, itemListElement: r.tracks.map(t => ({'@type': 'ListItem', position: t.no, item: {'@type': 'MusicRecording', name: t.title, duration: isoDur(t.sec)}}))} : undefined}; };
 const ldSong = key => ({'@context': 'https://schema.org', '@type': 'MusicComposition', name: S[key].title, url: abs(pS(key)),
   recordedAs: S[key].apps.map(a => ({'@type': 'MusicRecording', name: S[key].title, inAlbum: {'@type': 'MusicAlbum', name: R[a.rid].title, url: abs(pR(a.rid))}}))});
@@ -645,7 +647,7 @@ ${json}
       </form>
       <nav class="nav"><span id="cst"></span><a href="${href('list.html')}">${esc(L('index'))}</a></nav>
     </div>
-    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-top="${esc(pA(ROOT))}" data-k="${esc(p)}" data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${lead ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}></div>
+    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-top="${esc(pA(ROOT))}" data-k="${esc(p)}" data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${lead && (G[lead] || hasPage(lead)) ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}></div>
   </div>
 </header>
 <main>${body}</main>
@@ -679,7 +681,7 @@ const ctx = {M, G};
     ld: {'@context': 'https://schema.org', '@type': 'WebSite', name: 'SessionMap', url: abs('index.html'), inLanguage: lang}});
   cur = 'list.html';
   page({p: 'list.html', title: L('tIndex'), desc: L('dIndex', Object.keys(M).length), label: L('index'), body: indexBody()});
-  for (const id of Object.keys(M)) {
+  for (const id of Object.keys(M).filter(hasPage)) {
     cur = pA(id);
     const m = M[id];
     page({p: pA(id), title: L('tArtist', tName(id)), desc: L('dArtist', m, m.lead.length, m.grp.length, m.side.length, coOf(id).length), label: m.name, body: artistBody(id), ld: ldArtist(id), net: hasNet(id)});
@@ -721,7 +723,8 @@ const ctx = {M, G};
   }
   // 検索用の索引（パスは言語ルートからの相対）
   const idx = [
-    ...Object.values(M).map(m => ['a', pA(m.id), m.name, `${m.inst} · ${L('worksShort', recsOf(m.id).length)}`, m.native || '']),
+    // ページの無い人（1 作だけ）は、その作品のページへ
+    ...Object.values(M).filter(m => hasPage(m.id) || recsOf(m.id).length).map(m => hasPage(m.id) ? ['a', pA(m.id), m.name, `${m.inst} · ${L('worksShort', recsOf(m.id).length)}`, m.native || ''] : ['a', pR(recsOf(m.id)[0]), m.name, `${m.inst} · ${R[recsOf(m.id)[0]].title}`, m.native || '']),
     ...Object.values(G).map(g => ['g', pG(g.id), g.name, `${L('group')} · ${L('worksShort', g.recs.length)}`]),
     ...Object.values(R).map(r => ['r', pR(r.id), r.title, `${yr(r.year)} · ${leaderNames(r)}`, r.native || '']),
     ...Object.keys(S).filter(hasSongPage).map(k => ['s', pS(k), '♪ ' + S[k].title, `${L('song')} · ${L('worksShort', songRecs(k).length)}`])
