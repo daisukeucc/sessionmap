@@ -1,6 +1,7 @@
 # 毎日の自動取り込み（node tools/mbimport.js daily）で先に扱うもの。1行1件（列はタブ区切り）
 #   MBID か名前<TAB>注記                        リーダー作を最大10作
 #   sideman MBID か名前<TAB>注記                参加作を最大10作
+#     人の行は3列目に all（全部）か数を書くと、10作より多く取る
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 0f9997bd-e079-429e-8ccd-9378c9b0c746	Weather Report
@@ -19,6 +20,78 @@ sideman f09d8f8d-fe50-4d3f-83fe-1db717dd16ed	Shamek Farrah
 sideman 92a0f97c-311e-4ca9-8bb3-247b3d96d41b	Weldon Irvine
 8abb043a-c0f0-47e9-a90f-ad4d828b234d	Music Inc.（Charles Tolliver）
 7aa9a7fb-9891-40e8-9444-ffe76dc1d038	Oneness of Juju
+77de7e8d-cbc5-417a-975e-1d28c7ba6a60	富樫雅彦 Masahiko Togashi	all
+sideman 77de7e8d-cbc5-417a-975e-1d28c7ba6a60	富樫雅彦 Masahiko Togashi	all
+55a95705-8d03-4478-b57c-de976206f3cf	山下洋輔 Yosuke Yamashita	all
+sideman 55a95705-8d03-4478-b57c-de976206f3cf	山下洋輔 Yosuke Yamashita	all
+5216d6d4-144f-481b-a38a-364d7e72e4e5	菊地雅章 Masabumi Kikuchi	all
+sideman 5216d6d4-144f-481b-a38a-364d7e72e4e5	菊地雅章 Masabumi Kikuchi	all
+378278bf-9cdd-4b4a-b319-38eddab9f1b1	渡辺貞夫 Sadao Watanabe
+sideman 378278bf-9cdd-4b4a-b319-38eddab9f1b1	渡辺貞夫 Sadao Watanabe
+78fe2146-ec71-44c8-86eb-117607e53933	穐吉敏子 Toshiko Akiyoshi
+sideman 78fe2146-ec71-44c8-86eb-117607e53933	穐吉敏子 Toshiko Akiyoshi
+60d3fa1e-05eb-457c-ae11-9eee4bcf51b8	日野皓正 Terumasa Hino
+sideman 60d3fa1e-05eb-457c-ae11-9eee4bcf51b8	日野皓正 Terumasa Hino
+52173902-3bd0-4ed2-9eeb-899127789ffc	福居良 Ryo Fukui
+sideman 52173902-3bd0-4ed2-9eeb-899127789ffc	福居良 Ryo Fukui
+cf594e51-031b-453b-85cf-95bfef2ecae0	鈴木勲 Isao Suzuki
+sideman cf594e51-031b-453b-85cf-95bfef2ecae0	鈴木勲 Isao Suzuki
+3e07e221-b993-476e-8de8-6b274df2a8ee	土岐英史 Hidefumi Toki
+sideman 3e07e221-b993-476e-8de8-6b274df2a8ee	土岐英史 Hidefumi Toki
+9a93b39f-d227-44d9-94df-965a0b52804a	渡辺香津美 Kazumi Watanabe
+sideman 9a93b39f-d227-44d9-94df-965a0b52804a	渡辺香津美 Kazumi Watanabe
+1c9d2e11-ebd5-414e-a6a9-6ebea0e61c50	板橋文夫 Fumio Itabashi
+sideman 1c9d2e11-ebd5-414e-a6a9-6ebea0e61c50	板橋文夫 Fumio Itabashi
+e15df4d0-9c8a-4c5d-b3e3-33297e118604	峰厚介 Kohsuke Mine
+sideman e15df4d0-9c8a-4c5d-b3e3-33297e118604	峰厚介 Kohsuke Mine
+72bdbdf3-c3dd-4ab3-a015-512903205585	鈴木弘 Hiroshi Suzuki
+sideman 72bdbdf3-c3dd-4ab3-a015-512903205585	鈴木弘 Hiroshi Suzuki
+31eb1e9e-ff5d-438a-89f6-054766a266aa	向井滋春 Shigeharu Mukai
+sideman 31eb1e9e-ff5d-438a-89f6-054766a266aa	向井滋春 Shigeharu Mukai
+a13306b9-f1a5-456a-846c-aff29229ad43	益田幹夫 Mikio Masuda
+sideman a13306b9-f1a5-456a-846c-aff29229ad43	益田幹夫 Mikio Masuda
+b9d2be2a-1d31-4371-a2b6-3f69ebcd5386	今田勝 Masaru Imada
+sideman b9d2be2a-1d31-4371-a2b6-3f69ebcd5386	今田勝 Masaru Imada
+233359be-23d3-4c0c-bfb8-405f52bf1538	北村英治 Eiji Kitamura
+sideman 233359be-23d3-4c0c-bfb8-405f52bf1538	北村英治 Eiji Kitamura
+40d40a8c-b7a7-4af0-9483-7b32c849ac1a	白木秀雄 Hideo Shiraki
+sideman 40d40a8c-b7a7-4af0-9483-7b32c849ac1a	白木秀雄 Hideo Shiraki
+d05027df-1599-4a1b-8ade-2c911d4003c3	山本邦山 Hozan Yamamoto
+sideman d05027df-1599-4a1b-8ade-2c911d4003c3	山本邦山 Hozan Yamamoto
+59e0a0d4-e321-4f12-aa84-40f1b48ad346	宮沢昭 Akira Miyazawa
+sideman 59e0a0d4-e321-4f12-aa84-40f1b48ad346	宮沢昭 Akira Miyazawa
+136cc5cd-3a68-47ca-bee3-11fe24e8ef35	増尾好秋 Yoshiaki Masuo
+sideman 136cc5cd-3a68-47ca-bee3-11fe24e8ef35	増尾好秋 Yoshiaki Masuo
+9fda51b9-841e-479c-86c2-da119e3c605d	日野元彦 Motohiko Hino
+sideman 9fda51b9-841e-479c-86c2-da119e3c605d	日野元彦 Motohiko Hino
+05e142b4-eb26-4957-863a-16b922c3830c	山本剛 Tsuyoshi Yamamoto
+sideman 05e142b4-eb26-4957-863a-16b922c3830c	山本剛 Tsuyoshi Yamamoto
+f80dfb12-9c9d-4227-8f56-4915baa0ff20	森山威男 Takeo Moriyama
+sideman f80dfb12-9c9d-4227-8f56-4915baa0ff20	森山威男 Takeo Moriyama
+34592934-2a0f-4ea0-a220-f404af3617b8	高柳昌行 Masayuki Takayanagi
+sideman 34592934-2a0f-4ea0-a220-f404af3617b8	高柳昌行 Masayuki Takayanagi
+e6d03f96-e66c-4910-bd6a-23ee3edbb09e	阿部薫 Kaoru Abe
+sideman e6d03f96-e66c-4910-bd6a-23ee3edbb09e	阿部薫 Kaoru Abe
+05d7c76c-1762-40cf-8413-7cb492c21d38	中村照夫 Teruo Nakamura
+sideman 05d7c76c-1762-40cf-8413-7cb492c21d38	中村照夫 Teruo Nakamura
+0c48de2d-7cb9-43a4-ac0a-64d81b33578c	福村博 Hiroshi Fukumura
+sideman 0c48de2d-7cb9-43a4-ac0a-64d81b33578c	福村博 Hiroshi Fukumura
+549eb410-56c5-45ff-b3de-a1f4144ef740	川崎燎 Ryo Kawasaki
+sideman 549eb410-56c5-45ff-b3de-a1f4144ef740	川崎燎 Ryo Kawasaki
+c18c492f-4e9e-4607-b9ea-1a4c4534243f	植松孝夫 Takao Uematsu
+sideman c18c492f-4e9e-4607-b9ea-1a4c4534243f	植松孝夫 Takao Uematsu
+d7243f72-efb1-4cb9-8cdb-00e171772cc7	武田和命 Kazunori Takeda
+sideman d7243f72-efb1-4cb9-8cdb-00e171772cc7	武田和命 Kazunori Takeda
+1f4bb340-7a49-480f-8910-9432174541c0	沖至 Itaru Oki
+sideman 1f4bb340-7a49-480f-8910-9432174541c0	沖至 Itaru Oki
+48f8ee0c-8770-41ff-b458-bfb236e4d808	高瀬アキ Aki Takase
+sideman 48f8ee0c-8770-41ff-b458-bfb236e4d808	高瀬アキ Aki Takase
+241aea9a-97e0-4d0c-8a5e-cee788826825	寺下誠 Makoto Terashita
+sideman 241aea9a-97e0-4d0c-8a5e-cee788826825	寺下誠 Makoto Terashita
+79cfbc1b-9db5-429c-b80b-11dd4afcbbca	村上寛 Hiroshi Murakami
+sideman 79cfbc1b-9db5-429c-b80b-11dd4afcbbca	村上寛 Hiroshi Murakami
+2740dc84-f65e-48cd-aef1-d272fd557120	沢田駿吾 Shungo Sawada
+sideman 2740dc84-f65e-48cd-aef1-d272fd557120	沢田駿吾 Shungo Sawada
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
 label 713c4a95-6616-442b-9cf6-14e1ddfd5946	Blue Note	1939-1979
 label 11847c89-4b2c-4866-84c3-f72e264c0f66	Prestige	1949-1979
@@ -77,3 +150,5 @@ label 342dfc5a-eab6-46eb-81ad-08ec6faa84c6	Delmark	1953-1995	jazz
 label 1172fd92-3283-403b-a000-afbb9fae553a	CJR	
 label 39e7fa0c-def3-4751-9a7e-cc3e79cdd088	EPI	1970-1990
 label e280b190-f31f-445f-9ca9-f07f79f42dba	Muntu	1975-1985
+label 17b0c1b2-3bb3-4171-9225-d2fd5fac3f5b	Three Blind Mice	1970-1990
+label c882c9f6-1bd5-4d98-9cd9-d21a5db80cc7	Takt	1965-1980

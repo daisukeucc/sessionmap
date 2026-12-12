@@ -429,6 +429,7 @@ function candidates(min, maxlead) {
     // mb/queue.txt の先頭から、合計 --albums 作になるまで取り込む。1行1件:
     //   MBID か名前<TAB>注記                 その人のリーダー作（最大10作）
     //   sideman MBID か名前<TAB>注記         その人の参加作（最大10作）
+    //     人の行は 3 列目に all（全部）か数を書くと、10 作より多く取る
     //   label レーベルMBID<TAB>注記<TAB>年の範囲  そのレーベルの作品を古い順に（全部取り込むまで毎日続ける）
     //     4 列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
     // キューが尽きたら、登場の多い人（リーダー作が10作未満で、まだ daily で扱っていない人）を自動で選ぶ。
@@ -458,9 +459,13 @@ function candidates(min, maxlead) {
           if (!r.done) continue; // 残りは次回
         } else {
           const id = await resolveArtist(t.q);
-          const n = t.kind === 'sideman' ? await addSideman(id, opt('max', 10), albums) : await addArtist(id, opt('max', 10), albums);
+          // 3 列目に all か数を書くと、その数まで（all は全部）。1 回の上限を超える分は次回に続ける
+          const lim = t.years === 'all' ? Infinity : (+t.years || opt('max', 10)), cap = Math.min(lim, budget - added);
+          const n = t.kind === 'sideman' ? await addSideman(id, cap, albums) : await addArtist(id, cap, albums);
           save(); console.log(`${n} 作を追加`);
-          done.push(id); added += n;
+          added += n;
+          if (lim > cap && n >= cap) continue; // 残りは次回
+          done.push(id);
         }
       } catch (e) {
         if (e.timeup) { save(); console.log(`  ${e.message}`); break; }
