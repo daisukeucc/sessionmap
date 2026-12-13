@@ -17,30 +17,5 @@ label 4b8b188f-d7b2-45ee-852b-a9dc7728d1da	BYG Records（Actuel など。ロッ�
 label 1edf842b-d727-4d27-8db6-f31882443f89	ECM Records（全部。ECM New Series は別レーベル扱いで入れない）
 label 93c3b044-2b4e-4239-a73b-8fb76f3e6ca9	Impulse!（全部。人ごとの取り込みで入っていない分を補う）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-label 3751e54b-ef44-4f53-8167-e5d6aea1d908	Trio（日本）	1969-1985
-label ad74515d-82f9-4597-8ceb-274f5714fd95	DIW	1979-1995
-label 1953718e-ca2a-4345-9c18-ef79689a8177	Whynot	1975-1980
-label 06a5486b-401a-4640-99b5-d42be3aa4a8d	Denon Jazz	1975-1990
-label 113f3af2-045c-40a6-a6f0-1edfc14c79d2	Nilva	1978-1990
-label 20973134-46d0-4b99-811b-3a41b94aee93	Timeless	1975-1995
-label cd13c875-62b7-4a40-9649-bcce410ad979	Survival（Rashied Ali）	1972-1980
-label 582afbb0-b765-42da-a26d-7d76831f01c7	Freelance	1970-1995
-label 9909535b-db9e-4515-a6c4-951bba622261	Theresa	1975-1995
-label 3b0053b8-078a-404c-a2ae-f90d43c69e99	Theresa（別登録）	1975-1995
-label d5c8c564-14dc-40dc-bc10-9a69c44aec16	Im-Hotep	1970-1985
-label 0c6f2f2f-d50f-44f8-8311-692852bdad4c	Zulu（Phil Cohran）	1965-1980
-label f1238ae1-7299-48eb-9fd8-cb95199c4d59	IPS	1970-1985
-label 4366f8ed-5e8b-4720-8e69-2e43561f09b6	Catalyst	1970-1980
-label 4c119b4a-d398-454a-be5d-96b7aac653bc	Folkways	1948-1987	jazz
-label fc9558f3-763a-45b4-a8da-26d25438cb82	Idibib	1975-1990
-label 32e1b749-523c-43ff-9532-2d074f9ea325	Mainstream	1964-1979	jazz
-label 9fa5de6a-af56-44f6-b93d-4ce063547aad	Mbari	1970-1985
-label a254f848-1e11-4d1b-8c6c-f6edd9915549	Universal Justice	1970-1985
-label 1245d2e7-3a04-4f71-8f61-fffe9fc1d626	Nodlew	1968-1990
-label 081eeac9-0867-41ef-bbbd-0da57a12c512	Bija	1970-1990
-label 342dfc5a-eab6-46eb-81ad-08ec6faa84c6	Delmark	1953-1995	jazz
-label 1172fd92-3283-403b-a000-afbb9fae553a	CJR	
-label 39e7fa0c-def3-4751-9a7e-cc3e79cdd088	EPI	1970-1990
-label e280b190-f31f-445f-9ca9-f07f79f42dba	Muntu	1975-1985
 label 17b0c1b2-3bb3-4171-9225-d2fd5fac3f5b	Three Blind Mice	1970-1990
 label c882c9f6-1bd5-4d98-9cd9-d21a5db80cc7	Takt	1965-1980
