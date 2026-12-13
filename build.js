@@ -19,6 +19,10 @@ const ROOT = 'miles'; // TOPページに出すミュージシャン兼「何ス�
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const slugify = s => s.replace(/['’]/g, '').replace(/&/g, ' and ').toLowerCase().replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[łŁ]/g, 'l').replace(/ß/g, 'ss').replace(/[œŒ]/g, 'oe').replace(/[đĐ]/g, 'd').normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+// 日本語など英字以外の文字の名前は、slugify だと文字が消えて空や「and」だけになる（全部が同じ URL・同じ曲になってしまう）ので、その文字を残す
+// 例: 富樫雅彦&インター・アクション → 富樫雅彦-インター-アクション。サイトマップと canonical では %エンコードする（abs）
+const NONLATIN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Cyrillic}\p{Script=Greek}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Thai}]/u;
+const urlSlug = s => (NONLATIN.test(s) ? s.normalize('NFKC').toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') : slugify(s)) || 'untitled';
 const isoDur = s => s ? `PT${Math.floor(s / 60)}M${s % 60}S` : undefined;
 
 // ---- 文言 ----
@@ -95,7 +99,7 @@ for (const [id, title, year, label, leaders, ppl, native] of D.records) {
 }
 const recsOf = mid => [...M[mid].lead, ...M[mid].grp, ...M[mid].side];
 const S = {}, ALIAS = D.songAlias || {};
-const songKey = t => { const k = slugify(t); return ALIAS[k] || k; };
+const songKey = t => { const k = urlSlug(t); return ALIAS[k] || k; };
 for (const [rid, list] of Object.entries(D.tracks || {})) {
   if (!R[rid]) continue;
   R[rid].tracks = list.map(([title, sec, note], i) => {
@@ -125,9 +129,9 @@ const dist = {[ROOT]: 0}, via = {};
 // ---- URL（言語に依存しない基本パス）----
 const uniq = (map, base) => { let s = base, i = 2; while (Object.values(map).includes(s)) s = `${base}-${i++}`; return s; };
 const mSlug = {}, rSlug = {}, gSlug = {};
-for (const m of Object.values(M)) mSlug[m.id] = uniq(mSlug, slugify(m.name));
-for (const r of Object.values(R)) rSlug[r.id] = uniq(rSlug, slugify(r.title));
-for (const g of Object.values(G)) gSlug[g.id] = uniq(gSlug, slugify(g.name));
+for (const m of Object.values(M)) mSlug[m.id] = uniq(mSlug, urlSlug(m.name));
+for (const r of Object.values(R)) rSlug[r.id] = uniq(rSlug, urlSlug(r.title));
+for (const g of Object.values(G)) gSlug[g.id] = uniq(gSlug, urlSlug(g.name));
 const pA = id => `artist/${mSlug[id]}.html`, pR = id => `album/${rSlug[id]}.html`, pG = id => `group/${gSlug[id]}.html`, pS = k => `song/${k}.html`;
 // ミュージシャンのページを作る人: 2 作以上に参加しているか、グループに所属している人（1 作だけの人は名前だけ出し、2 作目が入ったらページを作る）
 const hasPage = id => !!M[id] && (id === ROOT || recsOf(id).length >= 2 || M[id].groups.length > 0);
@@ -180,7 +184,7 @@ const rel = target => { const r = P.relative(P.dirname(cur), target); return r |
 const href = p => rel(p);
 // 外向けの正式な URL は拡張子なし（Cloudflare は /x.html を /x へ転送するので、canonical もそれに合わせる）
 const clean = p => p.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
-const abs = p => `${SITE}/${clean(p)}`;
+const abs = p => `${SITE}/${encodeURI(clean(p))}`;
 
 // ---- 部品 ----
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
@@ -236,7 +240,7 @@ const coverImg = (r, big) => { const e = coverHit(r.id); return e ? `<img src="$
 const coverCredit = r => { const e = COVERS[r.id]; if (!coverKnown(r.id)) return '';
   return e.k === 'none' ? esc(L('coverNone')) : `${esc(L('coverFrom'))}<a href="${esc(e.k === 'it' ? e.l : 'https://musicbrainz.org/release-group/' + e.id)}" target="_blank" rel="noopener">${e.k === 'it' ? 'Apple Music' : 'Cover Art Archive'}</a>`; };
 const cover = (r, big) => { const h = hash(r.id); return `<span class="cov p${h % 7} v${(h >> 3) % 5}${big ? ' big' : ''}" data-r="${esc(r.id)}"><span class="ld">${esc(leaderNames(r))}</span><span class="t">${esc(r.title)}</span>${coverImg(r, big)}</span>`; };
-const pY = y => `year/${y}.html`, pL = l => `label/${slugify(l)}.html`, pC = c => `country/${slugify(cName(c))}.html`;
+const pY = y => `year/${y}.html`, pL = l => `label/${urlSlug(l)}.html`, pC = c => `country/${slugify(cName(c))}.html`;
 // カードはジャケット（作品へのリンク）と、年・レーベルのリンクを分けて持つ（リンクの入れ子を避ける）
 const card = (r, note) => `<div class="cw"><a class="cwa" href="${href(pR(r.id))}">${cover(r)}</a><span class="cap">${ylink(r.year, `<b>${esc(yr(r.year))}</b>`)}${r.label ? ` · ${llink(r.label)}` : ''}${note ? `<br>${note}` : ''}</span></div>`;
 // 長い一覧は最初の数件だけ見せ、「Show all」で全部を開く（HTML には全件を書くので検索エンジンには全部見える）
