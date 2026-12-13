@@ -134,9 +134,22 @@ async function each(stream, tag, fn) {
 async function latestMonth() {
   const y = new Date().getFullYear();
   for (const yy of [y, y - 1]) {
-    const html = await (await fetch(`https://data.discogs.com/?prefix=data%2F${yy}%2F`, {headers: {'User-Agent': UA}})).text();
+    const res = await fetch(`https://data.discogs.com/?prefix=data%2F${yy}%2F`, {headers: {'User-Agent': UA}});
+    const html = await res.text();
     const m = [...html.matchAll(/discogs_(\d{8})_releases\.xml\.gz/g)].map(x => x[1]).sort();
     if (m.length) return m[m.length - 1];
+    // 一覧が読めなかったとき（GitHub の実行環境からだと弾かれることがある）は、原因が分かるように応答の頭を出す
+    console.log(`  ダンプの一覧が読めませんでした (${yy}年, ${res.status}): ${html.slice(0, 300).replace(/\s+/g, ' ')}`);
+  }
+  // 一覧が読めなくても、ダンプは毎月1日付けで出るので、今月と先月の分を直接確かめる
+  const d = new Date();
+  for (let i = 0; i < 2; i++) {
+    const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i, 1));
+    const mm = `${t.getUTCFullYear()}${String(t.getUTCMonth() + 1).padStart(2, '0')}01`;
+    const url = `https://data.discogs.com/?download=data%2F${mm.slice(0, 4)}%2Fdiscogs_${mm}_releases.xml.gz`;
+    const res = await fetch(url, {headers: {'User-Agent': UA, Range: 'bytes=0-0'}});
+    console.log(`  ${mm} のダンプを直接確かめました (${res.status})`);
+    if (res.status === 200 || res.status === 206) return mm;
   }
   throw new Error('ダンプが見つかりません');
 }
