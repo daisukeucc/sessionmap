@@ -234,6 +234,7 @@ async function build() {
   const D = window.DB;
   const albums = readJson(ALBUMS, []);
   const ids = readJson(IDS, {artists: {}, groups: {}, albums: {}});
+  const SAME = readJson(path.join(MB, 'same.json'), {});
   const flagOk = c => fs.existsSync(path.join(ROOT, 'flags', c.toLowerCase() + '.svg'));
   const handByName = {};
   for (const [id, [name]] of Object.entries(D.musicians)) handByName[norm(name)] = id;
@@ -255,6 +256,7 @@ async function build() {
       if (!ids.groups[a.id]) ids.groups[a.id] = handGroupByName[norm(a.name)] || handGroupByName[norm(latinName(a))] || fresh(slugify(latinName(a)) || 'mb-' + a.id.slice(0, 8), usedIds);
       return ids.groups[a.id];
     }
+    if (SAME[a.id]) ids.artists[a.id] = SAME[a.id]; // 名前の表記が違う同一人物（mb/same.json で手入力の人に寄せる）
     if (!ids.artists[a.id]) ids.artists[a.id] = handByName[norm(a.name)] || handByName[norm(latinName(a))] || fresh(slugify(latinName(a)) || 'mb-' + a.id.slice(0, 8), usedIds);
     return ids.artists[a.id];
   };

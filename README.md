@@ -18,6 +18,10 @@ The jazz discography linked by musicians.
 | `app.js` / `site.css` | 静的サイト用のクライアント処理と追加スタイル |
 | `index.html` | 1ファイル版（URLの `#` で画面を切り替える旧方式。スタイルの元でもある） |
 
+## 同じ人が2人に分かれたとき
+
+MusicBrainz の名前の表記が手入力と違う（例: Eric Kamau Grávátt と Eric Gravatt）と、別人として登録される。`mb/same.json` に「MusicBrainz の MBID: 手入力の id」を足すと、次の取り込みから1人にまとまる。
+
 ## ミュージシャンのページ
 
 ページを作るのは、2作以上に参加している人か、グループに所属している人だけ（`build.js` の `hasPage`）。参加作が1作だけの人は、作品のページなどに名前だけ出し（リンクなし）、検索ではその作品のページへ飛ぶ。取り込みで2作目が入ると、次のビルドでページができる。ファイル数を抑えるため（Cloudflare の上限）。
