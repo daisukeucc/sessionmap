@@ -66,8 +66,12 @@ a.lang{display:inline-flex;align-items:center;text-decoration:none}
 /* ジャケット画像の読み込み中（と、まだ調べていない作品をブラウザで検索しているあいだ .srch）: 暗い下地の上で輪がくるくる回る。読み込み終わったら画像に切り替わる（読み込めなければ図柄のジャケットのまま） */
 .cov img:not(.ok){opacity:1;background:#1b1c1f}
 .cov:has(>img:not(.ok))::after,.cov.srch::after{content:"";position:absolute;left:50%;top:50%;z-index:3;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid rgba(241,240,236,.18);border-top-color:var(--mus);background:rgba(17,18,20,.55);box-shadow:0 0 0 6px rgba(17,18,20,.55);animation:covspin .8s linear infinite}
-/* ブラウザで検索しているあいだ（まだ img が無い）も、画像の読み込み中と同じ黒い背景の上に輪を出す（輪の影を広げて仮のジャケットを隠す。色は読み込み中に重なって見える色と同じ） */
-.cov.srch::after{background:#161719;box-shadow:0 0 0 6px #161719,0 0 0 2000px #1b1c1f}
+/* ブラウザで検索しているあいだ（まだ img が無い）も、画像の読み込み中と同じ黒い背景の上に輪を出す。
+   枠そのものを黒くし、仮のジャケットの柄と文字を隠す（回る輪に大きな影を付けると、Chrome で描画が追いつかず画面が黒く抜けた） */
+.cov.srch{background:#1b1c1f}
+.cov.srch::before{display:none}
+.cov.srch>*{visibility:hidden}
+.cov.srch::after{background:#161719;box-shadow:0 0 0 6px #161719}
 .cov.big:has(>img:not(.ok))::after,.cov.big.srch::after{width:44px;height:44px;margin:-22px 0 0 -22px;border-width:4px}
 @keyframes covspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.cov:has(>img:not(.ok))::after,.cov.srch::after{animation-duration:2.4s}}
