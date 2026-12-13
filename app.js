@@ -270,9 +270,11 @@ const run = async () => {
     const id = queue.shift();
     try { cache[id] = await lookup(META[id]); saveCache(); fails = 0; }
     catch (e) { if (++fails >= 2) { stopped = true; status(L('coverBlocked')); } }
-    document.querySelectorAll(`.cov[data-r="${id}"]`).forEach(el => paint(el, cache[id]));
+    document.querySelectorAll(`.cov[data-r="${id}"]`).forEach(el => { el.classList.remove('srch'); paint(el, cache[id]); });
     credit(id);
   }
+  // 止まったとき（制限など）は、検索待ちの輪も消す
+  document.querySelectorAll('.cov.srch').forEach(el => el.classList.remove('srch'));
   if (!stopped) status('');
 };
 if (C) {
@@ -280,7 +282,8 @@ if (C) {
   document.querySelectorAll('.cov[data-r]').forEach(el => {
     const id = el.dataset.r;
     if (cache[id]) paint(el, cache[id]);
-    else if (META[id] && !seen.has(id)) { seen.add(id); queue.push(id); }
+    // まだ調べていない作品は、検索しているあいだも読み込み中の輪を出す（srch）
+    else if (META[id]) { el.classList.add('srch'); if (!seen.has(id)) { seen.add(id); queue.push(id); } }
   });
   document.querySelectorAll('[data-credit]').forEach(p => credit(p.dataset.credit));
   run();
