@@ -654,7 +654,9 @@ ${json}
       </form>
       <nav class="nav"><span id="cst"></span><a href="${href('list.html')}">${esc(L('index'))}</a></nav>
     </div>
-    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-top="${esc(pA(ROOT))}" data-k="${esc(p)}" data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${lead && (G[lead] || hasPage(lead)) ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}></div>
+    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-top="${esc(pA(ROOT))}" data-k="${esc(p)}" data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${lead && (G[lead] || hasPage(lead)) ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}>${
+      // 初めから「Home > （リーダー >）このページ」を入れておく（app.js が辿った経路に書き換える。空だと後から行が増えて本文がずれる）
+      [`<a href="${href('index.html')}">Home</a>`, ...(lead && (G[lead] || hasPage(lead)) ? [`<a href="${href(G[lead] ? pG(lead) : pA(lead))}">${esc(nameOf(lead))}</a>`] : []), `<span class="now">${esc(label)}</span>`].join('<i>&gt;</i>')}</div>
   </div>
 </header>
 <main>${body}</main>

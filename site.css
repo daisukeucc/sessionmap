@@ -111,3 +111,9 @@ footer .in{padding-bottom:64px}
 
 /* ページの無いミュージシャン（参加作が 1 作だけ）は名前だけ */
 .cr.nolink:hover .nm{text-decoration:none}
+/* ヘッダーの「Loading covers N」: 出たり消えたりしても Index や検索窓の位置が動かないよう、Index の左に重ねて置く */
+.hd .nav{position:relative}
+.hd #cst{position:absolute;right:100%;top:50%;transform:translateY(-50%);margin-right:12px;pointer-events:none}
+/* 関係図: 描かれる前（中身が空のとき）だけ高さを取っておく（後から図が出て、下の内容が押し下げられるのを防ぐ）。描いたあとは図の高さになる */
+[data-net]:empty{min-height:400px}
+@media (max-width:640px){[data-net]:empty{min-height:calc((100vw - 40px) * 1.5)}}

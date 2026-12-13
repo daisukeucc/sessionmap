@@ -303,7 +303,19 @@
 
     draw('enter');
     if (typeof ResizeObserver === 'function') {
-      const ro = new ResizeObserver(() => { if (!box.isConnected) { ro.disconnect(); return; } if (Math.abs(Math.round(box.clientWidth) - lastW) > 24) draw(); });
+      // 幅が変わったら描き直す。ただし幅が落ち着いてから（0.2 秒動かなければ）にし、描き直しが続くとき（スクロールバーの出入りなどで幅が行き来する）は
+      // 2 秒に 1 回までにする（何度も描き直して読み込み直しているように見えるのを防ぐ）
+      let wait = 0, lastDraw = performance.now();
+      const check = () => {
+        if (!box.isConnected || Math.abs(Math.round(box.clientWidth) - lastW) <= 24) return;
+        const since = performance.now() - lastDraw;
+        if (since < 2000) { wait = setTimeout(check, 2000 - since); return; }
+        lastDraw = performance.now(); draw();
+      };
+      const ro = new ResizeObserver(() => {
+        if (!box.isConnected) { ro.disconnect(); return; }
+        clearTimeout(wait); wait = setTimeout(check, 200);
+      });
       ro.observe(box);
     }
     return {center: id => { if (byId.has(id) && byId.get(id) !== c) recenter(byId.get(id)); }};
