@@ -9,6 +9,10 @@
 55a95705-8d03-4478-b57c-de976206f3cf	山下洋輔 Yosuke Yamashita（同上）	all
 label 17b0c1b2-3bb3-4171-9225-d2fd5fac3f5b	Three Blind Mice（同上）	1970-1990
 label c882c9f6-1bd5-4d98-9cd9-d21a5db80cc7	Takt（同上）	1965-1980
+label 2571d855-aa62-4009-9bc0-ebd9f4f70721	India Navigation（全部）
+label c83e07b1-3b95-4b6a-a4b8-a094e013cbdb	Strata-East（全部）
+label fb00d043-1ad1-4088-b546-7644d49a77d7	Nimbus West Records（Horace Tapscott のレーベル。全部）
+label 549428b8-8ae7-4eb8-9f49-6bb690c79617	Tribe（デトロイト。全部）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
 label 3751e54b-ef44-4f53-8167-e5d6aea1d908	Trio（日本）	1969-1985
 label ad74515d-82f9-4597-8ceb-274f5714fd95	DIW	1979-1995
