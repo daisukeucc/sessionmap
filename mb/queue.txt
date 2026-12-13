@@ -15,6 +15,7 @@ label fb00d043-1ad1-4088-b546-7644d49a77d7	Nimbus West Records（Horace Tapscott
 label 549428b8-8ae7-4eb8-9f49-6bb690c79617	Tribe（デトロイト。全部）
 label 4b8b188f-d7b2-45ee-852b-a9dc7728d1da	BYG Records（Actuel など。ロックも多いのでジャズだけ）		jazz
 label 1edf842b-d727-4d27-8db6-f31882443f89	ECM Records（全部。ECM New Series は別レーベル扱いで入れない）
+label 93c3b044-2b4e-4239-a73b-8fb76f3e6ca9	Impulse!（全部。人ごとの取り込みで入っていない分を補う）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
 label 3751e54b-ef44-4f53-8167-e5d6aea1d908	Trio（日本）	1969-1985
 label ad74515d-82f9-4597-8ceb-274f5714fd95	DIW	1979-1995
