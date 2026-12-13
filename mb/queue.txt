@@ -4,6 +4,11 @@
 #     人の行は3列目に all（全部）か数を書くと、10作より多く取る
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
+5216d6d4-144f-481b-a38a-364d7e72e4e5	菊地雅章 Masabumi Kikuchi（演奏者の記載が無い作品も保留として拾い直す）	all
+77de7e8d-cbc5-417a-975e-1d28c7ba6a60	富樫雅彦 Masahiko Togashi（同上）	all
+55a95705-8d03-4478-b57c-de976206f3cf	山下洋輔 Yosuke Yamashita（同上）	all
+label 17b0c1b2-3bb3-4171-9225-d2fd5fac3f5b	Three Blind Mice（同上）	1970-1990
+label c882c9f6-1bd5-4d98-9cd9-d21a5db80cc7	Takt（同上）	1965-1980
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
 label 3751e54b-ef44-4f53-8167-e5d6aea1d908	Trio（日本）	1969-1985
 label ad74515d-82f9-4597-8ceb-274f5714fd95	DIW	1979-1995

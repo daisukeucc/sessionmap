@@ -84,6 +84,18 @@ const roleOf = rel => {
   return [];
 };
 
+// Discogs の担当（tools/discogs.js が小文字にして "楽器[補足]" の形で渡す。例: "saxophone[tenor]"）→ 略号の配列
+// 演奏以外（制作・録音・デザインなど）は tools/discogs.js で除いてある。ここでは名前だけの役割も除く
+const DG_ALIAS = {vocals: 'vo', voice: 'vo', 'lead vocals': 'vo', 'backing vocals': 'vo', scat: 'vo', 'arranged by': 'arr', arranger: 'arr', 'horns arranged by': 'arr', 'strings arranged by': 'arr',
+  conductor: 'cond', keyboards: 'key', synthesizers: 'key', 'acoustic bass': 'b', 'upright bass': 'b', contrabass: 'b', 'electric bass': 'b', 'drum': 'ds', congas: 'perc', 'conga': 'perc', 'bongos': 'perc', 'electric guitar': 'g'};
+const DG_SKIP = /^(featuring|performer|musician|leader|soloist|orchestra|band|ensemble|choir|chorus|guest|instruments|other|members|effects|sound effects|dialog|scratches|rap|samples|loops|electronics|turntables|speech|narrator|spoken word)$/;
+const dgRole = s => {
+  const m = /^(.*?)(?:\[(.*)\])?$/.exec(String(s).trim()); const base = (m[1] || '').trim(), q = (m[2] || '').toLowerCase().split(/,\s*/).filter(x => !/uncredited|guest|additional|solo|overdub/.test(x));
+  if (!base || DG_SKIP.test(base) || (/\bby\b|producer|engineer|design|photo|liner|notes/.test(base) && !/arrang/.test(base))) return [];
+  const ks = q.map(x => INST[`${x} ${base}`]).filter(Boolean); // "saxophone[tenor, soprano]" → ts と ss
+  return ks.length ? ks : [INST[base] || DG_ALIAS[base] || base];
+};
+
 // ---- 作品の選び方: 公式盤のうち最も古いもの。演奏者の記載が無ければ次に古い盤を見る ----
 const SKIP_TYPES = ['Compilation', 'DJ-mix', 'Remix', 'Demo', 'Mixtape/Street', 'Interview', 'Audiobook', 'Spokenword'];
 const REL_INC = 'inc=artist-credits+labels+recordings+release-groups+artist-rels+recording-level-rels';
@@ -104,9 +116,9 @@ async function addAlbum(rgid, albums) {
   if (albums.includes(rgid)) return false;
   const r = await pickRelease(rgid);
   if (!r) { console.log(`  （公式盤が無いので飛ばしました: ${rgid}）`); return false; }
-  if (!performers(r)) { console.log(`  - ${r.title}（演奏者の記載が無いので飛ばしました）`); return false; }
+  // 演奏者の記載が無い作品も記録はする（保留）。公開するのは、毎月の Discogs の読み込みで共演者が見つかってから（build() を参照）
   albums.push(rgid);
-  console.log(`  + ${r['release-group']['first-release-date'] || r.date || '????'} ${r.title}`);
+  console.log(`  + ${r['release-group']['first-release-date'] || r.date || '????'} ${r.title}${performers(r) ? '' : '（演奏者の記載なし。Discogs で共演者が見つかれば公開）'}`);
   return true;
 }
 
@@ -235,6 +247,13 @@ async function build() {
   const albums = readJson(ALBUMS, []);
   const ids = readJson(IDS, {artists: {}, groups: {}, albums: {}});
   const SAME = readJson(path.join(MB, 'same.json'), {});
+  // Discogs の毎月のダンプから集めた共演者（tools/discogs.js が mb/discogs.json の albums[作品 ID].p に書く）。
+  // MusicBrainz に演奏者の記載が無い作品（保留）だけに使う
+  const DG = (readJson(path.join(MB, 'discogs.json'), {}).albums) || {};
+  // MusicBrainz に演奏者の記載が無い作品: 作品 ID → [[リーダー名...], タイトル, 年, 公開したら 1]（mb/nocredit.json）。
+  // tools/discogs.js はここにある作品（公開済みも含む。毎月作り直すため）の共演者を Discogs から集める
+  const pending = {};
+  const deferred = []; // Discogs の共演者で公開する作品（ミュージシャンの名前がそろってから最後に処理）
   const flagOk = c => fs.existsSync(path.join(ROOT, 'flags', c.toLowerCase() + '.svg'));
   const handByName = {};
   for (const [id, [name]] of Object.entries(D.musicians)) handByName[norm(name)] = id;
@@ -242,7 +261,10 @@ async function build() {
   for (const h of D.records) handLabels[norm(h[3])] ||= h[3];
   const handGroupByName = {};
   for (const [id, [name]] of Object.entries(D.groups || {})) handGroupByName[norm(name)] = id;
-  const usedIds = new Set([...Object.keys(D.musicians), ...Object.keys(D.groups || {}), ...Object.values(ids.artists), ...Object.values(ids.groups)]);
+  // Discogs にだけいた人（id → 名前）。あとで MusicBrainz から同じ名前の人が来たら同じ id にする
+  ids.dgPeople ||= {};
+  const dgByName = new Map(Object.entries(ids.dgPeople).map(([id, n]) => [norm(n), id]));
+  const usedIds = new Set([...Object.keys(D.musicians), ...Object.keys(D.groups || {}), ...Object.values(ids.artists), ...Object.values(ids.groups), ...Object.keys(ids.dgPeople)]);
   const usedRids = new Set([...D.records.map(r => r[0]), ...Object.values(ids.albums)]);
   const fresh = (base, used) => { base = base || 'x'; let s = base, i = 2; while (used.has(s)) s = `${base}-${i++}`; used.add(s); return s; };
 
@@ -257,7 +279,7 @@ async function build() {
       return ids.groups[a.id];
     }
     if (SAME[a.id]) ids.artists[a.id] = SAME[a.id]; // 名前の表記が違う同一人物（mb/same.json で手入力の人に寄せる）
-    if (!ids.artists[a.id]) ids.artists[a.id] = handByName[norm(a.name)] || handByName[norm(latinName(a))] || fresh(slugify(latinName(a)) || 'mb-' + a.id.slice(0, 8), usedIds);
+    if (!ids.artists[a.id]) ids.artists[a.id] = handByName[norm(a.name)] || handByName[norm(latinName(a))] || dgByName.get(norm(a.name)) || dgByName.get(norm(latinName(a))) || fresh(slugify(latinName(a)) || 'mb-' + a.id.slice(0, 8), usedIds);
     return ids.artists[a.id];
   };
 
@@ -284,7 +306,7 @@ async function build() {
       const ks = roleOf(rel);
       if (!ks.length) continue;
       const a = rel.artist;
-      info[a.id] ||= {name: a.name, type: a.type};
+      info[a.id] ||= {name: a.name, type: a.type, latin: latinName(a)};
       const id = artistId(a, a.type);
       if (ids.groups[a.id] === id) continue; // グループ名義の演奏クレジットは参加者に入れない
       const m = ppl.get(id) || new Map();
@@ -296,10 +318,16 @@ async function build() {
     for (const c of r['artist-credit'] || []) {
       const a = c.artist;
       if (a.id === '89ad4ac3-39f7-470e-963a-56509c546377') continue;
-      info[a.id] ||= {name: a.name, type: a.type};
+      info[a.id] ||= {name: a.name, type: a.type, latin: latinName(a)};
       lead.push(artistId(a, a.type));
     }
-    if (!lead.length || !ppl.size) { console.log(`  （演奏者の記載が無いので出力しません: ${title}）`); continue; }
+    if (!lead.length) { console.log(`  （名義が無いので出力しません: ${title}）`); continue; }
+    if (!ppl.size) {
+      const credits = (r['artist-credit'] || []).filter(c => c.artist.id !== '89ad4ac3-39f7-470e-963a-56509c546377');
+      pending[rid] = [[...new Set(credits.flatMap(c => [c.artist.name, latinName(c.artist), c.name]))], title, year];
+      if (DG[rid] && DG[rid].p && DG[rid].p.length) deferred.push({r, rid, title, year, label, lead});
+      continue;
+    }
 
     // グループ名義なら、この作品の参加者をメンバーとして登録（手入力のグループはそのまま）
     for (const c of r['artist-credit'] || []) {
@@ -316,6 +344,50 @@ async function build() {
       return [clean(t.title), Math.round((t.length || t.recording.length || 0) / 1000), ...(note ? [clean(note)] : [])];
     }));
   }
+
+  // Discogs の共演者で公開する作品。名前でこのサイトの人につなぐ（Discogs の ID ごとに mb/ids.json の discogs に記録して次回も同じ人に）
+  ids.discogs ||= {};
+  const byName = new Map();
+  const nameIn = (n, id) => { const k = norm(n || ''); if (k && !byName.has(k)) byName.set(k, id); };
+  for (const [id, [n, , , nat]] of Object.entries(D.musicians)) { nameIn(n, id); nameIn(nat, id); }
+  for (const [mbid, id] of Object.entries(ids.artists)) if (info[mbid]) { nameIn(info[mbid].name, id); nameIn(info[mbid].latin, id); }
+  for (const [id, n] of Object.entries(ids.dgPeople)) nameIn(n, id);
+  const groupIds = new Set([...Object.keys(D.groups || {}), ...Object.values(ids.groups)]);
+  const dgNew = {};
+  let dgDone = 0;
+  for (const {r, rid, title, year, label, lead} of deferred) {
+    const ppl = new Map();
+    for (let [dg, name, roleStr] of DG[rid].p) {
+      const ks = [...new Set(String(roleStr).split('|').flatMap(dgRole).filter(Boolean))];
+      if (!ks.length) continue;
+      name = String(name).replace(/\s+\(\d+\)$/, ''); // Discogs の同名の区別 "(2)" は取る
+      let id = ids.discogs[dg] || byName.get(norm(name));
+      if (!id) { id = fresh(slugify(name) || 'dg-' + dg, usedIds); dgNew[id] = name; ids.dgPeople[id] = name; nameIn(name, id); }
+      ids.discogs[dg] = id;
+      if (groupIds.has(id)) continue;
+      const m = ppl.get(id) || new Map();
+      for (const k of ks) m.set(k, (m.get(k) || 0) + 1);
+      ppl.set(id, m);
+    }
+    if (!ppl.size) continue;
+    pending[rid][3] = 1;
+    for (const c of r['artist-credit'] || []) {
+      const gid = ids.groups[c.artist.id];
+      if (!gid || D.groups && D.groups[gid]) continue;
+      const g = out.groups[gid] ||= {name: clean(c.artist.name), mem: new Map()};
+      for (const [pid, m] of ppl) if (!g.mem.has(pid)) g.mem.set(pid, [...m.keys()][0]);
+    }
+    for (const [id, m] of ppl) { const t = roles[id] ||= new Map(); for (const [k, n] of m) t.set(k, (t.get(k) || 0) + n); }
+    dgDone++;
+    out.records.push([rid, title, year, label, lead.join(','), [...ppl].map(([id, m]) => `${id}:${order(m).join(', ')}`).join(';')]);
+    out.tracks[rid] = r.media.flatMap(m => (m.tracks || []).map(t => {
+      const note = t.recording.disambiguation;
+      return [clean(t.title), Math.round((t.length || t.recording.length || 0) / 1000), ...(note ? [clean(note)] : [])];
+    }));
+  }
+  if (deferred.length) console.log(`Discogs の共演者で公開した作品 ${dgDone}、Discogs にだけいる人 ${Object.keys(dgNew).length}`);
+  writeJson(path.join(MB, 'nocredit.json'), Object.fromEntries(Object.keys(pending).sort().map(k => [k, pending[k]])));
+  console.log(`保留（演奏者の記載が無く、Discogs でもまだ見つからない作品）: ${Object.values(pending).filter(x => !x[3]).length}（mb/nocredit.json）`);
 
   // ミュージシャン（手入力にいない人だけ）: 国籍と Wikipedia 記事名を MusicBrainz / Wikidata から
   const newPeople = Object.entries(ids.artists).filter(([, id]) => !D.musicians[id] && roles[id]);
@@ -347,12 +419,14 @@ async function build() {
       if (!t) out.wiki[id] = ''; else if (t !== out.musicians[id][0]) out.wiki[id] = t;
     }
   }
+  // Discogs にだけいる人（国籍・Wikipedia は分からないので空）
+  for (const [id, name] of Object.entries(ids.dgPeople)) if (!D.musicians[id] && !out.musicians[id] && roles[id]) { out.musicians[id] = [clean(name), order(roles[id]).slice(0, 3).join(', '), '']; out.wiki[id] = ''; }
   // 手入力のミュージシャン・グループに無い人が残っていないか（担当の無いリーダーなど）
   for (const [, , , , leads] of out.records) for (const id of leads.split(',')) {
     if (D.musicians[id] || out.musicians[id] || D.groups?.[id] || out.groups[id]) continue;
     const [mbid] = Object.entries(ids.artists).find(([, v]) => v === id) || [];
     const a = mbid && await ws(`artist/${mbid}`, '').catch(() => fallback(mbid));
-    out.musicians[id] = [a ? clean(a.name) : id, '', a && a.country && flagOk(a.country) ? a.country : ''];
+    out.musicians[id] = [a ? clean(latinName(a)) : id, roles[id] ? order(roles[id]).slice(0, 3).join(', ') : '', a && a.country && flagOk(a.country) ? a.country : '', ...(a && latinName(a) !== a.name ? [a.name] : [])];
   }
 
   writeJson(IDS, ids);
@@ -373,6 +447,8 @@ async function build() {
   const have = new Set(D.records.map(r => r[0]));
   for (const r of ${JSON.stringify(out.records, null, 1)}) if (!have.has(r[0])) D.records.push(r);
   add(D.tracks ||= {}, ${JSON.stringify(out.tracks)});
+  // 共演者を Discogs のクレジットから補った作品（作品ページに出典を出す）
+  D.dgCrew = (D.dgCrew || []).concat(${JSON.stringify(Object.keys(pending).filter(k => pending[k][3]))});
 })(window.DB);
 `;
   fs.writeFileSync(OUT, js);

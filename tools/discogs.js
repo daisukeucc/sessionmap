@@ -10,6 +10,8 @@
 // 2. releases（約 10GB）: その作品に属する盤のうちフォーマットがレコード（Vinyl）のものを集める（非公式盤 Unofficial Release は除く）
 // 盤 1 枚分: [発売日, 国コード, レーベル, 品番, 注記, Discogs の盤 ID]
 // あわせて作品のスタイル（Hard Bop・Soul-Jazz など。Discogs が決めた一覧から選ばれる）も s に書く
+// 3. MusicBrainz に演奏者の記載が無い作品（mb/nocredit.json。tools/mbimport.js が書く）は、盤のクレジットから共演者も集めて p に書く
+//    p: [[Discogs のアーティスト ID, 名前, "担当|担当"], ...]（演奏者の多い盤 1 枚分。pr はその盤の ID）。作品（master）の無い盤も、名義とタイトルで探す
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -27,7 +29,8 @@ if (fs.existsSync(path.join(ROOT, 'data.mb.js'))) require(path.join(ROOT, 'data.
 const D = window.DB;
 
 // 名前・タイトルの比べ方: 小文字・アクセント記号なし・& は and・先頭の The なし・記号と空白なし
-const norm = s => String(s).toLowerCase().replace(/&/g, ' and ').normalize('NFKD').replace(/\p{M}/gu, '').replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, '');
+// 日本語などの文字は残す（消すと日本語タイトルが全部同じ空の文字列になって別の作品に当たる）
+const norm = s => String(s).toLowerCase().replace(/&/g, ' and ').normalize('NFKD').replace(/\p{M}/gu, '').replace(/^the\s+/, '').replace(/[^\p{L}\p{N}]+/gu, '');
 const unxml = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&amp;/g, '&');
 // Discogs の同名アーティストの区別 "Bill Evans (3)" の (3) は取る
 const dname = s => unxml(s).replace(/\s+\(\d+\)$/, '');
@@ -37,10 +40,44 @@ for (const [id, title, year, , leaders] of D.records) {
   for (const l of leaders.split(',')) {
     const name = (D.musicians[l] || [])[0] || ((D.groups || {})[l] || [])[0];
     if (!name) continue;
+    if (!norm(name) || !norm(title)) continue;
     const k = norm(name) + '|' + norm(title);
     if (!want.has(k)) want.set(k, []);
     want.get(k).push({id, year: +year || 0});
   }
+}
+// 演奏者の記載が無い作品（まだ公開していないものも）
+const NOCREDIT = path.join(ROOT, 'mb', 'nocredit.json');
+const pending = new Set();
+const wantP = new Map(); // 作品の無い盤を探す用: "名前|タイトル" → [{id, year}]
+if (fs.existsSync(NOCREDIT)) for (const [id, [names, title, year]] of Object.entries(JSON.parse(fs.readFileSync(NOCREDIT, 'utf8')))) {
+  pending.add(id);
+  for (const n of names) {
+    if (!norm(n) || !norm(title)) continue;
+    const k = norm(n) + '|' + norm(title);
+    for (const m of [want, wantP]) { if (!m.has(k)) m.set(k, []); if (!m.get(k).some(x => x.id === id)) m.get(k).push({id, year: +year || 0}); }
+  }
+}
+
+// 盤のクレジット（全体と曲ごと）から演奏者を集める。制作・録音・デザインなどの役割は除く
+const STAFF = /\bby\b|producer|engineer|master|design|photo|liner|notes|written|compos|lyric|supervis|mix|record|artwork|lacquer|executive|manage|coordinat|copyright|edit|a&r|translat|illustrat|layout|sleeve|cover|art direction|technician|transfer|authoring|programm|directed|director|author|text|painting|typograph|cutting|tape|sound|assistant|contractor|copyist|concept|creative|graphic|logo|legal|booking|promotion|research|compil|curat|score|words|adapted|transcri|crew|tour|liaison|film|video|camera|lighting|presenter|host|dj|remix|interview|dedicat|thanks|other/;
+const KEEP = /^(arranged by|horns arranged by|strings arranged by|conductor|vocals)$/;
+function credits(x) {
+  const per = new Map();
+  for (const blk of x.matchAll(/<extraartists>([\s\S]*?)<\/extraartists>/g)) for (const a of blk[1].matchAll(/<artist>([\s\S]*?)<\/artist>/g)) {
+    const id = (/<id>(\d+)<\/id>/.exec(a[1]) || [])[1], name = dname((/<name>([^<]*)<\/name>/.exec(a[1]) || [])[1] || '');
+    const role = unxml((/<role>([^<]*)<\/role>/.exec(a[1]) || [])[1] || '');
+    if (!name || !role) continue;
+    const roles = (role.match(/[^,\[]+(?:\[[^\]]*\])?/g) || []).map(r => r.trim().toLowerCase()).filter(Boolean).map(r => {
+      const m = /^(.*?)\s*(?:\[(.*)\])?$/.exec(r); return {base: m[1].trim(), q: m[2] || ''};
+    }).filter(r => r.base && (KEEP.test(r.base) || !STAFF.test(r.base))).map(r => r.q ? `${r.base}[${r.q}]` : r.base);
+    if (!roles.length) continue;
+    const k = id || 'n:' + name;
+    const e = per.get(k) || {id: +id || 0, name, roles: new Set()};
+    for (const r of roles) e.roles.add(r);
+    per.set(k, e);
+  }
+  return [...per.values()].map(e => [e.id, e.name, [...e.roles].join('|')]);
 }
 
 // 国名 → 国コード（地域名や複数の国は空にする）
@@ -138,6 +175,7 @@ let MONTH;
     const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')).albums : {};
     const out = {};
     for (const [aid, b] of best) out[aid] = {m: +b.m, s: styles.get(b.m) || [], v: prev[aid] && prev[aid].m === +b.m ? prev[aid].v : []};
+    for (const [aid, a] of Object.entries(prev)) if (a.p && pending.has(aid)) out[aid] = {...(out[aid] || {m: a.m, s: a.s, v: []}), p: a.p, pr: a.pr};
     fs.writeFileSync(OUT, JSON.stringify({month: MONTH, albums: out}) + '\n');
     console.log(`書き出しました（作品だけ）: アルバム ${Object.keys(out).length}・スタイルあり ${Object.values(out).filter(a => a.s.length).length}`);
     return;
@@ -146,12 +184,33 @@ let MONTH;
   // 2. 盤（release）のうちレコードのもの
   const out = {};
   for (const [aid, b] of best) out[aid] = {m: +b.m, s: styles.get(b.m) || [], v: []};
+  const crew = new Map(); // 作品 ID → {p, pr, n}（演奏者の一番多い盤）
+  const keepCrew = (aid, x) => {
+    if (/^<release [^>]*status="(?!Accepted)/.test(x)) return;
+    const p = credits(x);
+    if (!p.length) return;
+    const pr = +(/<release id="(\d+)"/.exec(x) || [])[1];
+    const c = crew.get(aid);
+    if (!c || p.length > c.n || (p.length === c.n && pr < c.pr)) crew.set(aid, {p, pr, n: p.length});
+  };
   await each(await open(opt('releases'), 'releases'), 'release', x => {
     const mi = x.indexOf('<master_id');
-    if (mi < 0) return;
+    if (mi < 0) {
+      // 作品（master）の無い盤: 演奏者の記載が無い作品と、名義とタイトルが同じなら共演者だけ使う
+      if (!wantP.size || !x.includes('<genre>Jazz</genre>')) return;
+      const head = x.slice(0, x.indexOf('<tracklist>') > 0 ? x.indexOf('<tracklist>') : x.length);
+      const title = (/<\/artists>\s*<title>([\s\S]*?)<\/title>/.exec(head) || /<title>([\s\S]*?)<\/title>/.exec(head) || [])[1];
+      const names = ((/<artists>([\s\S]*?)<\/artists>/.exec(head) || [])[1] || '').match(/<name>[\s\S]*?<\/name>/g) || [];
+      if (!title) return;
+      const year = +((/<released>(\d{4})/.exec(head) || [])[1] || 0);
+      for (const a of names) for (const al of wantP.get(norm(dname(a.slice(6, -7))) + '|' + norm(unxml(title))) || [])
+        if (!(year && al.year && Math.abs(year - al.year) > 3)) keepCrew(al.id, x);
+      return;
+    }
     const mid = (/^<master_id[^>]*>(\d+)</.exec(x.slice(mi, mi + 60)) || [])[1];
     const aid = master.get(mid);
     if (!aid) return;
+    if (pending.has(aid)) keepCrew(aid, x);
     const formats = (/<formats>([\s\S]*?)<\/formats>/.exec(x) || [])[1] || '';
     const vinyl = [...formats.matchAll(/<format name="Vinyl"([^>]*?)(?:\/>|>([\s\S]*?)<\/format>)/g)].map(m => [(/text="([^"]*)"/.exec(m[1]) || [])[1], m[2]]);
     if (!vinyl.length || formats.includes('Unofficial Release') || /^<release [^>]*status="(?!Accepted)/.test(x)) return;
@@ -167,6 +226,8 @@ let MONTH;
     if (text && text.length <= 40) note.push(text);
     out[aid].v.push([/^\d{4}/.test(rel) ? rel : '', CC[country] || '', dname(lab[1] || ''), cat, note.join(', '), rid]);
   });
+  for (const [aid, c] of crew) out[aid] = {...(out[aid] || {m: 0, s: [], v: []}), p: c.p, pr: c.pr};
+  console.log(`共演者が見つかった作品（MusicBrainz に演奏者の記載が無いもの）: ${crew.size} / ${pending.size}`);
   for (const a of Object.values(out)) a.v.sort((p, q) => (p[0] || '9999').localeCompare(q[0] || '9999') || p[5] - q[5]);
   const res = {month: MONTH, albums: out};
   fs.writeFileSync(OUT, JSON.stringify(res) + '\n');
