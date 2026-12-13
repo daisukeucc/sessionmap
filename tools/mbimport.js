@@ -478,6 +478,8 @@ function candidates(min, maxlead) {
       if (t.line !== undefined) finished.add(t.line);
     }
     writeJson(DONE, done);
+    // GitHub Actions では取り込んだ作品数を次の処理に渡す（多ければすぐ次の回を始める）
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `added=${added}\n`);
     if (finished.size) fs.writeFileSync(QUEUE, qLines.filter((_, i) => !finished.has(i)).join('\n'));
     // 仕上げ（新しく出てきた人の国・Wikipedia など）にも通信が要る。取り込みが時間いっぱいまで進んでも止まらないよう、ここから 30 分を別に取る
     if (DEADLINE) DEADLINE = Date.now() + 30 * 60000;

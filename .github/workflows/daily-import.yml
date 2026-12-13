@@ -32,6 +32,8 @@ jobs:
   import:
     runs-on: ubuntu-latest
     timeout-minutes: 345
+    outputs:
+      added: ${{ steps.import.outputs.added }}
     steps:
       - uses: actions/checkout@v5
 
@@ -111,18 +113,25 @@ jobs:
           busy=$(gh run list --repo "${{ github.repository }}" --workflow discogs-monthly.yml --json status --jq '[.[] | select(.status != "completed")] | length')
           echo "今月 $month / 読み込み済み $have / 実行中 $busy"
           if [ "$day" -ge 6 ] && [ "$have" \< "$month" ] && [ "$busy" = 0 ]; then gh workflow run discogs-monthly.yml --repo "${{ github.repository }}" --ref main; fi
-      # 2 時間以上かかった回（取り込むものがまだある）はすぐ次へ。早く終わった回は開始から 6 時間たつまで待つ（失敗したときも最低 20 分は待つ）
+      # 次の回を始めるまでの待ち時間
+      #   成功して 100 作以上取り込んだ → すぐ次へ（取り込むものがまだある）
+      #   成功したが 100 作未満 → 開始から 6 時間たつまで待つ（順番待ちが空に近い）
+      #   失敗 → 20 分後にやり直す。ただし前の回も失敗していたら 6 時間あける（同じ不具合で失敗を繰り返さない）
       - name: Wait before the next run
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          start=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" --jq .run_started_at)
+          repo="${{ github.repository }}"; result="${{ needs.import.result }}"; added="${{ needs.import.outputs.added }}"
+          start=$(gh api "repos/$repo/actions/runs/${{ github.run_id }}" --jq .run_started_at)
           took=$(( $(date +%s) - $(date -d "$start" +%s) ))
-          left=$(( 6*3600 - took ))
-          [ "$took" -ge 7200 ] && left=0
-          [ "${{ needs.import.result }}" != success ] && [ "$left" -lt 1200 ] && left=1200
+          until6h=$(( 6*3600 - took )); [ "$until6h" -lt 0 ] && until6h=0
+          prev=$(gh api "repos/$repo/actions/workflows/daily-import.yml/runs?status=completed&per_page=10" --jq '[.workflow_runs[] | select(.id != ${{ github.run_id }} and .conclusion != "cancelled")][0].conclusion')
+          if [ "$result" = success ]; then
+            if [ "${added:-0}" -ge 100 ]; then left=0; else left=$until6h; fi
+          elif [ "$prev" = failure ]; then left=$until6h; [ "$left" -lt 1200 ] && left=1200
+          else left=1200; fi
           [ "$left" -gt 20700 ] && left=20700
-          echo "次の回まで $((left / 60)) 分待ちます"
+          echo "結果 $result / 取り込み ${added:-?} 作 / 前の回 $prev → 次の回まで $((left / 60)) 分待ちます"
           [ "$left" -gt 0 ] && sleep "$left" || true
       - name: Start the next run
         env:
