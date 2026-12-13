@@ -5,6 +5,8 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
+a4f5d78b-b7e5-4f15-852f-5571d5bc90dd	Billy Harper	all
+label 033fbe82-ccbf-400f-bad2-8e0eda0deb50	Black Jazz	1969-1980
 label 93c3b044-2b4e-4239-a73b-8fb76f3e6ca9	Impulse!	1960-1979
 label 99a24d71-54c1-4d3f-88cc-00fbcc4fce83	Verve	1953-1979
 label a702ae5b-d3c5-48dc-88ff-68c4670d3a77	Contemporary	1951-1985
@@ -26,7 +28,6 @@ label c83e07b1-3b95-4b6a-a4b8-a094e013cbdb	Strata-East	1971-1980
 label a3a77264-6b11-442a-ac77-660439a16226	Black Saint	1975-1990
 label 1f78d416-5a0d-43c5-9946-2d8831fa760f	enja	1971-1990
 label ab638631-3198-4dba-846e-cd6bbc1e198f	Muse	1972-1990
-label 033fbe82-ccbf-400f-bad2-8e0eda0deb50	Black Jazz	1969-1980
 label 549428b8-8ae7-4eb8-9f49-6bb690c79617	Tribe	1970-1980
 label fb00d043-1ad1-4088-b546-7644d49a77d7	Nimbus West	1979-1990
 label faa6683b-711a-49ae-8ab6-54e536513d1c	Baystate	1975-1990
@@ -38,7 +39,6 @@ label ad74515d-82f9-4597-8ceb-274f5714fd95	DIW	1979-1995
 label 1953718e-ca2a-4345-9c18-ef79689a8177	Whynot	1975-1980
 label 06a5486b-401a-4640-99b5-d42be3aa4a8d	Denon Jazz	1975-1990
 label 113f3af2-045c-40a6-a6f0-1edfc14c79d2	Nilva	1978-1990
-label a3a77264-6b11-442a-ac77-660439a16226	Black Saint	1975-1995
 label 20973134-46d0-4b99-811b-3a41b94aee93	Timeless	1975-1995
 label cd13c875-62b7-4a40-9649-bcce410ad979	Survival（Rashied Ali）	1972-1980
 label 582afbb0-b765-42da-a26d-7d76831f01c7	Freelance	1970-1995
