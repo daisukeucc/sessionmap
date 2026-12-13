@@ -4,9 +4,9 @@
 #     人の行は3列目に all（全部）か数を書くと、10作より多く取る
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
-# 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
 a4f5d78b-b7e5-4f15-852f-5571d5bc90dd	Billy Harper	all
 label 033fbe82-ccbf-400f-bad2-8e0eda0deb50	Black Jazz	1969-1980
+# 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
 label 93c3b044-2b4e-4239-a73b-8fb76f3e6ca9	Impulse!	1960-1979
 label 99a24d71-54c1-4d3f-88cc-00fbcc4fce83	Verve	1953-1979
 label a702ae5b-d3c5-48dc-88ff-68c4670d3a77	Contemporary	1951-1985
