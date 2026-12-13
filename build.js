@@ -673,7 +673,14 @@ const write = (p, html) => {
 };
 const ctx = {M, G};
 {
-  const page = o => { cur = o.p; write(o.p, shell(o)); };
+  // 同じタイトルが2つ目以降に出たら（同じ年・同じ名義の同名作品など）、区別の言葉（dis。無ければ番号）をタイトルに添える
+  const seenTitle = new Map();
+  const page = o => {
+    const n = (seenTitle.get(o.title) || 0) + 1;
+    seenTitle.set(o.title, n);
+    if (n > 1) { const tag = o.dis && !seenTitle.has(o.title.replace(' – ', ` [${o.dis}] – `)) ? o.dis : `#${n}`; o = {...o, title: o.title.includes(' – ') ? o.title.replace(' – ', ` [${tag}] – `) : `${o.title} [${tag}]`}; seenTitle.set(o.title, 1); }
+    cur = o.p; write(o.p, shell(o));
+  };
   // TOP: 紹介文 + 起点ミュージシャンのページ
   cur = 'index.html';
   page({p: 'index.html', title: L('tHome'), desc: `${L('intro')} ${L('dIndex', Object.keys(M).length)}`, label: M[ROOT].name, home: true,
@@ -693,7 +700,7 @@ const ctx = {M, G};
   for (const id of Object.keys(R)) {
     cur = pR(id);
     const r = R[id];
-    page({p: pR(id), title: L('tAlbum', r.title, leaderNames(r), r.year), desc: L('dAlbum', r.title, leaderNames(r), r.year, r.label, list3(r.people.map(x => M[x.id].name))), label: r.title, body: albumBody(id), ld: ldAlbum(id), lead: r.lead[0]});
+    page({p: pR(id), dis: r.label, title: L('tAlbum', r.title, leaderNames(r), r.year), desc: L('dAlbum', r.title, leaderNames(r), r.year, r.label, list3(r.people.map(x => M[x.id].name))), label: r.title, body: albumBody(id), ld: ldAlbum(id), lead: r.lead[0]});
   }
   for (const y of YEARS) {
     cur = pY(y);

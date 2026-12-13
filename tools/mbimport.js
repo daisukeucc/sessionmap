@@ -318,8 +318,11 @@ async function build() {
   // ミュージシャン（手入力にいない人だけ）: 国籍と Wikipedia 記事名を MusicBrainz / Wikidata から
   const newPeople = Object.entries(ids.artists).filter(([, id]) => !D.musicians[id] && roles[id]);
   const wikidata = {};
+  // 混雑などで取れない人がいても全体を止めない（取り込み済みの情報で名前だけ出し、次回また取りにいく）
+  const fallback = mbid => ({name: info[mbid]?.name || mbid, 'sort-name': info[mbid]?.name || '', country: info[mbid]?.country || '', relations: [], failed: true});
   for (const [mbid, id] of newPeople) {
-    const a = await ws(`artist/${mbid}`, 'inc=url-rels');
+    let a;
+    try { a = await ws(`artist/${mbid}`, 'inc=url-rels'); } catch (e) { console.log(`  （${e.message}。名前だけで続けます）`); a = fallback(mbid); }
     const cc = a.country && a.country !== 'XW' && a.country !== 'XE' ? a.country : '';
     if (cc && !flagOk(cc)) missingFlags.add(cc);
     const inst = order(roles[id]).slice(0, 3).join(', ');
@@ -330,12 +333,13 @@ async function build() {
     const wd = (a.relations || []).find(x => x.type === 'wikidata');
     if (wp) { const t = decodeURIComponent(wp.url.resource.split('/wiki/')[1]).replace(/_/g, ' '); if (t !== a.name) out.wiki[id] = t; }
     else if (wd) wikidata[wd.url.resource.split('/').pop()] = id;
-    else out.wiki[id] = ''; // 記事が見つからない人はリンクを出さない（同名の別人へのリンクを避ける）
+    else out.wiki[id] = ''; // a.failed のときも同じ // 記事が見つからない人はリンクを出さない（同名の別人へのリンクを避ける）
   }
   const qids = Object.keys(wikidata);
   for (let i = 0; i < qids.length; i += 50) {
     const chunk = qids.slice(i, i + 50);
-    const d = await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&sitefilter=enwiki&ids=${chunk.join('|')}`);
+    let d = {};
+    try { d = await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=sitelinks&sitefilter=enwiki&ids=${chunk.join('|')}`); } catch (e) { console.log(`  （${e.message}）`); }
     for (const q of chunk) {
       const id = wikidata[q], t = d.entities?.[q]?.sitelinks?.enwiki?.title;
       if (!t) out.wiki[id] = ''; else if (t !== out.musicians[id][0]) out.wiki[id] = t;
@@ -345,7 +349,7 @@ async function build() {
   for (const [, , , , leads] of out.records) for (const id of leads.split(',')) {
     if (D.musicians[id] || out.musicians[id] || D.groups?.[id] || out.groups[id]) continue;
     const [mbid] = Object.entries(ids.artists).find(([, v]) => v === id) || [];
-    const a = mbid && await ws(`artist/${mbid}`, '');
+    const a = mbid && await ws(`artist/${mbid}`, '').catch(() => fallback(mbid));
     out.musicians[id] = [a ? clean(a.name) : id, '', a && a.country && flagOk(a.country) ? a.country : ''];
   }
 
