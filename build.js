@@ -623,7 +623,7 @@ const ldSong = key => ({'@context': 'https://schema.org', '@type': 'MusicComposi
 // ---- ページ枠 ----
 const CSS_HREF = 'assets/style.css';
 const shell = ({p, title, desc, body, label, ld, home = false, lead, net = false, sec}) => {
-  // 年・レーベルなど一覧系のページは「Home > 種類（Index の該当欄）> このページ」にする
+  // 年・レーベルなど一覧系のページは「Home > Index > 種類（Index の該当欄）> このページ」にする
   const secK = sec && `list.html#${sec[0]}`, secL = sec && L(sec[1]);
   const asset = f => rel(`assets/${f}`);
   const json = ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : '';
@@ -665,7 +665,7 @@ ${json}
     </div>
     <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-top="${esc(pA(ROOT))}" data-k="${esc(p)}" data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${sec ? ` data-sec-k="${esc(secK)}" data-sec-l="${esc(secL)}"` : ''}${lead && (G[lead] || hasPage(lead)) ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}>${
       // 初めから「Home > （リーダー >）このページ」を入れておく（app.js が辿った経路に書き換える。空だと後から行が増えて本文がずれる）
-      [`<a href="${href('index.html')}">Home</a>`, ...(sec ? [`<a href="${href('list.html')}#${sec[0]}">${esc(secL)}</a>`] : []), ...(lead && (G[lead] || hasPage(lead)) ? [`<a href="${href(G[lead] ? pG(lead) : pA(lead))}">${esc(nameOf(lead))}</a>`] : []), `<span class="now">${esc(label)}</span>`].join('<i>&gt;</i>')}</div>
+      [`<a href="${href('index.html')}">Home</a>`, ...(sec ? [`<a href="${href('list.html')}">${esc(L('index'))}</a>`, `<a href="${href('list.html')}#${sec[0]}">${esc(secL)}</a>`] : []), ...(lead && (G[lead] || hasPage(lead)) ? [`<a href="${href(G[lead] ? pG(lead) : pA(lead))}">${esc(nameOf(lead))}</a>`] : []), `<span class="now">${esc(label)}</span>`].join('<i>&gt;</i>')}</div>
   </div>
 </header>
 <main>${body}</main>

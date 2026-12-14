@@ -20,14 +20,14 @@ if (tr) {
   // TOP・ミュージシャン・年・レーベルのページ、または検索から移動してきたページでは経路を始め直す
   let fromSearch = false;
   try { fromSearch = sessionStorage.getItem('trail-reset') === '1'; sessionStorage.removeItem('trail-reset'); } catch (e) {}
-  if (tr.dataset.home === '1' || fromSearch || k.startsWith('artist/') || k.startsWith('year/') || k.startsWith('label/') || k.startsWith('country/')) t = [];
-  // 年・レーベル・スタイル・国・楽器のページは「Home > 種類 > このページ」から始める（種類は Index の該当欄へのリンク）
-  if (tr.dataset.secK) t = [{k: tr.dataset.secK, l: tr.dataset.secL}];
+  if (tr.dataset.home === '1' || fromSearch || k === 'list.html' || k.startsWith('artist/') || k.startsWith('year/') || k.startsWith('label/') || k.startsWith('country/')) t = [];
+  // 年・レーベル・スタイル・国・楽器のページは「Home > Index > 種類 > このページ」から始める（種類は Index の該当欄へのリンク）
+  if (tr.dataset.secK) t = [{k: 'list.html', l: L('index')}, {k: tr.dataset.secK, l: tr.dataset.secL}];
   // アルバムのページは「リーダー（アーティスト / グループ）> アルバム」にする。
-  // ただし年・レーベル・スタイルのページから来たときは「種類 > 年 / レーベル / スタイル > アルバム」
+  // ただし年・レーベル・スタイルのページから来たときは「Index > 種類 > 年 / レーベル / スタイル > アルバム」
   if (tr.dataset.leadK) {
-    const rest = t.filter(x => x.k !== k), prev = rest.pop(), sec = rest.pop();
-    t = prev && /^(year|label|country|style)\//.test(prev.k) ? [...(sec && sec.k.startsWith('list.html#') ? [sec] : []), prev] : [{k: tr.dataset.leadK, l: tr.dataset.leadL}];
+    const rest = t.filter(x => x.k !== k), prev = rest.pop();
+    t = prev && /^(year|label|country|style)\//.test(prev.k) ? [...rest.filter(x => x.k.startsWith('list.html')).slice(-2), prev] : [{k: tr.dataset.leadK, l: tr.dataset.leadL}];
   }
   const i = t.findIndex(x => x.k === k);
   if (i >= 0) t = t.slice(0, i + 1); else t.push({k, l});
