@@ -21,8 +21,10 @@ export default {
       headers: {'User-Agent': 'SessionMap/1.0 (https://github.com/daisukeucc/sessionmap)'},
       cf: {cacheEverything: true, cacheTtlByStatus: {'200-299': TTL, '400-403': 0, '404': 86400, '405-599': 0}},
     });
-    // 画像が無い・取れないときは短めにだけ覚えておく（ブラウザ側は onerror で仮ジャケットのままにする）
-    if (!up.ok) return new Response(null, {status: up.status === 404 ? 404 : 502, headers: {'Cache-Control': up.status === 404 ? 'public, max-age=86400' : 'no-store', 'X-Upstream-Status': String(up.status)}});
+    // 画像が無いときは 1 日だけ覚えておく（ブラウザ側は onerror で仮ジャケットのままにする）
+    if (up.status === 404) return new Response(null, {status: 404, headers: {'Cache-Control': 'public, max-age=86400'}});
+    // 取れないとき（archive.org が Cloudflare 経由の取得を断る 460 など）は、ブラウザに元の場所から直接読んでもらう（遅いが画像は出る）
+    if (!up.ok) return new Response(null, {status: 302, headers: {Location: `https://coverartarchive.org/release-group/${m[1]}/front-${m[2]}`, 'Cache-Control': 'no-store', 'X-Upstream-Status': String(up.status)}});
 
     const res = new Response(up.body, {headers: {
       'Content-Type': up.headers.get('Content-Type') || 'image/jpeg',
