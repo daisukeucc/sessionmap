@@ -51,7 +51,8 @@
   // 画像URL（サムネイル/大）
   const src = (e, big) => e.k === 'it'
     ? e.a.replace(/\d+x\d+bb/, big ? '600x600bb' : '300x300bb')
-    : `https://coverartarchive.org/release-group/${e.id}/front-${big ? 500 : 250}`;
+    // Cover Art Archive の画像はサイト経由で配信する（worker.js が中継して Cloudflare にためておく。直接だと 1 枚 3 秒前後かかる）
+    : `/cover/${e.id}/${big ? 500 : 250}`;
 
   root.Covers = {term, nativeTerm, artistKeys, pickItunes, pickByKeys, itunesUrl, mbUrl, mbUrlFor, pickMb, src};
 })(typeof window !== 'undefined' ? window : globalThis);
