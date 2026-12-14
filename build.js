@@ -142,29 +142,45 @@ const hasNet = id => GIX.has(id) && GRAPH.a[GIX.get(id)].length > 1;
 // TOP にランダムで出す候補: 誰もが知っている主要なミュージシャン（名前で指定）。誰を出すかはブラウザ側で選ぶ
 // データに無い人・共演マップが埋まらない人（共演者 22 人未満）は自動で外す
 const FAMOUS = [
-  'Miles Davis', 'John Coltrane', 'Charlie Parker', 'Dizzy Gillespie', 'Thelonious Monk', 'Bill Evans', 'Duke Ellington', 'Louis Armstrong',
-  'Count Basie', 'Sonny Rollins', 'Art Blakey', 'Charles Mingus', 'Herbie Hancock', 'Wayne Shorter', 'Chet Baker', 'Stan Getz',
-  'Dexter Gordon', 'Cannonball Adderley', 'Clifford Brown', 'Bud Powell', 'Oscar Peterson', 'Ella Fitzgerald', 'Billie Holiday', 'Sarah Vaughan',
-  'Lester Young', 'Coleman Hawkins', 'Max Roach', 'Ornette Coleman', 'Eric Dolphy', 'Lee Morgan', 'Horace Silver', 'Wes Montgomery',
-  'Freddie Hubbard', 'McCoy Tyner', 'Elvin Jones', 'Chick Corea', 'Keith Jarrett', 'Paul Desmond', 'Dave Brubeck', 'Gerry Mulligan',
-  'Art Pepper', 'Hank Mobley', 'Jackie McLean', 'Kenny Burrell', 'Ron Carter', 'Lionel Hampton', 'Milt Jackson', 'Django Reinhardt',
-  'Art Tatum', 'Gil Evans', 'Benny Goodman', 'Ahmad Jamal', 'Erroll Garner',
-  // 1965〜1975 年ごろに活躍した各パートの主要な人
-  // ベース
-  'Jimmy Garrison', 'Dave Holland', 'Stanley Clarke', 'Charlie Haden', 'Eddie Gomez', 'Richard Davis', 'Reggie Workman', 'Cecil McBee', 'Buster Williams', 'Gary Peacock',
-  // ドラム・パーカッション
-  'Tony Williams', 'Jack DeJohnette', 'Billy Cobham', 'Roy Haynes', 'Billy Higgins', 'Lenny White', 'Airto Moreira', 'Joe Chambers', 'Al Foster', 'Paul Motian', 'Idris Muhammad',
-  // ピアノ・キーボード・オルガン
-  'Joe Zawinul', 'Cedar Walton', 'Kenny Barron', 'Alice Coltrane', 'Jimmy Smith', 'Andrew Hill', 'Joe Sample', 'Larry Young',
-  // ギター
-  'John McLaughlin', 'George Benson', 'Grant Green', 'Larry Coryell', 'John Abercrombie',
-  // 管楽器
-  'Joe Henderson', 'Woody Shaw', 'Pharoah Sanders', 'Archie Shepp', 'Donald Byrd', 'Stanley Turrentine', 'Rahsaan Roland Kirk', 'Charles Lloyd', 'Bennie Maupin', 'Dewey Redman', 'Gato Barbieri', 'Randy Brecker', 'Joe Farrell', 'Gary Bartz',
-  // ヴィブラフォン・フルート
-  'Bobby Hutcherson', 'Hubert Laws',
-  // 作品の少ない人を外した分の補充（1965〜75年ごろに活躍した人を中心に、各パートから）
-  'Michael Brecker', 'Don Cherry', 'Yusef Lateef', 'George Coleman', 'Nat Adderley', 'Curtis Fuller', 'Blue Mitchell',
-  'Jim Hall', 'Pat Metheny', 'Tommy Flanagan', 'Jaco Pastorius', 'Paul Chambers', 'Niels-Henning Ørsted Pedersen', 'Jimmy Cobb', 'Billy Hart'
+  // HOME で開くミュージシャンの候補（開くたびにランダムに 1 人）。少し尖った人を紹介するサイトにしたいので、
+  // 古い年代（スウィング・ビバップ・ヴォーカル中心）の人は外し、1960年代後半〜のフリー・スピリチュアル・ECM・日本のフリー系などを中心にする。
+  // 条件（共演者 20 人以上・参加作 8 作以上）に満たない人は自動で外れる（取り込みで作品が増えれば自動で入る）
+  // 1960年代〜の新しい流れの中心にいた人
+  'Miles Davis', 'John Coltrane', 'Thelonious Monk', 'Charles Mingus', 'Max Roach', 'Ornette Coleman', 'Eric Dolphy', 'Sonny Rollins',
+  'Wayne Shorter', 'Herbie Hancock', 'McCoy Tyner', 'Elvin Jones', 'Jimmy Garrison', 'Andrew Hill', 'Larry Young', 'Bobby Hutcherson',
+  'Joe Henderson', 'Woody Shaw', 'Freddie Hubbard', 'Lee Morgan', 'Jackie McLean', 'Grant Green', 'Rahsaan Roland Kirk', 'Yusef Lateef',
+  'Pharoah Sanders', 'Archie Shepp', 'Alice Coltrane', 'Don Cherry', 'Dewey Redman', 'Gato Barbieri', 'Charles Lloyd', 'Gary Bartz', 'Bennie Maupin',
+  'Joe Chambers', 'Reggie Workman', 'Richard Davis', 'Cecil McBee', 'Buster Williams', 'Charlie Haden', 'Dave Holland', 'Gary Peacock',
+  'Jack DeJohnette', 'Tony Williams', 'Billy Higgins', 'Billy Hart', 'Paul Motian', 'Idris Muhammad', 'Roy Haynes', 'Keith Jarrett', 'Chick Corea',
+  'John McLaughlin', 'Airto Moreira', 'Hubert Laws', 'Kenny Barron', 'Cedar Walton', 'Ron Carter', 'Joe Zawinul', 'Billy Cobham', 'Lenny White',
+  'Stanley Clarke', 'John Abercrombie', 'Eddie Gomez', 'Larry Coryell', 'Jaco Pastorius', 'Joe Farrell', 'George Coleman', 'Gil Evans',
+  'Donald Byrd', 'Mal Waldron',
+  // フリー・スピリチュアル・AACM・ECM・ヨーロッパ・南アフリカ・日本のフリー系など
+  'Sun Ra', 'Cecil Taylor', 'Albert Ayler', 'Rashied Ali', 'Andrew Cyrille', 'Ed Blackwell', 'Sunny Murray', 'Beaver Harris', 'Dave Burrell',
+  'John Gilmore', 'Marshall Allen', 'Pat Patrick', 'Roscoe Mitchell', 'Lester Bowie', 'Famoudou Don Moye', 'Joseph Jarman', 'Malachi Favors',
+  'Anthony Braxton', 'Steve Lacy', 'Roswell Rudd', 'Grachan Moncur III', 'Henry Grimes', 'Charles Davis', 'Paul Bley', 'Carla Bley',
+  'Michael Mantler', 'Barre Phillips', 'Steve McCall', 'Fred Hopkins', 'Henry Threadgill', 'David Murray', 'Hamiet Bluiett', 'Oliver Lake',
+  'Julius Hemphill', 'Don Pullen', 'Stanley Cowell', 'Charles Tolliver', 'Billy Harper', 'James Spaulding', 'Julian Priester', 'Joe Bonner',
+  'Stafford James', 'Guilherme Franco', 'Hannibal Marvin Peterson', 'Sonny Fortune', 'Clifford Jordan', 'Harold Mabern', 'Jan Garbarek',
+  'Terje Rypdal', 'Jon Christensen', 'Arild Andersen', 'John Surman', 'Eberhard Weber', 'Palle Danielsson', 'Abdullah Ibrahim', 'Horace Tapscott',
+  'Masahiko Togashi', 'Masahiko Satoh', 'Masayuki Takayanagi', 'Aki Takase', 'Terumasa Hino', 'Masabumi Kikuchi', 'Yosuke Yamashita',
+  'Chico Freeman', 'Kiane Zawadi', 'Warren Smith', 'James Mtume', 'Lawrence Killian', 'Juni Booth', 'Steve Grossman', 'Clifford Jarvis', 'Sam Brown',
+  'Bob Stewart', 'Howard Johnson', 'Andy Bey', 'Freddie Waits', 'Herbie Lewis', 'Eddie Henderson', 'Onaje Allan Gumbs', 'Richard Landrum',
+  'Ronnie Mathews', 'Walter Booker', 'Alphonse Mouzon', 'Leon Ndugu Chancler', 'Reggie Johnson', 'Cecil Bridgewater', 'Kenneth Nash', 'Jimmy Hopps',
+  'Jimmy Owens', 'Lonnie Liston Smith', 'Leon Thomas', 'Marion Brown', 'Noah Howard', 'Frank Lowe', 'Byard Lancaster', 'Phil Ranelin',
+  'Wendell Harrison', 'Marcus Belgrave', 'Doug Hammond', 'Kenny Cox', 'Joe McPhee', 'Muhal Richard Abrams', 'Leroy Jenkins', 'Wadada Leo Smith',
+  'Kalaparusha Maurice McIntyre', 'Bobby Bradford', 'John Carter', 'Arthur Blythe', 'Azar Lawrence', 'Harold Land', 'Bobby Few', 'Alan Silva',
+  'Burton Greene', 'Frank Wright', 'Charles Gayle', 'William Parker', 'Billy Bang', 'Norman Connors', 'Carlos Garnett', 'Gene Perla',
+  'Michael Carvin', 'Art Ensemble of Chicago', 'Don Ayler', 'Charles Moffett', 'Ted Daniel', 'Jerome Cooper', 'Andrew White', 'Hilton Ruiz',
+  'Joanne Brackeen', 'Dave Liebman', 'Richie Beirach', 'Jim Pepper', 'Mike Nock', 'Albert Mangelsdorff', 'Alexander von Schlippenbach',
+  'Peter Brötzmann', 'Han Bennink', 'Evan Parker', 'Misha Mengelberg', 'Willem Breuker', 'Manfred Schoof', 'Gunter Hampel', 'Jeanne Lee',
+  'Karl Berger', 'Dollar Brand', 'Johnny Dyani', 'Louis Moholo', 'Chris McGregor', 'Dudu Pukwana', 'Mongezi Feza', 'Elton Dean', 'Keith Tippett',
+  'Harry Miller', 'John Stevens', 'Trevor Watts', 'Kazutoki Umezu', 'Akira Sakata', 'Takeo Moriyama', 'Kaoru Abe', 'Motoharu Yoshizawa',
+  'Toshiyuki Miyama', 'Isao Suzuki', 'Kohsuke Mine', 'Hideto Kanai', 'Yoshio Suzuki', 'Masaru Imada', 'Jimmy Lyons', 'Sam Rivers', 'Olu Dara',
+  'David Izenzon', 'Clifford Thornton', 'George Lewis', 'Nathaniel Bettis', 'Baikida Carroll', 'Phillip Wilson', 'Lawrence D. “Butch” Morris',
+  'Jean-François Jenny-Clark', 'Stu Martin', 'Cameron Brown', 'Lisle Atkinson', 'Bill Lee', 'Joachim Kühn', 'Wilber Morris', 'J.C. Moses',
+  'René McLean', 'Ronnie Boykins', 'Sonny Brown', 'Geri Allen', 'Carlos Ward', 'Makaya Ntshoko', 'Craig Harris', 'Earl Freeman', 'Steve Turre',
+  'Eddie Moore', 'Ted Dunbar', 'Tony Waters', 'John Stubblefield',
 ];
 // 同じ名前の人が複数いるときは、作品の多いほう
 const byName = new Map();
@@ -177,8 +193,8 @@ var c=pool.length>1?pool.filter(function(x){return x!==last;}):pool,pick=c[Math.
 try{localStorage.setItem('lastHome2',pick);}catch(e){}
 if(pick&&pick!==top&&!/bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(navigator.userAgent)){document.documentElement.style.visibility='hidden';location.replace(pick);}})();</script>
 `;
-// 作品が少ない人は外す: リーダー（グループ含む）作かサイドマン参加のどちらかが 10 作以上ある人だけ
-const POOL = FAMOUS.map(n => byName.get(n)).filter(id => id && GIX.has(id) && GRAPH.a[GIX.get(id)].length >= 22 && (M[id].lead.length + M[id].grp.length >= 10 || M[id].side.length >= 10)).sort();
+// 作品が少ない人は外す: 共演者が 20 人以上（ホームの図が寂しくならない）で、参加作（リーダー・グループ・サイドマン）が 8 作以上ある人だけ
+const POOL = FAMOUS.map(n => byName.get(n)).filter(id => id && GIX.has(id) && GRAPH.a[GIX.get(id)].length >= 20 && M[id].lead.length + M[id].grp.length + M[id].side.length >= 8).sort();
 console.log(`home pool: ${POOL.length} / ${FAMOUS.length}`);
 const rel = target => { const r = P.relative(P.dirname(cur), target); return r || P.basename(target); };
 // サイト内リンクは拡張子なし（/x.html は Cloudflare で /x へ転送されるので、転送を挟まない形で書く）
