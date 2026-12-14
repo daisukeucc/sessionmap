@@ -125,5 +125,5 @@ footer .in{padding-bottom:64px}
 [data-net]:empty{min-height:400px}
 @media (max-width:640px){[data-net]:empty{min-height:calc((100vw - 40px) * 1.5)}}
 /* ヘッダーの Index: サイトの索引への入口として、オレンジ背景のボタンにする */
-.hd .nav>a{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border-radius:99px;background:var(--mus);color:#111;font:700 14px Archivo,"Noto Sans JP",sans-serif;text-decoration:none}
+.hd .nav>a{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border-radius:8px;background:var(--mus);color:#111;font:700 16px Archivo,"Noto Sans JP",sans-serif;text-decoration:none}
 .hd .nav>a:hover{background:color-mix(in srgb,var(--mus) 85%,#fff);color:#111}
