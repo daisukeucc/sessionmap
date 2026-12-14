@@ -20,7 +20,10 @@ if (tr) {
   // TOP・ミュージシャン・年・レーベルのページ、または検索から移動してきたページでは経路を始め直す
   let fromSearch = false;
   try { fromSearch = sessionStorage.getItem('trail-reset') === '1'; sessionStorage.removeItem('trail-reset'); } catch (e) {}
+  // ミュージシャンのページは経路を始め直すが、Index から開いたときだけ「Home > Index > ミュージシャン」にする
+  const before = t.filter(x => x.k !== k).pop(), fromIndex = k.startsWith('artist/') && !fromSearch && !!before && before.k.startsWith('list.html');
   if (tr.dataset.home === '1' || fromSearch || k === 'list.html' || k.startsWith('artist/') || k.startsWith('year/') || k.startsWith('label/') || k.startsWith('country/')) t = [];
+  if (fromIndex) t = [{k: 'list.html', l: L('index')}];
   // Index の年・レーベルなどの欄（パンくずの「Label」など）から来たときは「Home > Index > Label」にする
   let secs = {};
   try { secs = JSON.parse(tr.dataset.secs || '{}'); } catch (e) {}
