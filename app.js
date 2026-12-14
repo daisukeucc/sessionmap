@@ -12,6 +12,7 @@ const go = p => { const [u, h] = p.split('#'); return ((root + u).replace(/(^|\/
 
 // ---- 辿った経路（タブごと・言語共通）----
 const tr = document.getElementById('trail');
+let trailSec = () => {};
 if (tr) {
   let t = [];
   try { t = JSON.parse(sessionStorage.getItem('trail2') || '[]'); } catch (e) {}
@@ -40,12 +41,23 @@ if (tr) {
   const i = t.findIndex(x => x.k === k);
   if (i >= 0) t = t.slice(0, i + 1); else t.push({k, l});
   t = t.slice(-14);
-  try { sessionStorage.setItem('trail2', JSON.stringify(t)); } catch (e) {}
   const name = x => x.k === 'list.html' ? L('index') : x.l;
-  // 先頭にはいつも Home を置く（TOP でも「Home > 起点のアーティスト」）
-  const items = t.map(x => x.k === k ? `<span class="now">${esc(name(x))}</span>` : `<a href="${esc(go(x.k))}">${esc(name(x))}</a>`);
-  tr.innerHTML = [`<a href="${esc(go('index.html'))}">${esc(L('home'))}</a>`, ...items].join('<i>&gt;</i>');
-  tr.scrollLeft = tr.scrollWidth;
+  const draw = () => {
+    try { sessionStorage.setItem('trail2', JSON.stringify(t)); } catch (e) {}
+    // 先頭にはいつも Home を置く（TOP でも「Home > 起点のアーティスト」）
+    const items = t.map(x => x.k === k ? `<span class="now">${esc(name(x))}</span>` : `<a href="${esc(go(x.k))}">${esc(name(x))}</a>`);
+    tr.innerHTML = [`<a href="${esc(go('index.html'))}">${esc(L('home'))}</a>`, ...items].join('<i>&gt;</i>');
+    tr.scrollLeft = tr.scrollWidth;
+  };
+  draw();
+  // Index の目次（Labels など）を押したら「Home > Index > Labels」にする
+  if (tr.dataset.k === 'list.html') trailSec = id => {
+    if (!secs[id]) return;
+    k = `list.html#${id}`;
+    t = [{k: 'list.html', l: L('index')}, {k, l: secs[id]}];
+    draw();
+    try { history.replaceState(history.state, '', `#${id}`); } catch (e) {}
+  };
 }
 
 // ---- 販売リンク: ブラウザが日本語設定なら日本のお店に切り替える ----
@@ -98,6 +110,7 @@ document.addEventListener('click', e => {
   const el = document.getElementById(a.dataset.jump), hd = document.querySelector('header');
   if (!el) return;
   e.preventDefault();
+  if (a.closest('.toc')) trailSec(a.dataset.jump);
   openClip(el.closest('.clip'));
   jumpBack(el);
   // 横向きのスマホではヘッダーが隠れるので、その分はずらさない

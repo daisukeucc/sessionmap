@@ -707,7 +707,8 @@ const ctx = {M, G};
   cur = 'list.html';
   page({p: 'list.html', title: L('tIndex'), desc: L('dIndex', Object.keys(M).length), label: L('index'), body: indexBody(),
     // 欄へのリンク（list#ix-labels など）で開いたときのパンくず「Home > Index > Label」用
-    secs: {'ix-years': L('yearWord'), 'ix-labels': L('labelWord'), 'ix-styles': L('styleWord'), 'ix-countries': L('countryWord'), 'ix-instruments': L('instrument')}});
+    // 目次の各欄（Labels など）も同じ名前でパンくずに出す
+    secs: Object.fromEntries(['musicians', 'years', 'labels', 'styles', 'countries', 'instruments', 'groups', 'sharedSongs', 'albums'].map(x => [`ix-${x}`, x === 'sharedSongs' ? 'Songs' : L(x)]))});
   for (const id of Object.keys(M).filter(hasPage)) {
     cur = pA(id);
     const m = M[id];
@@ -724,24 +725,24 @@ const ctx = {M, G};
   }
   for (const y of YEARS) {
     cur = pY(y);
-    page({p: pY(y), title: L('tYear', y), desc: L('dYear', y, recsInYear(y).length, list3(recsInYear(y).map(r => `${r.title} (${leaderNames(r)})`))), label: yr(y), body: yearBody(y), sec: ['ix-years', 'yearWord']});
+    page({p: pY(y), title: L('tYear', y), desc: L('dYear', y, recsInYear(y).length, list3(recsInYear(y).map(r => `${r.title} (${leaderNames(r)})`))), label: yr(y), body: yearBody(y), sec: ['ix-years', 'years']});
   }
   for (const l of LABELS) {
     cur = pL(l);
-    page({p: pL(l), title: L('tLabel', l), desc: L('dLabel', l, recsOnLabel(l).length, list3(recsOnLabel(l).map(r => `${r.title} (${yr(r.year)})`))), label: l, body: labelBody(l), sec: ['ix-labels', 'labelWord']});
+    page({p: pL(l), title: L('tLabel', l), desc: L('dLabel', l, recsOnLabel(l).length, list3(recsOnLabel(l).map(r => `${r.title} (${yr(r.year)})`))), label: l, body: labelBody(l), sec: ['ix-labels', 'labels']});
   }
   for (const st of STYLES) {
     cur = pSt(st);
     const rs = recsInStyle(st);
-    page({p: pSt(st), title: L('tStyle', st), desc: L('dStyle', st, rs.length, list3(rs.map(r => `${r.title} (${leaderNames(r)})`))), label: st, body: styleBody(st), sec: ['ix-styles', 'styleWord']});
+    page({p: pSt(st), title: L('tStyle', st), desc: L('dStyle', st, rs.length, list3(rs.map(r => `${r.title} (${leaderNames(r)})`))), label: st, body: styleBody(st), sec: ['ix-styles', 'styles']});
   }
   for (const c of COUNTRIES) {
     cur = pC(c);
-    page({p: pC(c), title: L('tCountry', cName(c)), desc: L('dCountry', cName(c), playersFrom(c).length, list3(playersFrom(c).map(m => m.name))), label: cName(c), body: countryBody(c), sec: ['ix-countries', 'countryWord']});
+    page({p: pC(c), title: L('tCountry', cName(c)), desc: L('dCountry', cName(c), playersFrom(c).length, list3(playersFrom(c).map(m => m.name))), label: cName(c), body: countryBody(c), sec: ['ix-countries', 'countries']});
   }
   for (const k of INSTS) {
     cur = pI(k);
-    page({p: pI(k), title: L('tInst', instName(k)), desc: L('dInst', instName(k), playersOf(k).length, list3(playersOf(k).map(m => m.name))), label: instName(k), body: instBody(k), sec: ['ix-instruments', 'instrument']});
+    page({p: pI(k), title: L('tInst', instName(k)), desc: L('dInst', instName(k), playersOf(k).length, list3(playersOf(k).map(m => m.name))), label: instName(k), body: instBody(k), sec: ['ix-instruments', 'instruments']});
   }
   for (const key of Object.keys(S).filter(hasSongPage)) {
     cur = pS(key);
