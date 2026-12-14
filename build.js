@@ -597,7 +597,7 @@ const indexBody = () => {
     ${clip('list', INSTS.map(k => item(pI(k), instName(k), pl(playersOf(k).length, 'musician'))), 40)}
   </div></section>
   <section class="band sec" id="ix-groups"><div class="in"><h2 class="disp">${esc(L('groups'))}</h2>
-    ${azf(gs.map(g => g.name))}${clip('list', gs.map(g => azi(item(pG(g.id), g.name, `${L('peopleShort', g.members.length)} · ${L('worksShort', g.recs.length)}`), g.name)), 40)}
+    ${azf(gs.map(g => g.name))}${clip('list two', gs.map(g => azi(item(pG(g.id), g.name, `${L('peopleShort', g.members.length)} · ${L('worksShort', g.recs.length)}`), g.name)), 40)}
   </div></section>
   <section class="band sec" id="ix-sharedSongs"><div class="in"><h2 class="disp">${esc(L('sharedSongs'))}</h2>
     ${azf(ss.map(s => s.title))}${clip('list', ss.map(s => azi(item(pS(s.key), s.title, L('worksShort', songRecs(s.key).length)), s.title)), 40)}
