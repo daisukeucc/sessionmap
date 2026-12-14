@@ -143,7 +143,7 @@ document.addEventListener('click', e => {
   box.querySelectorAll('a[data-i]').forEach(a => { a.hidden = !!c && a.dataset.i !== c; });
 });
 
-// ---- 長いページ: 少し下へ進んだら右下に「一番上へ」ボタンを出す ----
+// ---- ページの先頭から少しでも下にいるとき（欄へのリンクで途中に着いたときも）右下に「一番上へ」ボタンを出す ----
 (() => {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'totop'; b.hidden = true; b.setAttribute('aria-label', 'Back to top');
@@ -151,8 +151,8 @@ document.addEventListener('click', e => {
   b.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
   document.body.append(b);
   let on = false;
-  const check = () => { const want = scrollY > innerHeight * 1.5; if (want !== on) { on = want; b.hidden = !on; } };
-  addEventListener('scroll', check, {passive: true}); check();
+  const check = () => { const want = scrollY > 200; if (want !== on) { on = want; b.hidden = !on; } };
+  addEventListener('scroll', check, {passive: true}); addEventListener('load', check); check();
 })();
 
 // 数字から下へ移動したら、移動先の見出しの行の中央に「元の位置へ戻る」ボタンを出す（自分で上へ戻ったら消す）
