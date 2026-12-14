@@ -171,7 +171,7 @@ const byName = new Map();
 for (const m of Object.values(M)) { const o = byName.get(m.name); if (!o || recsOf(m.id).length > recsOf(o).length) byName.set(m.name, m.id); }
 // ホームを開いたら、画面を描く前（<head> の先頭）に候補からランダムに 1 人選んでそのページへ移る。
 // 開くたびに選び直す（直前に出した人は避ける）。検索エンジンのロボットには移動しない（ホームを Miles Davis のページとして登録してもらうため）。Miles Davis が選ばれたときはそのまま（ホーム自体が Miles Davis のページ）
-const homeGo = () => `<script>(function(){var pool=${JSON.stringify(POOL.map(pA))},top=${JSON.stringify(pA(ROOT))},last=null;
+const homeGo = () => `<script>(function(){var pool=${JSON.stringify(POOL.map(id => href(pA(id))))},top=${JSON.stringify(href(pA(ROOT)))},last=null;
 try{last=localStorage.getItem('lastHome2');}catch(e){}
 var c=pool.length>1?pool.filter(function(x){return x!==last;}):pool,pick=c[Math.floor(Math.random()*c.length)];
 try{localStorage.setItem('lastHome2',pick);}catch(e){}
@@ -181,7 +181,9 @@ if(pick&&pick!==top&&!/bot|crawl|spider|slurp|preview|lighthouse|headless/i.test
 const POOL = FAMOUS.map(n => byName.get(n)).filter(id => id && GIX.has(id) && GRAPH.a[GIX.get(id)].length >= 22 && (M[id].lead.length + M[id].grp.length >= 10 || M[id].side.length >= 10)).sort();
 console.log(`home pool: ${POOL.length} / ${FAMOUS.length}`);
 const rel = target => { const r = P.relative(P.dirname(cur), target); return r || P.basename(target); };
-const href = p => rel(p);
+// サイト内リンクは拡張子なし（/x.html は Cloudflare で /x へ転送されるので、転送を挟まない形で書く）
+const tidy = u => u.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '') || './';
+const href = p => tidy(rel(p));
 // 外向けの正式な URL は拡張子なし（Cloudflare は /x.html を /x へ転送するので、canonical もそれに合わせる）
 const clean = p => p.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
 const abs = p => `${SITE}/${encodeURI(clean(p))}`;

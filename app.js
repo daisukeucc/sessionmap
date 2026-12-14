@@ -7,7 +7,8 @@ const T = {
 };
 const L = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const go = p => root + p;
+// 検索の索引や経路は x.html の形で持っているので、リンクにするときに拡張子を外す
+const go = p => (root + p).replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '') || './';
 
 // ---- 辿った経路（タブごと・言語共通）----
 const tr = document.getElementById('trail');
