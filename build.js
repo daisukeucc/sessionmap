@@ -364,7 +364,9 @@ const native = s => s ? `<p class="native"${nativeLang(s) ? ` lang="${nativeLang
 
 // 年別・レーベル別の一覧（アルバムの年・レーベルのリンク先）
 const YEARS = [...new Set(Object.values(R).map(r => r.year))].sort((a, b) => yk(a) - yk(b));
-const LABELS = [...new Set(Object.values(R).map(r => r.label).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+// レーベルは作品数の多い順（同数なら名前順）。一覧と各レーベルページの「ほかのレーベル」で使う
+const LABEL_N = Object.values(R).reduce((o, r) => (r.label && (o[r.label] = (o[r.label] || 0) + 1), o), {});
+const LABELS = Object.keys(LABEL_N).sort((a, b) => LABEL_N[b] - LABEL_N[a] || a.localeCompare(b));
 const recsInYear = y => Object.values(R).filter(r => r.year === y).sort((a, b) => a.title.localeCompare(b.title));
 const recsOnLabel = l => Object.values(R).filter(r => r.label === l).sort((a, b) => yk(a.year) - yk(b.year) || a.title.localeCompare(b.title));
 // スタイル（Discogs の作品に付いた Hard Bop・Soul-Jazz など）。3 作以上あるスタイルだけ一覧ページを作る
@@ -426,7 +428,7 @@ const countryBody = c => {
 const labelBody = l => {
   const rs = recsOnLabel(l);
   return listBody(`<a href="${href('list.html')}#ix-labels">${esc(L('labelWord'))}</a>`, l, rs, stat(rs.length, rs.length === 1 ? 'albumOne' : 'albums'), r => `${esc(leaderNames(r))}`,
-    esc(L('otherLabels')), LABELS.filter(x => x !== l).map(x => `<a href="${href(pL(x))}">${esc(x)} <small>${recsOnLabel(x).length}</small></a>`).join(''));
+    esc(L('otherLabels')), LABELS.filter(x => x !== l).map(x => `<a href="${href(pL(x))}">${esc(x)} <small>${LABEL_N[x]}</small></a>`).join(''));
 };
 
 const styleBody = st => {
@@ -578,7 +580,7 @@ const indexBody = () => {
     ${clip('list', YEARS.map(y => item(pY(y), yr(y), L('worksShort', recsInYear(y).length))), 40)}
   </div></section>
   <section class="band sec" id="ix-labels"><div class="in"><h2 class="disp">${esc(L('labels'))}</h2>
-    ${clip('list', LABELS.map(l => item(pL(l), l, L('worksShort', recsOnLabel(l).length))), 40)}
+    ${clip('list', LABELS.map(l => item(pL(l), l, L('worksShort', LABEL_N[l]))), 40)}
   </div></section>
   <section class="band sec" id="ix-styles"><div class="in"><h2 class="disp">${esc(L('styles'))}</h2>
     ${clip('list', STYLES.map(st => item(pSt(st), st, L('worksShort', STYLE_N[st]))), 40)}
