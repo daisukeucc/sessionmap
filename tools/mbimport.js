@@ -475,8 +475,11 @@ function candidates(min, maxlead) {
     .map(([id]) => ({mbid: byId[id], name: window.DB.musicians[id]?.[0] || id}));
 }
 
+// tools/mbdump.js（ダンプからの取り込み）と同じ判定・置き場所を使うため
+module.exports = {roleOf, cacheFile, REL_INC, SKIP_TYPES, MB, CACHE, ALBUMS, IDS};
+
 // ---- 入口 ----
-(async () => {
+if (require.main === module) (async () => {
   const [cmd, arg] = process.argv.slice(2);
   const opt = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? +process.argv[i + 1] : d; };
   const albums = readJson(ALBUMS, []);
@@ -578,7 +581,7 @@ function candidates(min, maxlead) {
     const heldNew = held() - heldBefore, requests = netCount;
     console.log(`今回の内訳: 取り込み ${added} 作・保留 ${heldNew} 作・通信 ${requests} 回`);
     // GitHub Actions では次の処理に渡す（取り込んだ作品数が多ければすぐ次の回を始める。内訳はコミットの本文に書く）
-    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `added=${added}\nheld=${heldNew}\nrequests=${requests}\n`);
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `added=${added}\nsummary=取り込み ${added} 作・保留 ${heldNew} 作・通信 ${requests} 回\n`);
     return;
   } else if (cmd === 'label' && arg) {
     const {n, done} = await addLabel(arg, opt('max', 50), albums, process.argv[4] && !process.argv[4].startsWith('--') ? process.argv[4] : ''); save();

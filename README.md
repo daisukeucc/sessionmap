@@ -111,6 +111,16 @@ GitHub の時刻指定（schedule）がこのリポジトリでは動かなか�
 - 手元で作業する前に `git pull` する（自動取り込みのコミットが増えているため）
 - 手動で動かすときは GitHub の Actions タブ → Daily import → Run workflow
 
+## ダンプからのまとめての取り込み
+
+API（1 秒 1 回）で 1 作ずつ取る代わりに、MusicBrainz の JSON ダンプ（盤 21 GB・人 2 GB）を読み通して、演奏者の記載がある作品だけをまとめて取り込む（`tools/dumpimport.sh`・`tools/mbdump.js`）。
+
+- 毎日の自動取り込みの中で、`mb/dump.json` の設定（`from`〜`to` 年、1 回に足す作品数の上限 `max`）を変えたとき、または前回のダンプから 28 日以上たった新しいダンプが出たときだけ、その回は API の代わりにダンプから取り込む（GitHub Actions で 1〜1.5 時間）
+- 選ぶ作品: アルバムで、ジャズ系のジャンル（jazz・bop・swing・big band など。jazz rock などは除く）の票が半分以上（名義の人がすでにこのサイトでリーダー作を持つときは 3 割以上）、公式盤のどれかに演奏者の記載があるもの。多いときは名義の人がサイトにいる作品 → 古い作品の順
+- レコードの盤（`mb/vinyl.json`）とジャケット（`mb/covers.json`）も、ダンプで分かった分を書く
+- サイトのファイル数の上限（Cloudflare Workers Paid で 10 万）に注意。1 作あたりおよそ 3 ファイル。`max` を上げる前に `find dist -type f | wc -l` で確かめる
+- ダンプは途中で接続が切れることがあるので、`tools/fetchresume.js` で続きから取り直してつなぐ
+
 ## 生成
 
 ```bash

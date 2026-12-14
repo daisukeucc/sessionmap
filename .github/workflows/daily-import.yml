@@ -1,4 +1,4 @@
-# 1日4回 MusicBrainz から作品を少しずつ取り込み、検査に通ったら main に push する（push で Cloudflare が公開し直す）
+# 1日4回 MusicBrainz から作品を少しずつ取り込み（月 1 回ほどはダンプからまとめて。mb/dump.json）、検査に通ったら main に push する（push で Cloudflare が公開し直す）
 # - 取り込む人: mb/queue.txt の先頭から。空なら登場の多い人を自動で選ぶ（tools/mbimport.js daily）
 # - 応答キャッシュ（mb/cache）は Actions のキャッシュに保存して次回に使う。初回はキャッシュが空なので、
 #   作り直しに数日かかる（その間は時間切れで公開せず、キャッシュだけ貯める）
@@ -48,11 +48,18 @@ jobs:
           key: mb-cache-${{ github.run_id }}
           restore-keys: mb-cache-
 
+      # mb/dump.json の条件に合う回（設定を変えたとき・前回から 28 日たったとき）は、API の代わりに
+      # MusicBrainz のダンプからまとめて取り込む（tools/dumpimport.sh。1〜1.5 時間）
       - name: Import
         id: import
         env:
           MB_CONTACT: https://github.com/${{ github.repository }}
-        run: node tools/mbimport.js daily --albums "${{ inputs.albums || '1000' }}" --minutes 205
+        run: |
+          if [ "$(bash tools/dumpimport.sh due)" = true ]; then
+            bash tools/dumpimport.sh run
+          else
+            node tools/mbimport.js daily --albums "${{ inputs.albums || '1000' }}" --minutes 205
+          fi
 
       - name: Find vinyl editions
         continue-on-error: true
@@ -76,7 +83,7 @@ jobs:
 
       - name: Commit and push
         run: |
-          git add data.mb.js mb/vinyl.json mb/covers.json mb/albums.json mb/ids.json mb/done.json mb/nocredit.json mb/queue.txt flags
+          git add mb/dump.json data.mb.js mb/vinyl.json mb/covers.json mb/albums.json mb/ids.json mb/done.json mb/nocredit.json mb/queue.txt flags
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -86,7 +93,7 @@ jobs:
           read before _ <<< "$(node -e "$count" "$RUNNER_TEMP/prev.mb.js")"
           read works people <<< "$(node -e "$count" ./data.mb.js)"
           git commit -q -m "MusicBrainz から自動取り込み（作品 $works・ミュージシャン $people）" \
-            -m "今回: 公開 $((works - before)) 作・取り込み ${{ steps.import.outputs.added || '?' }} 作・保留 ${{ steps.import.outputs.held || '?' }} 作・通信 ${{ steps.import.outputs.requests || '?' }} 回"
+            -m "今回: 公開 $((works - before)) 作・${{ steps.import.outputs.summary || '内訳なし' }}"
           # 手元から先に push された変更（mb/covers.json・mb/queue.txt など）とぶつかったら、tools/resolve-push.js で両方を残してまとめる
           if ! git pull -q --rebase origin main; then
             node tools/resolve-push.js

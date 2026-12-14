@@ -1,0 +1,7 @@
+{
+ "about": "MusicBrainz のダンプからの取り込み（tools/dumpimport.sh）の設定と記録。from〜to 年の作品を、1 回に max 作まで足す。設定を変えるか、前回から 28 日たつと、次の Daily import がダンプから取り込む",
+ "from": 1950,
+ "to": 1989,
+ "max": 3000,
+ "last": null
+}

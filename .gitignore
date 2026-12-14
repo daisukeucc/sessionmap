@@ -16,3 +16,6 @@ node_modules/
 
 # MusicBrainz の応答キャッシュ（node tools/mbimport.js で作り直せる）
 mb/cache/
+
+# ダンプからの取り込みの途中の情報（tools/mbdump.js finish で消える）
+mb/dump-work.json
