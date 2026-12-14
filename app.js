@@ -16,11 +16,16 @@ if (tr) {
   let t = [];
   try { t = JSON.parse(sessionStorage.getItem('trail2') || '[]'); } catch (e) {}
   if (!Array.isArray(t)) t = [];
-  const k = tr.dataset.k, l = tr.dataset.l;
+  let k = tr.dataset.k, l = tr.dataset.l;
   // TOP・ミュージシャン・年・レーベルのページ、または検索から移動してきたページでは経路を始め直す
   let fromSearch = false;
   try { fromSearch = sessionStorage.getItem('trail-reset') === '1'; sessionStorage.removeItem('trail-reset'); } catch (e) {}
   if (tr.dataset.home === '1' || fromSearch || k === 'list.html' || k.startsWith('artist/') || k.startsWith('year/') || k.startsWith('label/') || k.startsWith('country/')) t = [];
+  // Index の年・レーベルなどの欄（パンくずの「Label」など）から来たときは「Home > Index > Label」にする
+  let secs = {};
+  try { secs = JSON.parse(tr.dataset.secs || '{}'); } catch (e) {}
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (k === 'list.html' && secs[h]) { t = [{k, l: L('index')}]; k = `list.html#${h}`; l = secs[h]; }
   // 年・レーベル・スタイル・国・楽器のページは「Home > Index > 種類 > このページ」から始める（種類は Index の該当欄へのリンク）
   if (tr.dataset.secK) t = [{k: 'list.html', l: L('index')}, {k: tr.dataset.secK, l: tr.dataset.secL}];
   // アルバムのページは「リーダー（アーティスト / グループ）> アルバム」にする。

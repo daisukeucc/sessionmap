@@ -622,7 +622,7 @@ const ldSong = key => ({'@context': 'https://schema.org', '@type': 'MusicComposi
 
 // ---- ページ枠 ----
 const CSS_HREF = 'assets/style.css';
-const shell = ({p, title, desc, body, label, ld, home = false, lead, net = false, sec}) => {
+const shell = ({p, title, desc, body, label, ld, home = false, lead, net = false, sec, secs}) => {
   // 年・レーベルなど一覧系のページは「Home > Index > 種類（Index の該当欄）> このページ」にする
   const secK = sec && `list.html#${sec[0]}`, secL = sec && L(sec[1]);
   const asset = f => rel(`assets/${f}`);
@@ -663,7 +663,7 @@ ${json}
       </form>
       <nav class="nav"><span id="cst"></span><a href="${href('list.html')}">${esc(L('index'))}</a></nav>
     </div>
-    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-top="${esc(pA(ROOT))}" data-k="${esc(p)}" data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${sec ? ` data-sec-k="${esc(secK)}" data-sec-l="${esc(secL)}"` : ''}${lead && (G[lead] || hasPage(lead)) ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}>${
+    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-top="${esc(pA(ROOT))}" data-k="${esc(p)}" data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${sec ? ` data-sec-k="${esc(secK)}" data-sec-l="${esc(secL)}"` : ''}${secs ? ` data-secs="${esc(JSON.stringify(secs))}"` : ''}${lead && (G[lead] || hasPage(lead)) ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}>${
       // 初めから「Home > （リーダー >）このページ」を入れておく（app.js が辿った経路に書き換える。空だと後から行が増えて本文がずれる）
       [`<a href="${href('index.html')}">Home</a>`, ...(sec ? [`<a href="${href('list.html')}">${esc(L('index'))}</a>`, `<a href="${href('list.html')}#${sec[0]}">${esc(secL)}</a>`] : []), ...(lead && (G[lead] || hasPage(lead)) ? [`<a href="${href(G[lead] ? pG(lead) : pA(lead))}">${esc(nameOf(lead))}</a>`] : []), `<span class="now">${esc(label)}</span>`].join('<i>&gt;</i>')}</div>
   </div>
@@ -705,7 +705,9 @@ const ctx = {M, G};
     body: artistBody(ROOT), net: true,
     ld: {'@context': 'https://schema.org', '@type': 'WebSite', name: 'SessionMap', url: abs('index.html'), inLanguage: lang}});
   cur = 'list.html';
-  page({p: 'list.html', title: L('tIndex'), desc: L('dIndex', Object.keys(M).length), label: L('index'), body: indexBody()});
+  page({p: 'list.html', title: L('tIndex'), desc: L('dIndex', Object.keys(M).length), label: L('index'), body: indexBody(),
+    // 欄へのリンク（list#ix-labels など）で開いたときのパンくず「Home > Index > Label」用
+    secs: {'ix-years': L('yearWord'), 'ix-labels': L('labelWord'), 'ix-styles': L('styleWord'), 'ix-countries': L('countryWord'), 'ix-instruments': L('instrument')}});
   for (const id of Object.keys(M).filter(hasPage)) {
     cur = pA(id);
     const m = M[id];
