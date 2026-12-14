@@ -17,6 +17,54 @@
   "山下洋輔:ピアノ協奏曲第1番「エンカウンター」/「山下洋輔のボレロ」 山下洋輔(P) 佐渡裕/イタリア国立放送so.",
   2007
  ],
+ "10-comp-lorraine-2022": [
+  [
+   "Anthony Braxton"
+  ],
+  "10 Comp (Lorraine) 2022",
+  2024
+ ],
+ "13-miniatures-for-albert-ayler": [
+  [
+   "Jean-Jacques Avenel",
+   "Jacqueline Caux",
+   "Jean-Luc Cappozzo",
+   "Steve Dalachinsky",
+   "Simon Goubert",
+   "Raphaël Imbert",
+   "Sylvain Kassap",
+   "Joëlle Léandre",
+   "Urs Leimgruber",
+   "Didier Levallet",
+   "Ramón López",
+   "Ramon Lopez",
+   "Joe McPhee",
+   "Evan Parker",
+   "Barre Phillips",
+   "Michel Portal",
+   "Lucia Recio",
+   "Christian Rollet",
+   "John Tchicai"
+  ],
+  "13 Miniatures for Albert Ayler",
+  2012
+ ],
+ "14-compositions-traditional-1996": [
+  [
+   "Anthony Braxton",
+   "Stewart Gillmor",
+   "Stewart Gillmor Duo"
+  ],
+  "14 Compositions (Traditional) 1996",
+  1998
+ ],
+ "19-standards-quartet-2003": [
+  [
+   "Anthony Braxton"
+  ],
+  "19 Standards (Quartet) 2003",
+  2010
+ ],
  "1984-2": [
   [
    "富樫雅彦",
@@ -44,12 +92,50 @@
   "アフター・アワーズ 2",
   2002
  ],
+ "2-2-compositions": [
+  [
+   "Anthony Braxton",
+   "Matt Bauder"
+  ],
+  "2 + 2 Compositions",
+  2005
+ ],
+ "2-for-2": [
+  [
+   "高瀬アキ",
+   "Aki Takase",
+   "Han Bennink"
+  ],
+  "2 for 2",
+  2011
+ ],
+ "20-standards-quartet-2003": [
+  [
+   "Anthony Braxton"
+  ],
+  "20 Standards (Quartet) 2003",
+  2005
+ ],
  "21-trombones": [
   [
    "Urbie Green"
   ],
   "21 Trombones",
   1973
+ ],
+ "3-compositions-eemhm-2011": [
+  [
+   "Anthony Braxton"
+  ],
+  "3 Compositions (EEMHM) 2011",
+  2016
+ ],
+ "3-compositions-of-new-jazz": [
+  [
+   "Anthony Braxton"
+  ],
+  "3 Compositions of New Jazz",
+  1968
  ],
  "3-for-duke": [
   [
@@ -59,6 +145,36 @@
   ],
   "3 for Duke",
   1957
+ ],
+ "4-ensemble-compositions": [
+  [
+   "Anthony Braxton"
+  ],
+  "4 (Ensemble) Compositions",
+  1993
+ ],
+ "4-improvisations-duets-2004": [
+  [
+   "Anthony Braxton",
+   "Walter Franks"
+  ],
+  "4 Improvisations (Duets) 2004",
+  2017
+ ],
+ "6-duos-wesleyan-2006": [
+  [
+   "Anthony Braxton",
+   "John McDonough"
+  ],
+  "6 Duos (Wesleyan) 2006",
+  2010
+ ],
+ "9-compositions-iridium-2006": [
+  [
+   "Anthony Braxton"
+  ],
+  "9 Compositions (Iridium) 2006",
+  2007
  ],
  "a-c": [
   [
@@ -107,6 +223,14 @@
   "A Map Of Jimmy Cleveland",
   1959
  ],
+ "a-memory-of-vienna": [
+  [
+   "Ran Blake",
+   "Anthony Braxton"
+  ],
+  "A Memory Of Vienna",
+  1997
+ ],
  "a-message-from-the-tribe": [
   [
    "Wendell Harrison",
@@ -137,21 +261,24 @@
    "Nakamure"
   ],
   "A Touch of Love",
-  1975
+  1975,
+  1
  ],
  "a-wider-embrace": [
   [
    "Trevor Watts Moiré Music Drum Orchestra"
   ],
   "A Wider Embrace",
-  1994
+  1994,
+  1
  ],
  "aco-dei-de-madrugada-one-morning-i-waked-up-very-early": [
   [
    "Grachan Moncur III"
   ],
   "Aco dei de madrugada (One Morning I Waked Up Very Early)",
-  1970
+  1970,
+  1
  ],
  "acoustic-boogie": [
   [
@@ -163,19 +290,57 @@
   "Acoustic Boogie",
   1995
  ],
+ "across-mountains": [
+  [
+   "Markus Stockhausen",
+   "Βαγγέλης Κατσούλης",
+   "Vangelis Κatsoulis",
+   "Vangelis Katsoulis",
+   "Arild Andersen"
+  ],
+  "Across Mountains",
+  2022
+ ],
  "acting-trio": [
   [
    "Acting Trio"
   ],
   "Acting Trio",
-  1969
+  1969,
+  1
+ ],
+ "african-drums": [
+  [
+   "Beaver Harris"
+  ],
+  "African Drums",
+  2002
+ ],
+ "african-portraits": [
+  [
+   "Abdullah Ibrahim",
+   "Dollar Brand"
+  ],
+  "African Portraits",
+  1976
+ ],
+ "african-songbird": [
+  [
+   "Sathima Bea Benjamin",
+   "Bea Benjamin",
+   "Abdullah Ibrahim",
+   "Dollar Brand"
+  ],
+  "African Songbird",
+  1976
  ],
  "afrisong": [
   [
    "Muhal Richard Abrams"
   ],
   "Afrisong",
-  1975
+  1975,
+  1
  ],
  "after-the-lights-go-down-low-and-much-more": [
   [
@@ -196,7 +361,8 @@
    "Terje Rypdal"
   ],
   "After the Rain",
-  1976
+  1976,
+  1
  ],
  "agram": [
   [
@@ -204,14 +370,32 @@
    "Lena Willemark"
   ],
   "Agram",
-  1996
+  1996,
+  1
  ],
  "air": [
   [
    "Air"
   ],
   "Air",
-  1977
+  1977,
+  1
+ ],
+ "aki-takase-and-daniele-dagaro": [
+  [
+   "高瀬アキ",
+   "Aki Takase",
+   "Daniele D'Agaro"
+  ],
+  "Aki Takase & Daniele D'Agaro",
+  2016
+ ],
+ "alan-silva-and-the-sound-visions-orchestra": [
+  [
+   "Alan Silva"
+  ],
+  "Alan Silva & The Sound Visions Orchestra",
+  2001
  ],
  "alarums-and-excursions": [
   [
@@ -219,6 +403,17 @@
   ],
   "Alarums and Excursions",
   1962
+ ],
+ "alice": [
+  [
+   "Maria João",
+   "高瀬アキ",
+   "Aki Takase",
+   "Niels‐Henning Ørsted Pedersen",
+   "Niels Pedersen"
+  ],
+  "Alice",
+  1992
  ],
  "all-right": [
   [
@@ -251,14 +446,16 @@
    "George Mraz"
   ],
   "Alone Together",
-  1977
+  1977,
+  1
  ],
  "alternate-spaces": [
   [
    "Cecil McBee"
   ],
   "Alternate Spaces",
-  1979
+  1979,
+  1
  ],
  "amaryllis": [
   [
@@ -268,6 +465,20 @@
   ],
   "Amaryllis",
   2001
+ ],
+ "american-song": [
+  [
+   "Andy Bey"
+  ],
+  "American Song",
+  2004
+ ],
+ "american-song-2": [
+  [
+   "Andy Bey"
+  ],
+  "American Song",
+  2005
  ],
  "amsterdam-sunshine": [
   [
@@ -288,14 +499,16 @@
    "Sunny Murray"
   ],
   "An Even Break (Never Give A Sucker)",
-  1970
+  1970,
+  1
  ],
  "an-evening-with-the-devil": [
   [
    "Wendell Harrison"
   ],
   "An Evening With the Devil",
-  1972
+  1972,
+  1
  ],
  "angel-eyes-5": [
   [
@@ -304,12 +517,39 @@
   "Angel Eyes",
   1994
  ],
+ "angel-face": [
+  [
+   "Alphonse Mouzon"
+  ],
+  "Angel Face",
+  2011
+ ],
  "antelope-freeway": [
   [
    "Howard Roberts"
   ],
   "Antelope Freeway",
   1971
+ ],
+ "anthony-braxton-sonny-simmons-brandon-evans-andre-vida-mike-pride-shanir-blumenkranz": [
+  [
+   "Anthony Braxton",
+   "Sonny Simmons",
+   "Brandon Evans",
+   "Andre Vida",
+   "Mike Pride",
+   "Shanir Ezra Blumenkranz",
+   "Shanir Blumenkranz"
+  ],
+  "Anthony Braxton Sonny Simmons Brandon Evans Andre Vida Mike Pride Shanir Blumenkranz",
+  2003
+ ],
+ "ao-vivo-jazz-na-fabrica-anthony-braxton-quartet": [
+  [
+   "Anthony Braxton"
+  ],
+  "Ao Vivo Jazz na Fábrica: Anthony Braxton Quartet",
+  2015
  ],
  "aparis": [
   [
@@ -318,7 +558,8 @@
    "Jo Thönes"
   ],
   "Aparis",
-  1989
+  1989,
+  1
  ],
  "april": [
   [
@@ -332,7 +573,8 @@
    "Kenny Wheeler"
   ],
   "Around 6",
-  1980
+  1980,
+  1
  ],
  "art-blakey-and-his-jazz-messengers": [
   [
@@ -340,6 +582,49 @@
   ],
   "Art Blakey & His Jazz Messengers",
   1972
+ ],
+ "articulations": [
+  [
+   "James Emery",
+   "Anthony Braxton"
+  ],
+  "Articulations",
+  2026
+ ],
+ "arts-interplay": [
+  [
+   "Roy Campbell",
+   "Maria Mitchell",
+   "Barre Phillips",
+   "John Betsch",
+   "Jeff Schlanger"
+  ],
+  "Arts Interplay",
+  2008
+ ],
+ "as-time-goes-by": [
+  [
+   "高瀬アキ",
+   "Aki Takase"
+  ],
+  "As Time Goes By",
+  1979
+ ],
+ "as-time-passes": [
+  [
+   "Arild Andersen",
+   "Daniel Sommer",
+   "Rob Luft"
+  ],
+  "As Time Passes",
+  2024
+ ],
+ "as-you-wish": [
+  [
+   "Alphonse Mouzon"
+  ],
+  "As You Wish",
+  1989
  ],
  "asian-games": [
   [
@@ -351,7 +636,8 @@
    "Ryuichi Sakamoto"
   ],
   "Asian Games",
-  1993
+  1993,
+  1
  ],
  "ask-me-now": [
   [
@@ -382,20 +668,39 @@
   "Athos: A Journey to the Holy Mountain",
   1994
  ],
+ "auditorio-rsi-lugano-switzerland": [
+  [
+   "Arild Andersen"
+  ],
+  "Auditorio RSI, Lugano, Switzerland",
+  2011
+ ],
+ "auge": [
+  [
+   "高瀬アキ",
+   "Aki Takase",
+   "Christian Weber",
+   "Michael Griener"
+  ],
+  "Auge",
+  2021
+ ],
  "avant-pop": [
   [
    "Lester Bowie’s Brass Fantasy",
    "Lester Bowie Brass Fantasy"
   ],
   "Avant Pop",
-  1986
+  1986,
+  1
  ],
  "azimuth-85": [
   [
    "Azimuth"
   ],
   "Azimuth '85",
-  1985
+  1985,
+  1
  ],
  "b-x-no-i-47": [
   [
@@ -403,6 +708,21 @@
   ],
   "B-X° / NO-I-47ᴬ",
   1969
+ ],
+ "back-to-jazz": [
+  [
+   "Alphonse Mouzon",
+   "Alphonse Mouzon Band"
+  ],
+  "Back to Jazz",
+  1986
+ ],
+ "back-to-jazz-2": [
+  [
+   "Alphonse Mouzon"
+  ],
+  "Back To Jazz",
+  1993
  ],
  "back-to-the-beautiful": [
   [
@@ -429,6 +749,13 @@
   "Barefoot Adventure",
   1961
  ],
+ "basse-barre": [
+  [
+   "Barre Phillips"
+  ],
+  "Basse Barre",
+  2021
+ ],
  "basses-loaded": [
   [
    "Milt Hinton",
@@ -448,6 +775,13 @@
   "Beauties of 1918",
   1958
  ],
+ "beaver-is-my-name": [
+  [
+   "Beaver Harris"
+  ],
+  "Beaver Is My Name",
+  1987
+ ],
  "bein-green": [
   [
    "Urbie Green"
@@ -461,7 +795,8 @@
    "Geoffrey Gordon"
   ],
   "Best Laid Plans",
-  1985
+  1985,
+  1
  ],
  "big-foot-country-girl": [
   [
@@ -475,7 +810,8 @@
    "Steve Tibbetts"
   ],
   "Big Map Idea",
-  1989
+  1989,
+  1
  ],
  "big-nick": [
   [
@@ -493,13 +829,31 @@
   "Bill Plummer and the Cosmic Brotherhood",
   1968
  ],
+ "black-bone": [
+  [
+   "Craig Harris"
+  ],
+  "Black Bone",
+  1984
+ ],
+ "black-nile": [
+  [
+   "Lorenzo Lombardo",
+   "Cameron Brown",
+   "Gary Versace",
+   "Dick Oatts"
+  ],
+  "Black Nile",
+  2011
+ ],
  "black-orpheus": [
   [
    "菊地雅章",
    "Masabumi Kikuchi"
   ],
   "Black Orpheus",
-  2016
+  2016,
+  1
  ],
  "black-orpheus-2": [
   [
@@ -508,14 +862,31 @@
    "Isao Suzuki Trio"
   ],
   "Black Orpheus",
-  1976
+  1976,
+  1
+ ],
+ "black-spring": [
+  [
+   "Dave Burrell"
+  ],
+  "Black Spring",
+  1977
  ],
  "black-suite": [
   [
    "Jacques Coursil"
   ],
   "« Black Suite »",
-  1970
+  1970,
+  1
+ ],
+ "black-vomit": [
+  [
+   "Wolf Eyes",
+   "Anthony Braxton"
+  ],
+  "Black Vomit",
+  2006
  ],
  "blessed": [
   [
@@ -550,7 +921,8 @@
    "Terje Rypdal"
   ],
   "Blue",
-  1987
+  1987,
+  1
  ],
  "blue-brothers": [
   [
@@ -558,6 +930,15 @@
   ],
   "Blue Brothers",
   1973
+ ],
+ "blue-head": [
+  [
+   "David “Fathead” Newman",
+   "David \"Fathead\" Newman",
+   "Clifford Jordan"
+  ],
+  "Blue Head",
+  1990
  ],
  "blue-whale": [
   [
@@ -598,7 +979,8 @@
    "Hozan Yamamoto"
   ],
   "Bolero",
-  1985
+  1985,
+  1
  ],
  "brazil-brazil-brazil": [
   [
@@ -632,7 +1014,8 @@
    "Masabumi Kikuchi"
   ],
   "But Not For Me",
-  1978
+  1978,
+  1
  ],
  "call-me": [
   [
@@ -642,7 +1025,8 @@
    "Toshiyuki Miyama & The New Herd"
   ],
   "Call Me",
-  1979
+  1979,
+  1
  ],
  "cascade": [
   [
@@ -657,6 +1041,25 @@
   ],
   "Catalyse",
   1970
+ ],
+ "celebration-2": [
+  [
+   "Alan Silva",
+   "沖至",
+   "Itaru Oki",
+   "Makoto Sato",
+   "Richard Comte"
+  ],
+  "Celebration",
+  2022
+ ],
+ "changes-and-chances": [
+  [
+   "Odean Pope",
+   "Dave Burrell"
+  ],
+  "Changes & Chances",
+  1999
  ],
  "chapter-four-alive-in-new-york": [
   [
@@ -685,7 +1088,8 @@
    "JuJu"
   ],
   "Chapter Two: Nia",
-  1974
+  1974,
+  1
  ],
  "charanga-moderna": [
   [
@@ -731,7 +1135,8 @@
    "Ralph Towner"
   ],
   "City of Eyes",
-  1989
+  1989,
+  1
  ],
  "cleveland-style": [
   [
@@ -740,12 +1145,96 @@
   "Cleveland Style",
   1958
  ],
+ "close-up-of-japan": [
+  [
+   "高瀬アキ",
+   "Aki Takase"
+  ],
+  "Close Up of Japan",
+  1993
+ ],
  "codona-3": [
   [
    "Codona"
   ],
   "Codona 3",
-  1983
+  1983,
+  1
+ ],
+ "communications-network": [
+  [
+   "Clifford Thornton"
+  ],
+  "Communications Network",
+  1972
+ ],
+ "composition-323-a-composition-323-b": [
+  [
+   "Anthony Braxton",
+   "Tom Crean",
+   "Taylor Ho Bynum"
+  ],
+  "Composition 323 A; Composition 323 B",
+  2016
+ ],
+ "composition-n-169-186-206-214": [
+  [
+   "Anthony Braxton"
+  ],
+  "Composition N. 169 + (186 + 206 + 214)",
+  2001
+ ],
+ "composition-n-247": [
+  [
+   "Anthony Braxton"
+  ],
+  "Composition N. 247",
+  2001
+ ],
+ "composition-n-96": [
+  [
+   "Anthony Braxton"
+  ],
+  "Composition N.96",
+  1989
+ ],
+ "composition-no-102-for-orchestra-and-puppet-theatre": [
+  [
+   "Anthony Braxton"
+  ],
+  "Composition No. 102 (For Orchestra & Puppet Theatre)",
+  1996
+ ],
+ "composition-no-175-composition-no-126-trillium-dialogues-m": [
+  [
+   "Anthony Braxton",
+   "Creative Jazz Orchestra",
+   "The Creative Jazz Orchestra"
+  ],
+  "Composition No. 175 / Composition No. 126 Trillium-Dialogues M",
+  2006
+ ],
+ "composition-no-19-for-100-tubas": [
+  [
+   "Anthony Braxton"
+  ],
+  "Composition No. 19 (For 100 Tubas)",
+  2011
+ ],
+ "compositions-improvisations-2000": [
+  [
+   "Anthony Braxton",
+   "Scott Rosenberg"
+  ],
+  "Compositions/Improvisations 2000",
+  2000
+ ],
+ "compositions-no-10-and-no-16-101": [
+  [
+   "Anthony Braxton"
+  ],
+  "Compositions No. 10 & No. 16 (+101)",
+  1998
  ],
  "concierto-de-aranjuez-2": [
   [
@@ -754,12 +1243,36 @@
   "Concierto de Aranjuez",
   1978
  ],
+ "conduit": [
+  [
+   "Azar Lawrence",
+   "Al McLean"
+  ],
+  "Conduit",
+  2015
+ ],
+ "connections-mind-the-gap": [
+  [
+   "Bob Stewart"
+  ],
+  "Connections: Mind the Gap",
+  2014
+ ],
+ "consequences": [
+  [
+   "Dave Burrell",
+   "Billy Martin"
+  ],
+  "Consequences",
+  2006
+ ],
  "contrasts-2": [
   [
    "Sam Rivers"
   ],
   "Contrasts",
-  1980
+  1980,
+  1
  ],
  "cosi-lontano-quasi-dentro": [
   [
@@ -767,7 +1280,25 @@
    "Gary Peacock"
   ],
   "Cosi Lontano...Quasi Dentro",
-  1989
+  1989,
+  1
+ ],
+ "creative-orchestra-bolzano-2007": [
+  [
+   "Anthony Braxton",
+   "Italian Instabile Orchestra"
+  ],
+  "Creative Orchestra (Bolzano) 2007",
+  2008
+ ],
+ "creative-orchestra-guelph-2007": [
+  [
+   "Anthony Braxton",
+   "AIMToronto Orchestra",
+   "The AIMToronto Orchestra"
+  ],
+  "Creative Orchestra (Guelph) 2007",
+  2008
  ],
  "crystals-2": [
   [
@@ -783,7 +1314,8 @@
    "Egberto Gismonti"
   ],
   "Dança das cabeças",
-  1977
+  1977,
+  1
  ],
  "danger-high-voltage": [
   [
@@ -804,7 +1336,8 @@
    "Gary Peacock"
   ],
   "December Poems",
-  1979
+  1979,
+  1
  ],
  "delights-of-the-garden": [
   [
@@ -831,7 +1364,8 @@
    "Terje Rypdal"
   ],
   "Descendre",
-  1980
+  1980,
+  1
  ],
  "desert-marauders": [
   [
@@ -839,7 +1373,8 @@
    "Rubisa Patrol"
   ],
   "Desert Marauders",
-  1978
+  1978,
+  1
  ],
  "desert-poems": [
   [
@@ -856,6 +1391,22 @@
   ],
   "Despite the fire-fighters' efforts",
   1993
+ ],
+ "diom-futa": [
+  [
+   "Cheikh Tidiane Fall",
+   "Bobby Few",
+   "Jo Maka"
+  ],
+  "Diom Futa",
+  1979
+ ],
+ "distant-lover": [
+  [
+   "Alphonse Mouzon"
+  ],
+  "Distant Lover",
+  1996
  ],
  "double-exposure": [
   [
@@ -880,6 +1431,106 @@
   "Dreamachine",
   1992
  ],
+ "dreams": [
+  [
+   "Dave Burrell",
+   "吉沢元治",
+   "Motoharu Yoshizawa"
+  ],
+  "Dreams",
+  2020
+ ],
+ "drink-plenty-water": [
+  [
+   "Clifford Jordan"
+  ],
+  "Drink Plenty Water",
+  2023
+ ],
+ "drum-stories": [
+  [
+   "Andrew Cyrille",
+   "Billy Hart",
+   "Bill Stewart",
+   "Nasheet Waits"
+  ],
+  "Drum Stories",
+  2026
+ ],
+ "duet-for-eric-dolphy": [
+  [
+   "高瀬アキ",
+   "Aki Takase",
+   "Rudi Mahall"
+  ],
+  "Duet for Eric Dolphy",
+  1997
+ ],
+ "duet-live-at-merkin-hall-nyc": [
+  [
+   "Anthony Braxton",
+   "Richard Teitelbaum"
+  ],
+  "Duet: Live at Merkin Hall, NYC",
+  1994
+ ],
+ "duet-other-minds-2021": [
+  [
+   "Anthony Braxton",
+   "James Fei"
+  ],
+  "Duet (Other Minds) 2021",
+  2022
+ ],
+ "duets-wesleyan-2002": [
+  [
+   "Anthony Braxton",
+   "Taylor Ho Bynum"
+  ],
+  "Duets (Wesleyan) 2002",
+  2002
+ ],
+ "duo-2-2": [
+  [
+   "Anthony Braxton",
+   "Derek Bailey"
+  ],
+  "Duo 2",
+  1975
+ ],
+ "duo-improv-2017": [
+  [
+   "Anthony Braxton",
+   "Eugene Chadbourne"
+  ],
+  "Duo (Improv) 2017",
+  2020
+ ],
+ "duo-verona-1989": [
+  [
+   "Anthony Braxton",
+   "Max Roach"
+  ],
+  "Duo (Verona) 1989",
+  2011
+ ],
+ "duo-victoriaville-2005": [
+  [
+   "Anthony Braxton",
+   "Fred Frith"
+  ],
+  "Duo (Victoriaville) 2005",
+  2006
+ ],
+ "duo-wesleyan-1994": [
+  [
+   "Abraham Kobena Adzenyah",
+   "Abraham Adzinyah",
+   "Anthony Braxton"
+  ],
+  "Duo (Wesleyan) 1994",
+  1995
+ ],
  "dvorak-janacek-eben": [
   [
    "Antonín Dvořák",
@@ -895,13 +1546,33 @@
   "Dvořák / Janáček / Eben",
   1996
  ],
+ "early-spring": [
+  [
+   "Alphonse Mouzon"
+  ],
+  "Early Spring",
+  1993
+ ],
+ "earth-stills": [
+  [
+   "Tore Johansen",
+   "Andy Sheppard",
+   "Bugge Wesseltoft",
+   "Jens Christian Bugge Wesseltoft",
+   "Arild Andersen",
+   "Gard Nilssen"
+  ],
+  "Earth Stills",
+  2015
+ ],
  "east-wind": [
   [
    "菊地雅章",
    "Masabumi Kikuchi"
   ],
   "East Wind",
-  1974
+  1974,
+  1
  ],
  "echo-2": [
   [
@@ -910,7 +1581,8 @@
    "Masahiko Togashi"
   ],
   "Echo",
-  1999
+  1999,
+  1
  ],
  "egwu-anwu-sun-song": [
   [
@@ -918,7 +1590,24 @@
    "Famoudou Don Moye"
   ],
   "Egwu-Anwu (Sun Song)",
-  1978
+  1978,
+  1
+ ],
+ "eight-improvisations-trio-2014": [
+  [
+   "Anthony Braxton"
+  ],
+  "Eight Improvisations (Trio) 2014",
+  2018
+ ],
+ "ekapa-lodumo": [
+  [
+   "Abdullah Ibrahim",
+   "NDR Bigband",
+   "The NDR Bigband"
+  ],
+  "Ekapa Lodumo",
+  2001
  ],
  "el-comandante-the-merengue-jazz": [
   [
@@ -934,7 +1623,8 @@
    "Ed Blackwell"
   ],
   "El Corazón",
-  1982
+  1982,
+  1
  ],
  "el-ray-criollo": [
   [
@@ -942,6 +1632,22 @@
   ],
   "El Ray Criollo",
   1966
+ ],
+ "ellington": [
+  [
+   "高瀬アキ",
+   "Aki Takase",
+   "Daniel Erdmann"
+  ],
+  "Ellington",
+  2024
+ ],
+ "elvin-2": [
+  [
+   "Chico Freeman"
+  ],
+  "Elvin",
+  2012
  ],
  "en-medio": [
   [
@@ -965,6 +1671,54 @@
   "Encounters",
   1994
  ],
+ "ensemble-montaigne-bau-4-2013": [
+  [
+   "Anthony Braxton"
+  ],
+  "Ensemble Montaigne (Bau 4) 2013",
+  2013
+ ],
+ "ensemble-new-york-1995": [
+  [
+   "Anthony Braxton"
+  ],
+  "Ensemble (New York) 1995",
+  1997
+ ],
+ "ensemble-victoriaville-1988": [
+  [
+   "Anthony Braxton"
+  ],
+  "Ensemble (Victoriaville) 1988",
+  1989
+ ],
+ "esprit": [
+  [
+   "池田芳夫",
+   "Yoshio Ikeda",
+   "高瀬アキ",
+   "Aki Takase"
+  ],
+  "Esprit",
+  1982
+ ],
+ "etchings-in-the-air": [
+  [
+   "灰野敬二",
+   "Keiji Haino",
+   "Barre Phillips"
+  ],
+  "Etchings in the Air",
+  1996
+ ],
+ "eugene-1989": [
+  [
+   "Anthony Braxton",
+   "The Northwestern Creative Orchestra"
+  ],
+  "Eugene (1989)",
+  1991
+ ],
  "everywhere-2": [
   [
    "Roswell Rudd"
@@ -985,7 +1739,8 @@
    "John Clark"
   ],
   "Faces",
-  1981
+  1981,
+  1
  ],
  "facing-north": [
   [
@@ -1012,6 +1767,15 @@
   "Feel You",
   2015
  ],
+ "few-and-far-between": [
+  [
+   "Bobby Few",
+   "Avram Fefer",
+   "Wilber Morris"
+  ],
+  "Few and Far Between",
+  2002
+ ],
  "fire-dance": [
   [
    "Pat Martino"
@@ -1027,6 +1791,13 @@
   "First Impression",
   1998
  ],
+ "first-line": [
+  [
+   "Bob Stewart"
+  ],
+  "First Line",
+  1988
+ ],
  "fivin-around": [
   [
    "Henry Butler"
@@ -1041,19 +1812,68 @@
   "Fond Memories Of . . .",
   1996
  ],
+ "for-four-orchestras": [
+  [
+   "Anthony Braxton"
+  ],
+  "For Four Orchestras",
+  1978
+ ],
+ "four-compositions-gtm-2000": [
+  [
+   "Anthony Braxton"
+  ],
+  "Four Compositions (GTM) 2000",
+  2003
+ ],
+ "free-form-improvisation-ensemble-2013": [
+  [
+   "Abdelhaï Bennani",
+   "Alan Silva",
+   "Burton Greene",
+   "Chris Henderson"
+  ],
+  "Free Form Improvisation Ensemble 2013",
+  2015
+ ],
  "freedom-of-speech": [
   [
    "Billy Parker’s Fourth World"
   ],
   "Freedom of Speech",
-  1975
+  1975,
+  1
+ ],
+ "freeman-and-freeman": [
+  [
+   "Chico Freeman",
+   "Von Freeman"
+  ],
+  "Freeman & Freeman",
+  1989
+ ],
+ "frontiers": [
+  [
+   "Azar Lawrence",
+   "Al McLean"
+  ],
+  "Frontiers",
+  2016
+ ],
+ "funky-snakefoot": [
+  [
+   "Alphonse Mouzon"
+  ],
+  "Funky Snakefoot",
+  1974
  ],
  "gallery": [
   [
    "Gallery"
   ],
   "Gallery",
-  1981
+  1981,
+  1
  ],
  "get-ready-set-jump": [
   [
@@ -1129,7 +1949,8 @@
    "Arild Andersen Quartet"
   ],
   "Green Shading Into Blue",
-  1978
+  1978,
+  1
  ],
  "greensleeves": [
   [
@@ -1138,6 +1959,31 @@
   ],
   "Greensleeves",
   1988
+ ],
+ "gtm-outpost-2003-composition-255-and-265": [
+  [
+   "Anthony Braxton",
+   "Chris Jonas",
+   "Molly Sturges"
+  ],
+  "Gtm (Outpost) 2003 Composition 255 & 265",
+  2010
+ ],
+ "gtm-syntax-2003-composition-339-and-340": [
+  [
+   "Anthony Braxton",
+   "Anne Rhodes",
+   "Ann Rhodes"
+  ],
+  "GTM (Syntax) 2003 Composition 339 & 340",
+  2010
+ ],
+ "gtm-syntax-2017": [
+  [
+   "Anthony Braxton"
+  ],
+  "GTM (Syntax) 2017",
+  2019
  ],
  "guajira-y-guaguanco": [
   [
@@ -1151,7 +1997,8 @@
    "Gary Peacock"
   ],
   "Guamba",
-  1987
+  1987,
+  1
  ],
  "guitar-and-the-wind": [
   [
@@ -1166,6 +2013,13 @@
   ],
   "Guitar Comping",
   1981
+ ],
+ "half-note": [
+  [
+   "Clifford Jordan"
+  ],
+  "Half Note",
+  1985
  ],
  "hammer-and-nails": [
   [
@@ -1188,7 +2042,8 @@
    "Masabumi Kikuchi"
   ],
   "Hanamichi - The Final Studio Recording Vol. II",
-  2025
+  2025,
+  1
  ],
  "happiness": [
   [
@@ -1196,6 +2051,20 @@
   ],
   "Happiness",
   1965
+ ],
+ "happy-reunion": [
+  [
+   "Albert Ayler"
+  ],
+  "Happy Reunion",
+  2017
+ ],
+ "harlem-rhapsody": [
+  [
+   "Dave Burrell"
+  ],
+  "Harlem Rhapsody",
+  2023
  ],
  "haru-no-umi": [
   [
@@ -1210,7 +2079,8 @@
    "Dadisi Komolafe"
   ],
   "Hassan's Walk",
-  1983
+  1983,
+  1
  ],
  "histoire-s-du-cinema": [
   [
@@ -1219,6 +2089,22 @@
   "Histoire(s) du Cinéma",
   1999
  ],
+ "hokusai-24bit-48khz": [
+  [
+   "高瀬アキ",
+   "Aki Takase"
+  ],
+  "Hokusai (24bit 48kHz)",
+  2019
+ ],
+ "homage-to-cuba": [
+  [
+   "Idris Ackamoor Ensemble",
+   "Chico Freeman"
+  ],
+  "Homage to Cuba",
+  2004
+ ],
  "horn-riffs-for-djs-vol-3": [
   [
    "Dewey Redman"
@@ -1226,12 +2112,22 @@
   "Horn Riffs for DJ’s Vol. 3",
   1993
  ],
+ "hotel-zauberberg": [
+  [
+   "高瀬アキ",
+   "Aki Takase",
+   "Ayumi Paul"
+  ],
+  "Hotel Zauberberg",
+  2015
+ ],
  "how-it-was-then-never-again": [
   [
    "Azimuth"
   ],
   "How It Was Then... Never Again",
-  1995
+  1995,
+  1
  ],
  "hues": [
   [
@@ -1239,6 +2135,19 @@
   ],
   "Hues",
   1975
+ ],
+ "hyde-park-after-dark": [
+  [
+   "Clifford Jordan",
+   "Von Freeman",
+   "Cyril Touff",
+   "Cy Touff",
+   "Norman Simmons",
+   "Victor Sproles",
+   "Wilbur Campbell"
+  ],
+  "Hyde Park After Dark",
+  1983
  ],
  "i-giganti-del-jazz-vol-51": [
   [
@@ -1255,7 +2164,8 @@
    "Billie Harris"
   ],
   "I Want Some Water",
-  1999
+  1999,
+  1
  ],
  "id-rather-suck-my-thumb": [
   [
@@ -1269,7 +2179,8 @@
    "Terje Rypdal"
   ],
   "If Mountains Could Sing",
-  1995
+  1995,
+  1
  ],
  "if-you-look-far-enough": [
   [
@@ -1278,7 +2189,8 @@
    "Naná Vasconcelos"
   ],
   "If You Look Far Enough",
-  1993
+  1993,
+  1
  ],
  "ill-take-romance": [
   [
@@ -1328,12 +2240,22 @@
   "In Copenhagen",
   2008
  ],
+ "in-house": [
+  [
+   "John Etheridge",
+   "Arild Andersen",
+   "John Marshall"
+  ],
+  "In House",
+  2007
+ ],
  "in-pas-s-ing": [
   [
    "Mick Goodrick"
   ],
   "In Pas(s)ing",
-  1979
+  1979,
+  1
  ],
  "inductions": [
   [
@@ -1345,7 +2267,8 @@
    "Satoh Masahiko"
   ],
   "Inductions",
-  2009
+  2009,
+  1
  ],
  "inspired-abandon": [
   [
@@ -1367,7 +2290,35 @@
    "Edward Vesala Sound & Fury"
   ],
   "Invisible Storm",
-  1992
+  1992,
+  1
+ ],
+ "iron-wedding": [
+  [
+   "高瀬アキ",
+   "Aki Takase",
+   "Alexander von Schlippenbach"
+  ],
+  "Iron Wedding",
+  2009
+ ],
+ "isnt-it-romantic": [
+  [
+   "高瀬アキ",
+   "Aki Takase",
+   "Daniel Erdmann"
+  ],
+  "Isn’t It Romantic?",
+  2021
+ ],
+ "istanbul-2": [
+  [
+   "Craig Harris",
+   "The Nation of Imagination",
+   "Barbaros Erköse"
+  ],
+  "İstanbul",
+  1998
  ],
  "its-entertainment": [
   [
@@ -1378,12 +2329,32 @@
   "\"It's Entertainment!\"",
   1998
  ],
+ "its-time-3": [
+  [
+   "Stanley Cowell"
+  ],
+  "It's Time",
+  2012
+ ],
  "jazz-a-confronto-4": [
   [
    "Frank Rosolino"
   ],
   "Jazz a confronto 4",
   1973
+ ],
+ "jazz-and-beyond": [
+  [
+   "Volker Jaekel",
+   "Louis Sclavis",
+   "Uli Moritz",
+   "高瀬アキ",
+   "Aki Takase",
+   "Rupert Stamm",
+   "Christof Lauer"
+  ],
+  "Jazz & Beyond",
+  2000
  ],
  "jazz-and-bossa": [
   [
@@ -1392,6 +2363,13 @@
   ],
   "Jazz & Bossa",
   1967
+ ],
+ "jazz-in-bel-air": [
+  [
+   "Alphonse Mouzon"
+  ],
+  "Jazz In Bel-Air",
+  2008
  ],
  "jazz-maturity-where-its-coming-from": [
   [
@@ -1404,6 +2382,25 @@
   "Jazz Maturity... Where It's Coming From",
   1978
  ],
+ "jazz-tempo-latin-accents": [
+  [
+   "Sonny Simmons",
+   "Clifford Jordan",
+   "Prince Lasha",
+   "Bossa Três"
+  ],
+  "Jazz Tempo, Latin Accents!",
+  1965
+ ],
+ "jazzperanto": [
+  [
+   "Jana Koubková",
+   "高瀬アキ",
+   "Aki Takase"
+  ],
+  "Jazzperanto",
+  1989
+ ],
  "jazzs-great-walker": [
   [
    "Leroy Vinnegar"
@@ -1411,12 +2408,37 @@
   "Jazz’s Great “Walker.”",
   1965
  ],
+ "jom-futa": [
+  [
+   "Cheikh Tidiane Fall",
+   "Bobby Few",
+   "Jo Maka"
+  ],
+  "Jom Futa",
+  2002
+ ],
  "journey-into-nigritia": [
   [
    "Nate Morgan"
   ],
   "Journey Into Nigritia",
-  1983
+  1983,
+  1
+ ],
+ "joyful-noise-live-in-hamburg-1984": [
+  [
+   "Carla Bley"
+  ],
+  "Joyful Noise (Live In Hamburg 1984)",
+  2026
+ ],
+ "judas-and-the-black-messiah": [
+  [
+   "Mark Isham",
+   "Craig Harris"
+  ],
+  "Judas and the Black Messiah",
+  2021
  ],
  "just-friends-live": [
   [
@@ -1431,7 +2453,8 @@
    "Just Music"
   ],
   "Just Music",
-  1969
+  1969,
+  1
  ],
  "just-so-happens": [
   [
@@ -1450,20 +2473,31 @@
   "JVC Jazz Festival Highlights",
   1999
  ],
+ "kasumi": [
+  [
+   "Ingrid Laubrock",
+   "高瀬アキ",
+   "Aki Takase"
+  ],
+  "Kasumi",
+  2019
+ ],
  "kindred-spirits": [
   [
    "Pamela Wise",
    "Pamela Samiha Wise"
   ],
   "Kindred Spirits",
-  2015
+  2015,
+  1
  ],
  "kings-of-mali": [
   [
    "Chico Freeman"
   ],
   "Kings of Mali",
-  1977
+  1977,
+  1
  ],
  "kizashi04": [
   [
@@ -1473,12 +2507,42 @@
   "KIZASHI'04〜富樫雅彦バラードコレクション〜",
   2004
  ],
+ "knitting-factory-piano-quartet-1994-vol-1": [
+  [
+   "Anthony Braxton"
+  ],
+  "Knitting Factory (Piano/Quartet) 1994, Vol. 1",
+  1995
+ ],
+ "knitting-factory-piano-quartet-1994-vol-2": [
+  [
+   "Anthony Braxton"
+  ],
+  "Knitting Factory (Piano/Quartet) 1994, Vol. 2",
+  2000
+ ],
+ "knowledge-of-self": [
+  [
+   "Billy Harper"
+  ],
+  "Knowledge of Self",
+  1979
+ ],
  "koan": [
   [
    "Stephan Micus"
   ],
   "Koan",
-  1981
+  1981,
+  1
+ ],
+ "kol-nidre": [
+  [
+   "Andrew Voigt",
+   "Anthony Braxton"
+  ],
+  "Kol Nidre",
+  1990
  ],
  "koto-and-flute-the-japanese-koto-music-of-kimio-eto-featuring-the-flute-of-bud-shank": [
   [
@@ -1516,14 +2580,16 @@
    "Dave Burrell"
   ],
   "La Vie de Bohême",
-  1970
+  1970,
+  1
  ],
  "lady-of-the-mirrors": [
   [
    "Anthony Davis"
   ],
   "Lady of the Mirrors",
-  1980
+  1980,
+  1
  ],
  "lament-for-the-rise-and-fall-of-the-elephantine-crocodile": [
   [
@@ -1538,7 +2604,8 @@
    "Lask"
   ],
   "Lask",
-  1982
+  1982,
+  1
  ],
  "lask-2-sucht-ordnung": [
   [
@@ -1555,6 +2622,22 @@
   "Latino con Soul",
   1967
  ],
+ "le-cahier-du-bal": [
+  [
+   "高瀬アキ",
+   "Aki Takase"
+  ],
+  "Le Cahier Du Bal",
+  2001
+ ],
+ "legacy-and-music-of-john-coltrane": [
+  [
+   "Azar Lawrence",
+   "Edwin Bayard Quartet"
+  ],
+  "Legacy and Music of John Coltrane",
+  2006
+ ],
  "les-mccann-live-at-the-village-vanguard": [
   [
    "Les Mccann Trio",
@@ -1564,6 +2647,13 @@
   ],
   "Les McCann, Live At The Village Vanguard",
   2017
+ ],
+ "lest-by-barre": [
+  [
+   "Barre Phillips"
+  ],
+  "Lest By Barre",
+  1999
  ],
  "lialeh": [
   [
@@ -1618,7 +2708,8 @@
    "Yuri Tashiro"
   ],
   "Little Girl Blue",
-  1974
+  1974,
+  1
  ],
  "little-jazz": [
   [
@@ -1649,6 +2740,22 @@
   ],
   "Live",
   1983
+ ],
+ "live-at-cafe-amores": [
+  [
+   "Alexander von Schlippenbach",
+   "高瀬アキ",
+   "Aki Takase"
+  ],
+  "Live At Café Amores",
+  2018
+ ],
+ "live-at-caramoor": [
+  [
+   "Dave Burrell"
+  ],
+  "Live at Caramoor",
+  1999
  ],
  "live-at-i-u-c-c-11-25-79": [
   [
@@ -1740,7 +2847,8 @@
    "Masabumi Kikuchi"
   ],
   "Live At Jazz Inn Lovely 1990",
-  2020
+  2020,
+  1
  ],
  "live-at-maybeck-recital-hall-volume-five": [
   [
@@ -1757,6 +2865,22 @@
   ],
   "Live at Smalls",
   2009
+ ],
+ "live-at-sweet-basil-vol-1-2": [
+  [
+   "Abdullah Ibrahim",
+   "Carlos Ward"
+  ],
+  "Live at Sweet Basil, Vol. 1.",
+  1983
+ ],
+ "live-at-the-black-musicians-conference-1981": [
+  [
+   "Marion Brown",
+   "Dave Burrell"
+  ],
+  "Live at the Black Musicians' Conference, 1981",
+  2018
  ],
  "live-at-the-lower-manhattan-ocean-club-volume-1": [
   [
@@ -1788,12 +2912,23 @@
   "Live In Copenhagen 1980",
   1996
  ],
+ "live-in-europe-1968-and-1972": [
+  [
+   "Marion Brown",
+   "Gunter Hampel",
+   "Barre Phillips",
+   "Steve McCall"
+  ],
+  "Live in Europe 1968 & 1972",
+  2026
+ ],
  "live-in-lotusland": [
   [
    "The Nimbus Collective"
   ],
   "Live In Lotusland",
-  2010
+  2010,
+  1
  ],
  "live-in-montreux-2": [
   [
@@ -1821,6 +2956,13 @@
   "LIVE in WAREHOUSE",
   1998
  ],
+ "live-jazzbuhne-berlin": [
+  [
+   "Abdullah Ibrahim"
+  ],
+  "Live (Jazzbühne Berlin)",
+  1990
+ ],
  "live-part-1": [
   [
    "Art Ensemble of Chicago"
@@ -1845,19 +2987,55 @@
   "Live! The Midnight Show",
   1964
  ],
+ "lok-03": [
+  [
+   "高瀬アキ",
+   "Aki Takase",
+   "Alexander von Schlippenbach",
+   "Alex von Schlippenbach",
+   "DJ Illvibe"
+  ],
+  "Lok 03",
+  2005
+ ],
+ "love-fantasy": [
+  [
+   "Alphonse Mouzon"
+  ],
+  "Love, Fantasy",
+  1987
+ ],
  "love-love": [
   [
    "Julian Priester"
   ],
   "Love, Love",
-  1974
+  1974,
+  1
  ],
  "lumi": [
   [
    "Edward Vesala"
   ],
   "Lumi",
-  1987
+  1987,
+  1
+ ],
+ "lush-life-3": [
+  [
+   "Dave Burrell"
+  ],
+  "Lush Life",
+  1979
+ ],
+ "lyset-fra-morket": [
+  [
+   "Torhild Ostad",
+   "Arild Andersen",
+   "Carsten Dahl"
+  ],
+  "Lyset fra mørket",
+  2025
  ],
  "make-me-smile-and-other-new-works-by-bob-brookmeyer": [
   [
@@ -1866,6 +3044,13 @@
   ],
   "Make Me Smile & Other New Works By Bob Brookmeyer",
   1982
+ ],
+ "margy-pargy-in-italy-studio-recording": [
+  [
+   "Dave Burrell"
+  ],
+  "Margy Pargy (In Italy Studio Recording)",
+  2005
  ],
  "mari": [
   [
@@ -1876,7 +3061,8 @@
    "Sextet"
   ],
   "Mari",
-  1977
+  1977,
+  1
  ],
  "marian-mcpartlands-piano-jazz": [
   [
@@ -1885,6 +3071,22 @@
   ],
   "Marian McPartland's Piano Jazz",
   1995
+ ],
+ "marian-mcpartlands-piano-jazz-2": [
+  [
+   "Marian McPartland",
+   "Stanley Cowell"
+  ],
+  "Marian McPartland's Piano Jazz",
+  1994
+ ],
+ "marionettes-on-a-highwire": [
+  [
+   "Baikida Carroll",
+   "Baikida Carrol"
+  ],
+  "Marionettes on a Highwire",
+  2001
  ],
  "masaru-imada-piano": [
   [
@@ -1900,6 +3102,14 @@
   ],
   "Master Drummers, Volume Two",
   1996
+ ],
+ "matsidiso-piano-solo-live": [
+  [
+   "Abdullah Ibrahim",
+   "Dollar Brand"
+  ],
+  "Matsidiso: Piano Solo Live",
+  1981
  ],
  "maybeck-recital-hall-series-volume-seventeen": [
   [
@@ -2364,7 +3574,8 @@
    "Egberto Gismonti"
   ],
   "Meeting Point",
-  1997
+  1997,
+  1
  ],
  "mel-browns-fifth": [
   [
@@ -2373,12 +3584,21 @@
   "Mel Brown's Fifth",
   1971
  ],
+ "memories": [
+  [
+   "Abdullah Ibrahim",
+   "Dollar Brand"
+  ],
+  "“Memories”",
+  1974
+ ],
  "message-to-our-folks": [
   [
    "Art Ensemble of Chicago"
   ],
   "Message to Our Folks",
-  1969
+  1969,
+  1
  ],
  "midnight-sun": [
   [
@@ -2387,7 +3607,8 @@
    "Tsuyoshi Yamamoto Trio"
   ],
   "Midnight Sun",
-  1978
+  1978,
+  1
  ],
  "milvus": [
   [
@@ -2395,6 +3616,14 @@
   ],
   "Milvus",
   1999
+ ],
+ "minervas-owl": [
+  [
+   "高瀬アキ",
+   "Aki Takase"
+  ],
+  "Minerva's Owl",
+  1981
  ],
  "mingus-in-europe-volume-i": [
   [
@@ -2419,14 +3648,16 @@
    "Mixed Bag"
   ],
   "Mixed Bag’s First Album",
-  1976
+  1976,
+  1
  ],
  "mojotoro": [
   [
    "Dino Saluzzi Group"
   ],
   "Mojotoro",
-  1992
+  1992,
+  1
  ],
  "mokujiki": [
   [
@@ -2436,12 +3667,28 @@
   "Mokujiki",
   1970
  ],
+ "moment-precieux": [
+  [
+   "Derek Bailey",
+   "Anthony Braxton"
+  ],
+  "Moment Précieux",
+  1993
+ ],
+ "momentum": [
+  [
+   "Dave Burrell"
+  ],
+  "Momentum",
+  2006
+ ],
  "monkey-pockie-boo": [
   [
    "Sonny Sharrock"
   ],
   "Monkey-Pockie-Boo",
-  1970
+  1970,
+  1
  ],
  "montreux-cyclone": [
   [
@@ -2488,14 +3735,16 @@
    "Don Cherry"
   ],
   "“mu” First Part",
-  1970
+  1970,
+  1
  ],
  "mu-second-part": [
   [
    "Don Cherry"
   ],
   "“mu” Second Part",
-  1970
+  1970,
+  1
  ],
  "music-minus-one-vol-2-a-rhythm-background-record-for-any-musician-or-vocalist": [
   [
@@ -2511,7 +3760,39 @@
    "Egberto Gismonti Group"
   ],
   "Musica de Sobrevivência",
-  1993
+  1993,
+  1
+ ],
+ "my-country": [
+  [
+   "Alan Silva and The Celestrial Communication Orchestra",
+   "Celestrial Communication Orchestra",
+   "Alan Silva"
+  ],
+  "My Country",
+  1989
+ ],
+ "my-ellington": [
+  [
+   "高瀬アキ",
+   "Aki Takase"
+  ],
+  "My Ellington",
+  2013
+ ],
+ "mysteries-2": [
+  [
+   "Bobby Few"
+  ],
+  "Mysteries",
+  1992
+ ],
+ "mystic-journey": [
+  [
+   "Azar Lawrence"
+  ],
+  "Mystic Journey",
+  2010
  ],
  "mystic-winds-tropic-breezes": [
   [
@@ -2520,12 +3801,50 @@
   "Mystic Winds, Tropic Breezes",
   1982
  ],
+ "n-y-n-y-1971": [
+  [
+   "Joe McPhee",
+   "Survival Unit II"
+  ],
+  "N.Y. N.Y. 1971",
+  1996
+ ],
+ "natural-rhythm": [
+  [
+   "Abdullah Ibrahim",
+   "Dollar Brand"
+  ],
+  "Natural Rhythm",
+  1977
+ ],
+ "naxos": [
+  [
+   "Barre Phillips"
+  ],
+  "Naxos",
+  1990
+ ],
+ "neighbours-with-anthony-braxton": [
+  [
+   "Anthony Braxton"
+  ],
+  "Neighbours with Anthony Braxton",
+  2024
+ ],
  "new-music-new-poetry": [
   [
    "Amiri Baraka"
   ],
   "New Music - New Poetry",
-  1982
+  1982,
+  1
+ ],
+ "new-sky": [
+  [
+   "Azar Lawrence"
+  ],
+  "New Sky",
+  2022
  ],
  "new-world-2": [
   [
@@ -2560,12 +3879,41 @@
   "Night Leaves",
   1997
  ],
+ "nine-compositions-dvd-2003": [
+  [
+   "Anthony Braxton"
+  ],
+  "Nine Compositions (DVD) 2003",
+  2007
+ ],
  "nine-flags": [
   [
    "Chico O’Farrill"
   ],
   "Nine Flags",
   1966
+ ],
+ "ninetet-yoshis-1997-vol-3": [
+  [
+   "Anthony Braxton"
+  ],
+  "Ninetet (Yoshi's) 1997, Vol. 3",
+  2005
+ ],
+ "ninetet-yoshis-1997-volume-2": [
+  [
+   "Anthony Braxton"
+  ],
+  "Ninetet (Yoshi's) 1997, Volume 2",
+  2002
+ ],
+ "nisa": [
+  [
+   "Abdullah Ibrahim",
+   "Dollar Brand"
+  ],
+  "Nisa",
+  1978
  ],
  "no-birch": [
   [
@@ -2595,14 +3943,16 @@
    "Lena Willemark"
   ],
   "Nordan",
-  1994
+  1994,
+  1
  ],
  "nordic-gallery": [
   [
    "Edward Vesala Sound & Fury"
   ],
   "Nordic Gallery",
-  1994
+  1994,
+  1
  ],
  "north-plain": [
   [
@@ -2634,7 +3984,15 @@
    "George Otsuka Quintet +2"
   ],
   "Now's The Time",
-  1974
+  1974,
+  1
+ ],
+ "octet-new-york-1995": [
+  [
+   "Anthony Braxton"
+  ],
+  "Octet (New York) 1995",
+  1997
  ],
  "ode-to-birds": [
   [
@@ -2651,21 +4009,24 @@
    "Edward Vesala"
   ],
   "Ode to the Death of Jazz",
-  1990
+  1990,
+  1
  ],
  "odyssey": [
   [
    "Terje Rypdal"
   ],
   "Odyssey",
-  1975
+  1975,
+  1
  ],
  "of-mist-and-melting": [
   [
    "Bill Connors"
   ],
   "Of Mist and Melting",
-  1978
+  1978,
+  1
  ],
  "old-and-new-dreams-chapter-2-break": [
   [
@@ -2694,6 +4055,13 @@
   "On Fire Again",
   1963
  ],
+ "on-top-of-the-world": [
+  [
+   "Alphonse Mouzon"
+  ],
+  "On Top of the World",
+  1994
+ ],
  "one-more-music-of-thad-jones": [
   [
    "Bob Brookmeyer",
@@ -2713,7 +4081,8 @@
    "Creative Arts Ensemble"
   ],
   "One Step Out",
-  1981
+  1981,
+  1
  ],
  "one-way-traveller": [
   [
@@ -2721,14 +4090,47 @@
    "Masabumi Kikuchi"
   ],
   "One-Way Traveller",
+  1982,
+  1
+ ],
+ "only-me-piano-solo": [
+  [
+   "Dave Burrell"
+  ],
+  "Only Me - Piano Solo",
+  1974
+ ],
+ "open-aspects-82": [
+  [
+   "Anthony Braxton",
+   "Richard Teitelbaum"
+  ],
+  "Open Aspects '82",
   1982
+ ],
+ "orange-fish-tears": [
+  [
+   "Baikida Carroll",
+   "Baikida E.J. Carroll"
+  ],
+  "Orange Fish Tears",
+  1974
  ],
  "other-afternoons": [
   [
    "Jimmy Lyons"
   ],
   "Other Afternoons",
-  1970
+  1970,
+  1
+ ],
+ "out-of-many-comes-the-one": [
+  [
+   "Chico Freeman",
+   "Chico Freeman Project"
+  ],
+  "Out of Many Comes the One",
+  2006
  ],
  "out-of-the-storm": [
   [
@@ -2742,7 +4144,8 @@
    "Tom van der Geld"
   ],
   "Out Patients",
-  1980
+  1980,
+  1
  ],
  "p-o": [
   [
@@ -2788,7 +4191,24 @@
    "Tom van der Geld"
   ],
   "Path",
-  1979
+  1979,
+  1
+ ],
+ "paul-meyers-quartet": [
+  [
+   "Paul Meyers Quartet",
+   "Frank Wess",
+   "Andy Bey"
+  ],
+  "Paul Meyers Quartet",
+  2010
+ ],
+ "peaceful-heart-gentle-spirit": [
+  [
+   "Chico Freeman"
+  ],
+  "Peaceful Heart, Gentle Spirit",
+  1980
  ],
  "peer-pleasure": [
   [
@@ -2796,6 +4216,14 @@
   ],
   "Peer Pleasure",
   1987
+ ],
+ "perdido": [
+  [
+   "高瀬アキ",
+   "Aki Takase"
+  ],
+  "Perdido",
+  1982
  ],
  "phantasmagoria": [
   [
@@ -2832,7 +4260,16 @@
    "Gary Burton Quartet"
   ],
   "Picture This",
-  1983
+  1983,
+  1
+ ],
+ "plug-in": [
+  [
+   "Alan Silva",
+   "Roger Turner"
+  ],
+  "Plug In",
+  2013
  ],
  "pneuma": [
   [
@@ -2866,7 +4303,8 @@
    "Marine Intrusion"
   ],
   "Polarization",
-  1977
+  1977,
+  1
  ],
  "poo-sun": [
   [
@@ -2874,7 +4312,8 @@
    "Masabumi Kikuchi"
   ],
   "POO-SUN",
-  1970
+  1970,
+  1
  ],
  "portraits-3": [
   [
@@ -2883,12 +4322,38 @@
   "Portraits",
   1982
  ],
+ "prag-1984-quartet-performance": [
+  [
+   "Anthony Braxton"
+  ],
+  "Prag 1984 (Quartet Performance)",
+  1990
+ ],
+ "prayer-for-my-ancestors": [
+  [
+   "Azar Lawrence",
+   "Nate Morgan",
+   "Henry Franklin",
+   "Alphonse Mouzon"
+  ],
+  "Prayer for My Ancestors",
+  2008
+ ],
+ "prelude-to-the-sun": [
+  [
+   "Abdullah Ibrahim",
+   "Dollar Brand"
+  ],
+  "Prelude to the Sun",
+  2026
+ ],
  "proverbs-and-songs": [
   [
    "John Surman"
   ],
   "Proverbs And Songs",
-  1997
+  1997,
+  1
  ],
  "punjab-joe-chambers-plays-piano": [
   [
@@ -2897,12 +4362,23 @@
   "Punjab: Joe Chambers Plays Piano",
   1979
  ],
+ "pure-and-simple": [
+  [
+   "Samo Salamon",
+   "Arild Andersen",
+   "Bob Moses",
+   "Ra Kalam Bob Moses"
+  ],
+  "Pure and Simple",
+  2022
+ ],
  "q": [
   [
    "Hideto Kanai Group"
   ],
   "Q",
-  1971
+  1971,
+  1
  ],
  "q-e-d": [
   [
@@ -2910,6 +4386,48 @@
   ],
   "Q.E.D.",
   1993
+ ],
+ "quartet-birmingham-1985": [
+  [
+   "Anthony Braxton"
+  ],
+  "Quartet (Birmingham) 1985",
+  1990
+ ],
+ "quartet-mannheim-2010": [
+  [
+   "Anthony Braxton"
+  ],
+  "Quartet (Mannheim) 2010",
+  2011
+ ],
+ "quartet-mestre-2008": [
+  [
+   "Anthony Braxton"
+  ],
+  "Quartet (Mestre) 2008",
+  2011
+ ],
+ "quartet-quintet-nyc-2011": [
+  [
+   "Anthony Braxton"
+  ],
+  "Quartet/Quintet (NYC) 2011",
+  2013
+ ],
+ "quartet-santa-cruz-1993": [
+  [
+   "Anthony Braxton"
+  ],
+  "Quartet (Santa Cruz) 1993",
+  1997
+ ],
+ "quartet-warsaw-2012": [
+  [
+   "Anthony Braxton"
+  ],
+  "Quartet (Warsaw) 2012",
+  2013
  ],
  "queen-of-the-organ": [
   [
@@ -2926,12 +4444,41 @@
   "Questions / Answers",
   1974
  ],
+ "quintet-basel-1977": [
+  [
+   "Anthony Braxton"
+  ],
+  "Quintet (Basel) 1977",
+  2000
+ ],
+ "quintet-tristano-2014": [
+  [
+   "Anthony Braxton"
+  ],
+  "Quintet [Tristano] 2014",
+  2016
+ ],
+ "racines": [
+  [
+   "Barre Phillips"
+  ],
+  "Racines",
+  2002
+ ],
  "rah-2": [
   [
    "Billy Hart"
   ],
   "Rah",
   1988
+ ],
+ "rainbow-country": [
+  [
+   "Chris Joris",
+   "Bob Stewart"
+  ],
+  "Rainbow Country",
+  2006
  ],
  "ralph-sutton-and-the-jazzband": [
   [
@@ -2951,14 +4498,55 @@
    "Paul Bley"
   ],
   "Ramblin’",
-  1969
+  1969,
+  1
+ ],
+ "rbn-3-k12": [
+  [
+   "Anthony Braxton",
+   "Creative Music Orchestra"
+  ],
+  "RBN----3° K12",
+  1972
+ ],
+ "reaction-and-reflection": [
+  [
+   "Alessandro Nobile",
+   "Dave Burrell",
+   "Antonio Moncada"
+  ],
+  "Reaction and Reflection",
+  2018
+ ],
+ "recital-2": [
+  [
+   "Dave Burrell",
+   "Tyrone Brown"
+  ],
+  "Recital",
+  2001
+ ],
+ "recital-paris-71": [
+  [
+   "Anthony Braxton"
+  ],
+  "Recital Paris 71",
+  1971
  ],
  "reese-and-the-smooth-ones": [
   [
    "Art Ensemble of Chicago"
   ],
   "Reese and the Smooth Ones",
-  1969
+  1969,
+  1
+ ],
+ "reflections-4": [
+  [
+   "Charles Davis"
+  ],
+  "Reflections",
+  1992
  ],
  "reflections-in-the-sea-of-nurnen": [
   [
@@ -2966,7 +4554,24 @@
    "David Durrah"
   ],
   "Reflections in the Sea of Nurnen",
-  1975
+  1975,
+  1
+ ],
+ "reggae-au-go-jazz": [
+  [
+   "Roy Burrowes",
+   "Clifford Jordan",
+   "Charles Davis"
+  ],
+  "Reggae Au Go Jazz",
+  1998
+ ],
+ "remembering-me-me": [
+  [
+   "Clifford Jordan"
+  ],
+  "Remembering Me-Me",
+  1977
  ],
  "rendezvous-with-now": [
   [
@@ -2974,7 +4579,8 @@
    "Muñoz"
   ],
   "Rendezvous With Now",
-  1978
+  1978,
+  1
  ],
  "resonant-memories": [
   [
@@ -2982,14 +4588,16 @@
    "Yosuke Yamashita"
   ],
   "Resonant Memories",
-  2000
+  2000,
+  1
  ],
  "retribution-reparation": [
   [
    "Nate Morgan"
   ],
   "Retribution, Reparation",
-  1984
+  1984,
+  1
  ],
  "rhythm-crazy": [
   [
@@ -2997,6 +4605,13 @@
   ],
   "Rhythm Crazy",
   1959
+ ],
+ "round-midnight-3": [
+  [
+   "Dave Burrell"
+  ],
+  "Round Midnight",
+  1979
  ],
  "roys-got-rhythm": [
   [
@@ -3025,7 +4640,8 @@
    "Steve Tibbetts"
   ],
   "Safe Journey",
-  1984
+  1984,
+  1
  ],
  "sakura": [
   [
@@ -3040,28 +4656,32 @@
    "Naná Vasconcelos"
   ],
   "Saudades",
-  1980
+  1980,
+  1
  ],
  "scales": [
   [
    "Manfred Schoof Quintet"
   ],
   "Scales",
-  1976
+  1976,
+  1
  ],
  "scenes": [
   [
    "Michael Galasso"
   ],
   "Scenes",
-  1983
+  1983,
+  1
  ],
  "schattseite": [
   [
    "Adelhard Roidinger"
   ],
   "Schattseite",
-  1982
+  1982,
+  1
  ],
  "school-work": [
   [
@@ -3078,7 +4698,8 @@
    "Arthur Jones"
   ],
   "Scorpio",
-  1971
+  1971,
+  1
  ],
  "senor-007": [
   [
@@ -3087,6 +4708,57 @@
   "Señor 007",
   1966
  ],
+ "seven-compositions-1978": [
+  [
+   "Anthony Braxton"
+  ],
+  "Seven Compositions 1978",
+  1980
+ ],
+ "seven-standards-1985-volume-1": [
+  [
+   "Anthony Braxton"
+  ],
+  "Seven Standards 1985, Volume 1",
+  1985
+ ],
+ "seven-standards-1985-volume-ii": [
+  [
+   "Anthony Braxton"
+  ],
+  "Seven Standards 1985, Volume II",
+  1986
+ ],
+ "sextet-victoriaville-2005": [
+  [
+   "Anthony Braxton"
+  ],
+  "Sextet (Victoriaville) 2005",
+  2005
+ ],
+ "shadow-company": [
+  [
+   "Anthony Braxton",
+   "Milo Fine"
+  ],
+  "Shadow Company",
+  2005
+ ],
+ "shadow-dancing": [
+  [
+   "Azar Lawrence"
+  ],
+  "Shadow Dancing",
+  1985
+ ],
+ "shadows-and-reflections": [
+  [
+   "Baikida Carroll",
+   "Baikida Carrol"
+  ],
+  "Shadows and Reflections",
+  1982
+ ],
  "shift-in-the-wind": [
   [
    "Gary Peacock",
@@ -3094,21 +4766,56 @@
    "Eliot Zigmund"
   ],
   "Shift in the Wind",
-  1980
+  1980,
+  1
  ],
  "silence-2": [
   [
    "Michael Mantler"
   ],
   "Silence",
-  1977
+  1977,
+  1
+ ],
+ "silence-3": [
+  [
+   "Anthony Braxton",
+   "Leroy Jenkins",
+   "Wadada Leo Smith",
+   "Leo Smith"
+  ],
+  "Silence",
+  1974
  ],
  "singing-drums": [
   [
    "Pierre Favre Ensemble"
   ],
   "Singing Drums",
-  1984
+  1984,
+  1
+ ],
+ "singular-derivation": [
+  [
+   "Cecil Taylor",
+   "Tony Oxley"
+  ],
+  "Singular Derivation",
+  2026
+ ],
+ "six-compositions-gtm-2001": [
+  [
+   "Anthony Braxton"
+  ],
+  "Six Compositions (GTM) 2001",
+  2003
+ ],
+ "six-standards-quintet-1996": [
+  [
+   "Anthony Braxton"
+  ],
+  "Six Standards (Quintet) 1996",
+  2004
  ],
  "sizzle": [
   [
@@ -3122,7 +4829,15 @@
    "Italian Instabile Orchestra"
   ],
   "Skies of Europe",
-  1995
+  1995,
+  1
+ ],
+ "skilfullness": [
+  [
+   "Alan Silva"
+  ],
+  "Skilfullness",
+  1969
  ],
  "sleepy": [
   [
@@ -3132,12 +4847,29 @@
   "Sleepy",
   1976
  ],
+ "slideride": [
+  [
+   "Ray Anderson",
+   "Craig Harris",
+   "George Lewis",
+   "Gary Valente"
+  ],
+  "Slideride",
+  1995
+ ],
  "slippery-when-wet": [
   [
    "Bud Shank"
   ],
   "Slippery When Wet",
   1959
+ ],
+ "small-ensemble-music-wesleyan-1994": [
+  [
+   "Anthony Braxton"
+  ],
+  "Small Ensemble Music (Wesleyan) 1994",
+  1999
  ],
  "so-many-lovely-things-live-in-brecon": [
   [
@@ -3153,7 +4885,8 @@
    "Egberto Gismonti"
   ],
   "Sol do meio dia",
-  1978
+  1978,
+  1
  ],
  "soliloquy": [
   [
@@ -3169,14 +4902,23 @@
    "Yoshiaki Otsuka Trio + 1"
   ],
   "Solitude",
-  1975
+  1975,
+  1
  ],
  "solitude-part-2": [
   [
    "Wes Montgomery"
   ],
   "Solitude Part 2",
-  1973
+  1973,
+  1
+ ],
+ "solo-bern-1984-first-visit": [
+  [
+   "Anthony Braxton"
+  ],
+  "Solo Bern 1984, First Visit",
+  2024
  ],
  "solo-concert-2": [
   [
@@ -3184,6 +4926,64 @@
   ],
   "Solo Concert",
   1977
+ ],
+ "solo-duo-poetry": [
+  [
+   "Cecil Taylor",
+   "Pauline Oliveros"
+  ],
+  "Solo • Duo • Poetry",
+  2012
+ ],
+ "solo-in-peitz": [
+  [
+   "Anthony Braxton"
+  ],
+  "Solo in Peitz",
+  2020
+ ],
+ "solo-live-at-gasthof-heidelberg-loppem-2005": [
+  [
+   "Anthony Braxton"
+  ],
+  "Solo Live at Gasthof Heidelberg Loppem 2005",
+  2007
+ ],
+ "solo-london-1988": [
+  [
+   "Anthony Braxton"
+  ],
+  "Solo (London) 1988",
+  1991
+ ],
+ "solo-piano-standards-1995": [
+  [
+   "Anthony Braxton"
+  ],
+  "Solo Piano (Standards) 1995",
+  1995
+ ],
+ "solo-willisau": [
+  [
+   "Anthony Braxton"
+  ],
+  "Solo Willisau",
+  2013
+ ],
+ "solotude": [
+  [
+   "Abdullah Ibrahim"
+  ],
+  "Solotude",
+  2021
+ ],
+ "something-sweet-something-tender": [
+  [
+   "高瀬アキ",
+   "Aki Takase"
+  ],
+  "Something Sweet, Something Tender",
+  2007
  ],
  "soul-duo": [
   [
@@ -3209,12 +5009,27 @@
   "Soulful Brass",
   1968
  ],
+ "souls-within-the-veil": [
+  [
+   "Craig Harris"
+  ],
+  "Souls Within The Veil",
+  2005
+ ],
  "soundsigns": [
   [
    "Dewey Redman"
   ],
   "Soundsigns",
   1981
+ ],
+ "south-african-sunshine": [
+  [
+   "Abdullah Ibrahim",
+   "Dollar Brand"
+  ],
+  "South African Sunshine",
+  1982
  ],
  "south-pacific-jazz": [
   [
@@ -3227,6 +5042,13 @@
   ],
   "South Pacific Jazz",
   1993
+ ],
+ "speak-the-word": [
+  [
+   "Azar Lawrence"
+  ],
+  "Speak The Word",
+  2009
  ],
  "spider-2": [
   [
@@ -3250,13 +5072,51 @@
   "Spirit Of 1976 / Live At Donte's",
   1969
  ],
+ "spirituals-and-dedications": [
+  [
+   "Jane Bunnett",
+   "Dewey Redman",
+   "Dean Bowman",
+   "Larry Cramer",
+   "Stanley Cowell",
+   "Kieran Overs",
+   "Mark McLean"
+  ],
+  "Spirituals & Dedications",
+  2001
+ ],
+ "spring-cleaning": [
+  [
+   "Gilbert Isbin",
+   "Cameron Brown"
+  ],
+  "Spring Cleaning",
+  1992
+ ],
+ "spring-in-bangkok": [
+  [
+   "Lauren Newton",
+   "高瀬アキ",
+   "Aki Takase"
+  ],
+  "Spring in Bangkok",
+  2006
+ ],
  "stella-malu": [
   [
    "Katrina Krimsky",
    "Trevor Watts"
   ],
   "Stella Malu",
-  1981
+  1981,
+  1
+ ],
+ "step-into-the-funk": [
+  [
+   "Alphonse Mouzon"
+  ],
+  "Step Into The Funk",
+  1982
  ],
  "streams": [
   [
@@ -3271,6 +5131,13 @@
   ],
   "String Quartet (Parnasso Quartet)",
   1991
+ ],
+ "summer-solstice": [
+  [
+   "Azar Lawrence"
+  ],
+  "Summer Solstice",
+  1975
  ],
  "summit-reunion-1992": [
   [
@@ -3291,14 +5158,16 @@
    "Toshiyuki Miyama & The New Herd"
   ],
   "Sunday Thing",
-  1976
+  1976,
+  1
  ],
  "sunshine": [
   [
    "Sunny Murray"
   ],
   "Sunshine",
-  1969
+  1969,
+  1
  ],
  "susto": [
   [
@@ -3319,6 +5188,14 @@
   ],
   "Sven Asmussen at Slukafter",
   1989
+ ],
+ "sweet-explosion": [
+  [
+   "Chico Freeman",
+   "Brainstorm"
+  ],
+  "Sweet Explosion",
+  1990
  ],
  "sweet-love-bitter": [
   [
@@ -3356,6 +5233,15 @@
   "Tapscott + Winds",
   2022
  ],
+ "teatro-museo": [
+  [
+   "René Bottlang",
+   "Barre Phillips",
+   "Christian Lété"
+  ],
+  "Teatro Museo",
+  2008
+ ],
  "tell-it-the-way-it-is": [
   [
    "Paul Gonsalves"
@@ -3382,6 +5268,22 @@
   "Tethered Moon",
   2015
  ],
+ "the-11th-house": [
+  [
+   "Alphonse Mouzon",
+   "Larry Coryell"
+  ],
+  "The 11th House",
+  1985
+ ],
+ "the-aggregate": [
+  [
+   "Anthony Braxton",
+   "Rova Saxophone Quartet"
+  ],
+  "The Aggregate",
+  1988
+ ],
  "the-almoravid": [
   [
    "Joe Chambers"
@@ -3394,7 +5296,16 @@
    "John Surman"
   ],
   "The Amazing Adventures of Simon Simon",
-  1981
+  1981,
+  1
+ ],
+ "the-arrival": [
+  [
+   "Chico Freeman",
+   "Heiri Känzig"
+  ],
+  "The Arrival",
+  2015
  ],
  "the-basement-tapes": [
   [
@@ -3403,6 +5314,13 @@
   "The Basement Tapes",
   1989
  ],
+ "the-believer-2": [
+  [
+   "Billy Harper"
+  ],
+  "The Believer",
+  1980
+ ],
  "the-blue-mountains-sun-drummer": [
   [
    "Wadada Leo Smith",
@@ -3410,6 +5328,21 @@
   ],
   "The Blue Mountain's Sun Drummer",
   2010
+ ],
+ "the-complete-braxton": [
+  [
+   "Anthony Braxton"
+  ],
+  "The Complete Braxton",
+  1973
+ ],
+ "the-contact": [
+  [
+   "Andrew Cyrille",
+   "Armando Battiston"
+  ],
+  "The Contact",
+  2007
  ],
  "the-copenhagen-connection-montmartre-revisited": [
   [
@@ -3422,12 +5355,35 @@
   "The Copenhagen Connection - Montmartre Revisited",
   2006
  ],
+ "the-copenhagen-tapes": [
+  [
+   "Albert Ayler"
+  ],
+  "The Copenhagen Tapes",
+  2002
+ ],
  "the-dedication-series-volume-xii-the-live-trio-sessions": [
   [
    "Sam Rivers"
   ],
   "The Dedication Series, Volume XII: The Live Trio Sessions",
   1978
+ ],
+ "the-dessert": [
+  [
+   "高瀬アキ",
+   "Aki Takase",
+   "Rudi Mahall"
+  ],
+  "The Dessert",
+  2003
+ ],
+ "the-emissary": [
+  [
+   "Chico Freeman"
+  ],
+  "The Emissary",
+  1996
  ],
  "the-epidemics": [
   [
@@ -3441,7 +5397,8 @@
    "Steve Tibbetts"
   ],
   "The Fall of Us All",
-  1994
+  1994,
+  1
  ],
  "the-fox-2": [
   [
@@ -3474,7 +5431,8 @@
    "Hal Russell NRG Ensemble"
   ],
   "The Hal Russell Story",
-  1993
+  1993,
+  1
  ],
  "the-happy-jazz-of-osie-johnson": [
   [
@@ -3504,6 +5462,13 @@
   ],
   "The Jazz Modes",
   1958
+ ],
+ "the-journey": [
+  [
+   "Abdullah Ibrahim"
+  ],
+  "The Journey",
+  1977
  ],
  "the-key-of-life": [
   [
@@ -3544,12 +5509,29 @@
   "The Last Recording",
   2000
  ],
+ "the-man-incognito": [
+  [
+   "Alphonse Mouzon"
+  ],
+  "The Man Incognito",
+  1976
+ ],
  "the-manhattan-jazz-septette": [
   [
    "Oscar Pettiford"
   ],
   "The Manhattan Jazz Septette",
   2006
+ ],
+ "the-montclair-session": [
+  [
+   "Jakob Bro",
+   "Wadada Leo Smith",
+   "Marilyn Crispell",
+   "Andrew Cyrille"
+  ],
+  "The Montclair Session",
+  2025
  ],
  "the-mystery-school": [
   [
@@ -3567,12 +5549,41 @@
   "The Nearness of You",
   1989
  ],
+ "the-night-is-still-young": [
+  [
+   "Alphonse Mouzon"
+  ],
+  "The Night Is Still Young",
+  1996
+ ],
+ "the-ongoing-strings": [
+  [
+   "Burton Greene",
+   "Alan Silva"
+  ],
+  "The Ongoing Strings",
+  1981
+ ],
  "the-outside-within": [
   [
    "Chico Freeman"
   ],
   "The Outside Within",
   1992
+ ],
+ "the-panther-and-the-lash": [
+  [
+   "Clifford Thornton"
+  ],
+  "The Panther And The Lash",
+  1970
+ ],
+ "the-search": [
+  [
+   "Chico Freeman"
+  ],
+  "The Search",
+  1983
  ],
  "the-seven-words": [
   [
@@ -3582,13 +5593,21 @@
   "The Seven Words",
   2001
  ],
+ "the-sky-is-the-limit": [
+  [
+   "Alphonse Mouzon"
+  ],
+  "The Sky Is The Limit",
+  1996
+ ],
  "the-solar-myth-approach-vol-1": [
   [
    "The Sun Ra Arkestra",
    "Sun Ra & His Solar-Myth Arkestra"
   ],
   "The Solar-Myth Approach (Vol. 1)",
-  1972
+  1972,
+  1
  ],
  "the-solar-myth-approach-vol-2": [
   [
@@ -3596,7 +5615,8 @@
    "Sun Ra & His Solar-Myth Arkestra"
   ],
   "The Solar-Myth Approach (Vol. 2)",
-  1972
+  1972,
+  1
  ],
  "the-spirit-of-67": [
   [
@@ -3607,6 +5627,13 @@
   "The Spirit of '67",
   1972
  ],
+ "the-spoken-word": [
+  [
+   "Baikida Carroll"
+  ],
+  "The Spoken Word",
+  1979
+ ],
  "the-tapscott-sessions-vol-11": [
   [
    "Horace Tapscott"
@@ -3614,12 +5641,23 @@
   "The Tapscott Sessions Vol. 11",
   2007
  ],
+ "the-third-world-underground": [
+  [
+   "Abdullah Ibrahim",
+   "Dollar Brand",
+   "Don Cherry",
+   "Carlos Ward"
+  ],
+  "The Third World-Underground",
+  1974
+ ],
  "the-touchstone": [
   [
    "Azimuth"
   ],
   "The Touchstone",
-  1978
+  1978,
+  1
  ],
  "the-translators": [
   [
@@ -3652,7 +5690,8 @@
    "SamulNori"
   ],
   "Then Comes the White Tiger",
-  1994
+  1994,
+  1
  ],
  "there-will-never-be-another-you": [
   [
@@ -3680,7 +5719,16 @@
    "Anthony Braxton"
   ],
   "This Time...",
-  1970
+  1970,
+  1
+ ],
+ "threshold": [
+  [
+   "Chico Freeman",
+   "Brainstorm"
+  ],
+  "Threshold",
+  1992
  ],
  "times-for-peace": [
   [
@@ -3695,14 +5743,32 @@
    "Jack DeJohnette's Special Edition"
   ],
   "Tin Can Alley",
-  1981
+  1981,
+  1
  ],
  "to-the-evening-child": [
   [
    "Stephan Micus"
   ],
   "To the Evening Child",
-  1992
+  1992,
+  1
+ ],
+ "together-alone": [
+  [
+   "Joseph Jarman",
+   "Anthony Braxton"
+  ],
+  "Together Alone",
+  1974
+ ],
+ "togetherness": [
+  [
+   "Barre Phillips",
+   "György Kurtág Jr."
+  ],
+  "Togetherness",
+  2026
  ],
  "toki": [
   [
@@ -3737,7 +5803,22 @@
    "Paul Motian"
   ],
   "Tribute",
-  1975
+  1975,
+  1
+ ],
+ "trillium-r": [
+  [
+   "Anthony Braxton"
+  ],
+  "Trillium R",
+  1999
+ ],
+ "trillium-x": [
+  [
+   "Anthony Braxton"
+  ],
+  "Trillium X",
+  2025
  ],
  "trinity": [
   [
@@ -3746,13 +5827,48 @@
   "Trinity",
   2001
  ],
+ "trio": [
+  [
+   "Abdullah Ibrahim",
+   "Dollar Brand",
+   "Don Cherry",
+   "Carlos Ward"
+  ],
+  "Trio",
+  2022
+ ],
+ "trio-and-duet": [
+  [
+   "Anthony Braxton"
+  ],
+  "Trio and Duet",
+  1974
+ ],
+ "trio-victoriaville-2007": [
+  [
+   "Anthony Braxton"
+  ],
+  "Trio (Victoriaville) 2007",
+  2007
+ ],
  "trios-solos": [
   [
    "Ralph Towner",
    "Glen Moore"
   ],
   "Trios / Solos",
-  1973
+  1973,
+  1
+ ],
+ "triotone": [
+  [
+   "Anthony Braxton",
+   "Szabados György",
+   "György Szabados",
+   "Vladimir Tarasov"
+  ],
+  "Triotone",
+  2005
  ],
  "trojan-women": [
   [
@@ -3769,6 +5885,28 @@
   "Trommelgeflüster",
   1983
  ],
+ "tuesdays-in-chinatown": [
+  [
+   "Andy Bey"
+  ],
+  "Tuesdays in Chinatown",
+  2001
+ ],
+ "tune-up-2": [
+  [
+   "Sven-Åke Johansson",
+   "Johansson",
+   "Tobias Delius",
+   "Delius",
+   "高瀬アキ",
+   "Aki Takase",
+   "Takase",
+   "Jan Roder",
+   "Roder"
+  ],
+  "Tune Up",
+  2013
+ ],
  "turning-point-3": [
   [
    "Paul Bley",
@@ -3778,6 +5916,21 @@
   ],
   "Turning Point",
   1975
+ ],
+ "two-compositions-trio-1998": [
+  [
+   "Anthony Braxton"
+  ],
+  "Two Compositions (Trio) 1998",
+  2003
+ ],
+ "two-lines": [
+  [
+   "David Rosenboom",
+   "Anthony Braxton"
+  ],
+  "Two Lines",
+  1999
  ],
  "undisonus-for-violin-and-orchestra-ineo-for-choir-and-chamber-orchestra": [
   [
@@ -3792,21 +5945,43 @@
    "Teruo Nakamura"
   ],
   "Unicorn",
-  1973
+  1973,
+  1
+ ],
+ "universal-silence": [
+  [
+   "Don Cherry",
+   "Carlos Ward",
+   "Abdullah Ibrahim",
+   "Dollar Brand"
+  ],
+  "Universal Silence",
+  2019
+ ],
+ "up-and-down-2": [
+  [
+   "Chico Freeman",
+   "Mal Waldron",
+   "Tiziana Ghiglioni"
+  ],
+  "Up And Down",
+  1992
  ],
  "valley-of-search": [
   [
    "Alan Braufman"
   ],
   "Valley of Search",
-  1975
+  1975,
+  1
  ],
  "vanessa": [
   [
    "Michael Naura"
   ],
   "Vanessa",
-  1975
+  1975,
+  1
  ],
  "viva-watusi": [
   [
@@ -3820,7 +5995,8 @@
    "Gary Peacock"
   ],
   "Voice From the Past - Paradigm",
-  1982
+  1982,
+  1
  ],
  "voices-2": [
   [
@@ -3834,7 +6010,8 @@
    "Harold McKinney"
   ],
   "Voices and Rhythms of the Creative Profile",
-  1974
+  1974,
+  1
  ],
  "vol-ii": [
   [
@@ -3849,14 +6026,25 @@
    "Krakatau"
   ],
   "Volition",
-  1992
+  1992,
+  1
  ],
  "wakan-tanka": [
   [
    "Coeur Magique"
   ],
   "Wakan Tanka",
-  1971
+  1971,
+  1
+ ],
+ "we-met-and-then": [
+  [
+   "Barre Phillips",
+   "John Butcher",
+   "Ståle Liavik Solberg"
+  ],
+  "We met - and then",
+  2021
  ],
  "we-three-2": [
   [
@@ -3877,6 +6065,13 @@
   ],
   "Wenn Wasser wäre",
   2000
+ ],
+ "wesleyan-12-altosolos-1992": [
+  [
+   "Anthony Braxton"
+  ],
+  "Wesleyan (12 Altosolos) 1992",
+  2015
  ],
  "what-its-all-about": [
   [
@@ -3899,14 +6094,32 @@
    "Terje Rypdal"
   ],
   "Whenever I Seem to Be Far Away",
-  1974
+  1974,
+  1
  ],
  "window-steps": [
   [
    "Pierre Favre"
   ],
   "Window Steps",
-  1996
+  1996,
+  1
+ ],
+ "windward-passages": [
+  [
+   "Dave Burrell"
+  ],
+  "Windward Passages",
+  1980
+ ],
+ "wing-vane": [
+  [
+   "Urs Leimgruber",
+   "Jacques Demierre",
+   "Barre Phillips"
+  ],
+  "Wing Vane",
+  2001
  ],
  "winterreise": [
   [
@@ -3914,7 +6127,8 @@
    "Ulrich Ingenbold"
   ],
   "Winterreise",
-  1982
+  1982,
+  1
  ],
  "wishes-kochi": [
   [
@@ -3929,7 +6143,8 @@
    "John Surman"
   ],
   "Withholding Pattern",
-  1985
+  1985,
+  1
  ],
  "workin-out": [
   [
@@ -3944,7 +6159,8 @@
    "Jack DeJohnette"
   ],
   "Works",
-  1985
+  1985,
+  1
  ],
  "xieyi": [
   [
@@ -3960,7 +6176,8 @@
    "Kosuke Mine Quartet"
   ],
   "Yellow Carcass in the Blue",
-  1971
+  1971,
+  1
  ],
  "yokohama-concert-2": [
   [
@@ -3970,7 +6187,8 @@
    "Shigeko Toya"
   ],
   "Yokohama Concert",
-  1973
+  1973,
+  1
  ],
  "yosuke-yamashita-the-complete-frasco-recordings": [
   [

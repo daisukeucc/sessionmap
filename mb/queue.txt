@@ -5,37 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-fd64e185-9973-44d5-ad09-5d5562804292	Abdullah Ibrahim（HOME 候補・リーダー作を全部）	all
-48f8ee0c-8770-41ff-b458-bfb236e4d808	Aki Takase（HOME 候補・リーダー作を全部）	all
-f476c597-89be-44fd-ab65-ed27dbd3b951	Alan Silva（HOME 候補・リーダー作を全部）	all
-b2dcc67a-45f9-4b9f-8221-3da4e0d32491	Albert Ayler（HOME 候補・リーダー作を全部）	all
-e03a1f26-23b5-43b9-bb7b-0f3314049abc	Alphonse Mouzon（HOME 候補・リーダー作を全部）	all
-880e5e0d-d39d-44bb-b34b-9d12437a64b6	Andrew Cyrille（HOME 候補・リーダー作を全部）	all
-4e5f99db-d181-4317-9124-602b776f5306	Anthony Braxton（HOME 候補・リーダー作を全部）	all
-bfb665cf-1701-4e26-8e46-551b9da1ee7d	Arild Andersen（HOME 候補・リーダー作を全部）	all
-91652f18-ce2d-40e1-b6ab-07179a82fb12	Arthur Blythe（HOME 候補・リーダー作を全部）	all
-8935ef74-e1ac-4683-858f-64ebc7808fad	Azar Lawrence（HOME 候補・リーダー作を全部）	all
-e7ad39f8-fc9b-47bb-8810-072a274bcb2a	Baikida Carroll（HOME 候補・リーダー作を全部）	all
-4670f76a-b712-439e-813b-613f1e5c0a9c	Barre Phillips（HOME 候補・リーダー作を全部）	all
-d833ca14-1104-44b6-a90a-3b7d6ea5b139	Beaver Harris（HOME 候補・リーダー作を全部）	all
-64287100-727f-4037-aa77-672588e5ac34	Nathaniel Bettis（HOME 候補・リーダー作を全部）	all
-77493da4-d25b-4fa9-8ab7-bd73faf1c20e	Andy Bey（HOME 候補・リーダー作を全部）	all
-1ad52d2e-0cde-4147-95a1-93bfb8cd56df	Bill Lee（HOME 候補・リーダー作を全部）	all
-a4f5d78b-b7e5-4f15-852f-5571d5bc90dd	Billy Harper（HOME 候補・リーダー作を全部）	all
-13fcced1-5246-43eb-85d1-ce57cf182114	Bob Stewart（HOME 候補・リーダー作を全部）	all
-e264b101-b07e-4e45-9fbb-77a25c075821	Bobby Few（HOME 候補・リーダー作を全部）	all
-1936de45-d7f0-441a-b9b9-45bedfbe2104	Cameron Brown（HOME 候補・リーダー作を全部）	all
-3b2234ea-2169-41dc-9524-0b896fa69c4c	Carla Bley（HOME 候補・リーダー作を全部）	all
-79128a2b-33e9-4800-9a5c-89dfcb218bbc	Carlos Ward（HOME 候補・リーダー作を全部）	all
-9f133436-9bd1-4427-9fb7-120fabdf11aa	Cecil Bridgewater（HOME 候補・リーダー作を全部）	all
-0d06bb57-c3b6-4188-9b73-826c41c3e29e	Cecil Taylor（HOME 候補・リーダー作を全部）	all
-7f6f1530-6c20-4a1e-95b1-6c18d1c72f4a	Charles Davis（HOME 候補・リーダー作を全部）	all
-ae99f5cb-ff41-4541-96a1-843c8128d459	Chico Freeman（HOME 候補・リーダー作を全部）	all
-790ed08c-c8f6-448c-a86d-a180e3113ca1	Clifford Jarvis（HOME 候補・リーダー作を全部）	all
-018b4cb3-12fb-4cf5-8dd6-aaaf792489ad	Clifford Jordan（HOME 候補・リーダー作を全部）	all
-d761ac5f-8457-4d94-8571-cebcf6691e97	Clifford Thornton（HOME 候補・リーダー作を全部）	all
-a569ac3b-f21b-4773-84a6-f180a2b2aaf0	Stanley Cowell（HOME 候補・リーダー作を全部）	all
-7648be5c-2024-415e-8d49-e5f19ed514d1	Craig Harris（HOME 候補・リーダー作を全部）	all
 4d0594f6-6809-4b45-8df7-47c53b8542a5	Dave Burrell（HOME 候補・リーダー作を全部）	all
 d275af3f-2e09-49ca-a934-a93cb4485fb0	David Izenzon（HOME 候補・リーダー作を全部）	all
 89380b6c-0961-44ad-a7fe-f9115d840aac	David Murray（HOME 候補・リーダー作を全部）	all
