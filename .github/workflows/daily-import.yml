@@ -80,7 +80,13 @@ jobs:
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -q -m "MusicBrainz から自動取り込み（$(node -e "global.window=globalThis;require('./data.js');require('./tracks.js');require('./data.mb.js');console.log('作品 '+DB.records.length+'・ミュージシャン '+Object.keys(DB.musicians).length)")）"
+          # 件名に今の総数、本文に今回の内訳（公開は取り込み前の data.mb.js との差。保留は演奏者の記載が無く公開できなかった作品）
+          count='global.window=globalThis;require("./data.js");require("./tracks.js");require(process.argv[1]);console.log(DB.records.length+" "+Object.keys(DB.musicians).length)'
+          git show HEAD:data.mb.js > "$RUNNER_TEMP/prev.mb.js"
+          read before _ <<< "$(node -e "$count" "$RUNNER_TEMP/prev.mb.js")"
+          read works people <<< "$(node -e "$count" ./data.mb.js)"
+          git commit -q -m "MusicBrainz から自動取り込み（作品 $works・ミュージシャン $people）" \
+            -m "今回: 公開 $((works - before)) 作・取り込み ${{ steps.import.outputs.added || '?' }} 作・保留 ${{ steps.import.outputs.held || '?' }} 作・通信 ${{ steps.import.outputs.requests || '?' }} 回"
           # 手元から先に push された変更（mb/covers.json・mb/queue.txt など）とぶつかったら、tools/resolve-push.js で両方を残してまとめる
           if ! git pull -q --rebase origin main; then
             node tools/resolve-push.js

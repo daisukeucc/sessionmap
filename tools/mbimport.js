@@ -35,6 +35,7 @@ const norm = s => String(s).toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N
 
 // ---- 通信（キャッシュ付き・1 秒 1 回・混雑時は待って再試行）----
 let last = 0;
+let netCount = 0; // MusicBrainz などへの実際の通信の回数（キャッシュから読んだ分は数えない。毎回の内訳に出す）
 // --minutes N: 起動から N 分を過ぎたら新しい通信をせずに止める（GitHub Actions の時間制限対策）
 let DEADLINE = process.argv.includes('--minutes') ? Date.now() + +process.argv[process.argv.indexOf('--minutes') + 1] * 60000 : 0;
 const cacheFile = url => path.join(CACHE, url.replace(/^https:\/\/[^/]+\//, '').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 200) + '.json');
@@ -46,6 +47,7 @@ async function get(url) {
     const wait = last + 1100 - Date.now();
     if (wait > 0) await sleep(wait);
     last = Date.now();
+    netCount++;
     let res, body;
     try { res = await fetch(url, {headers: {'User-Agent': UA, Accept: 'application/json'}}); body = await res.text(); } catch (e) { body = ''; res = {status: 0}; }
     if (res.status === 200) { fs.mkdirSync(CACHE, {recursive: true}); fs.writeFileSync(f, body); return JSON.parse(body); }
@@ -530,6 +532,9 @@ function candidates(min, maxlead) {
     for (const c of candidates(3, 10)) if (!doneSet.has(c.mbid)) todo.push({q: c.mbid, name: c.name, kind: 'artist', auto: true});
     const finished = new Set();
     let added = 0;
+    // 毎回の内訳（取り込み・公開・保留・通信の回数）を出すため、始める前の保留の数を覚えておく
+    const held = () => Object.values(readJson(path.join(MB, 'nocredit.json'), {})).filter(x => !x[3]).length;
+    const heldBefore = held();
     for (const t of todo) {
       if (added >= budget) break;
       console.log(`=== ${t.name}${t.kind === 'sideman' ? '（参加作）' : t.kind === 'label' ? '（レーベル）' : ''}  [${added}/${budget} 作]`);
@@ -556,8 +561,6 @@ function candidates(min, maxlead) {
       if (t.line !== undefined) finished.add(t.line);
     }
     writeJson(DONE, done);
-    // GitHub Actions では取り込んだ作品数を次の処理に渡す（多ければすぐ次の回を始める）
-    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `added=${added}\n`);
     if (finished.size) fs.writeFileSync(QUEUE, qLines.filter((_, i) => !finished.has(i)).join('\n'));
     // 仕上げ（新しく出てきた人の国・Wikipedia など）にも通信が要る。取り込みが時間いっぱいまで進んでも止まらないよう、ここから 30 分を別に取る
     if (DEADLINE) DEADLINE = Date.now() + 30 * 60000;
@@ -570,6 +573,12 @@ function candidates(min, maxlead) {
       if (res && res.ok) { fs.writeFileSync(path.join(ROOT, 'flags', c.toLowerCase() + '.svg'), await res.text()); got++; }
     }
     if (got) await build();
+    // 毎回の内訳。保留は「演奏者の記載が無く、Discogs でもまだ見つからない作品」の増えた数
+    // （Discogs で見つかって公開に回った分は差し引かれる）。公開はそのぶん取り込みより少ない
+    const heldNew = held() - heldBefore, requests = netCount;
+    console.log(`今回の内訳: 取り込み ${added} 作・保留 ${heldNew} 作・通信 ${requests} 回`);
+    // GitHub Actions では次の処理に渡す（取り込んだ作品数が多ければすぐ次の回を始める。内訳はコミットの本文に書く）
+    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `added=${added}\nheld=${heldNew}\nrequests=${requests}\n`);
     return;
   } else if (cmd === 'label' && arg) {
     const {n, done} = await addLabel(arg, opt('max', 50), albums, process.argv[4] && !process.argv[4].startsWith('--') ? process.argv[4] : ''); save();
