@@ -139,11 +139,11 @@ const hasPage = id => !!M[id] && (id === ROOT || recsOf(id).length >= 2 || M[id]
 const GRAPH = SessionNet.build(Object.values(M).filter(m => hasPage(m.id)).map(m => ({id: m.id, name: m.name, inst: m.inst.split(/,\s*/)[0] || '', count: [...m.lead, ...m.grp, ...m.side].length, path: pA(m.id)})), Object.values(R).map(r => r.people.map(p => p.id)));
 const GIX = new Map(GRAPH.n.map((x, i) => [x[0], i]));
 const hasNet = id => GIX.has(id) && GRAPH.a[GIX.get(id)].length > 1;
-// TOP にランダムで出す候補: 誰もが知っている主要なミュージシャン（名前で指定）。誰を出すかはブラウザ側で選ぶ
-// データに無い人・共演マップが埋まらない人（共演者 22 人未満）は自動で外す
+// TOP（HOME）にランダムで出す候補（名前で指定）。誰を出すかはブラウザ側で選ぶ
+// データに無い人・条件（共演者 20 人以上・参加作 8 作以上）に満たない人は自動で外す（下の POOL）
 const FAMOUS = [
-  // HOME で開くミュージシャンの候補（開くたびにランダムに 1 人）。少し尖った人を紹介するサイトにしたいので、
-  // 古い年代（スウィング・ビバップ・ヴォーカル中心）の人は外し、1960年代後半〜のフリー・スピリチュアル・ECM・日本のフリー系などを中心にする。
+  // HOME で開くミュージシャンの候補（開くたびにランダムに 1 人）。
+  // 1960年代後半〜のフリー・スピリチュアル・ECM・日本のフリー系などを中心にする。
   // 条件（共演者 20 人以上・参加作 8 作以上）に満たない人は自動で外れる（取り込みで作品が増えれば自動で入る）
   // 1960年代〜の新しい流れの中心にいた人
   'Miles Davis', 'John Coltrane', 'Thelonious Monk', 'Charles Mingus', 'Max Roach', 'Ornette Coleman', 'Eric Dolphy', 'Sonny Rollins',
