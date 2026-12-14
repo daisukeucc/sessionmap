@@ -15,12 +15,14 @@ export default {
     const hit = await cache.match(key);
     if (hit) return hit;
 
-    const up = await fetch(`https://coverartarchive.org/release-group/${m[1]}/front-${m[2]}`, {
+    // 取ってきた画像は Cloudflare にためるが、エラー（archive.org の一時的な混雑など）はためない。
+    // 末尾の ?v=2 は、以前の設定でエラーまでためてしまった分を使わないための目印
+    const up = await fetch(`https://coverartarchive.org/release-group/${m[1]}/front-${m[2]}?v=2`, {
       headers: {'User-Agent': 'SessionMap/1.0 (https://github.com/daisukeucc/sessionmap)'},
-      cf: {cacheEverything: true, cacheTtl: TTL},
+      cf: {cacheEverything: true, cacheTtlByStatus: {'200-299': TTL, '400-403': 0, '404': 86400, '405-599': 0}},
     });
     // 画像が無い・取れないときは短めにだけ覚えておく（ブラウザ側は onerror で仮ジャケットのままにする）
-    if (!up.ok) return new Response(null, {status: up.status === 404 ? 404 : 502, headers: {'Cache-Control': 'public, max-age=3600'}});
+    if (!up.ok) return new Response(null, {status: up.status === 404 ? 404 : 502, headers: {'Cache-Control': up.status === 404 ? 'public, max-age=86400' : 'no-store', 'X-Upstream-Status': String(up.status)}});
 
     const res = new Response(up.body, {headers: {
       'Content-Type': up.headers.get('Content-Type') || 'image/jpeg',
