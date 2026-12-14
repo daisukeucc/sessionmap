@@ -566,6 +566,9 @@ const indexBody = () => {
   const ss = Object.values(S).filter(s => hasSongPage(s.key)).sort((a, b) => songRecs(b.key).length - songRecs(a.key).length || a.title.localeCompare(b.title));
   const item = (p, name, sub, id) => `<a href="${href(p)}"${id ? ` id="${id}"` : ''}><b>${esc(name)}</b><small>${esc(sub)}</small></a>`;
   const ini = n => { const c = n.normalize('NFD').replace(/[^A-Za-z0-9]/g, '')[0]; return c && /[A-Za-z]/.test(c) ? c.toUpperCase() : '#'; };
+  // A–Z の絞り込み（レーベル・グループ・曲・アルバム）: 並び順はそのままで、押した頭文字の項目だけを出す（app.js）
+  const azf = names => { const cs = [...new Set(names.map(ini))].sort((x, y) => (x === '#') - (y === '#') || x.localeCompare(y)); return `<nav class="az" aria-label="A–Z" data-azf><button type="button" class="on" data-az="">All</button>${cs.map(c => `<button type="button" data-az="${c}">${c}</button>`).join('')}</nav>`; };
+  const azi = (html, name) => html.replace('<a ', `<a data-i="${ini(name)}" `);
   const seen = new Set(), firstOf = m => { const c = ini(m.name); if (seen.has(c)) return ''; seen.add(c); return `m-${c === '#' ? 'num' : c}`; };
   // 頭文字が変わるところに見出しを入れる（A–Z の飛び先）
   const msHtml = ms.flatMap(m => { const id = firstOf(m), row = item(pA(m.id), m.name, L('worksShort', recsOf(m.id).length)); return id ? [`<h3 class="ltr" id="${id}">${id === 'm-num' ? '#' : id.slice(2)}</h3>`, row] : [row]; });
@@ -582,7 +585,7 @@ const indexBody = () => {
     ${clip('list', YEARS.map(y => item(pY(y), yr(y), L('worksShort', recsInYear(y).length))), 40)}
   </div></section>
   <section class="band sec" id="ix-labels"><div class="in"><h2 class="disp">${esc(L('labels'))}</h2>
-    ${clip('list', LABELS.map(l => item(pL(l), l, L('worksShort', LABEL_N[l]))), 40)}
+    ${azf(LABELS)}${clip('list', LABELS.map(l => azi(item(pL(l), l, L('worksShort', LABEL_N[l])), l)), 40)}
   </div></section>
   <section class="band sec" id="ix-styles"><div class="in"><h2 class="disp">${esc(L('styles'))}</h2>
     ${clip('list', STYLES.map(st => item(pSt(st), st, L('worksShort', STYLE_N[st]))), 40)}
@@ -594,13 +597,13 @@ const indexBody = () => {
     ${clip('list', INSTS.map(k => item(pI(k), instName(k), pl(playersOf(k).length, 'musician'))), 40)}
   </div></section>
   <section class="band sec" id="ix-groups"><div class="in"><h2 class="disp">${esc(L('groups'))}</h2>
-    ${clip('list', gs.map(g => item(pG(g.id), g.name, `${L('peopleShort', g.members.length)} · ${L('worksShort', g.recs.length)}`)), 40)}
+    ${azf(gs.map(g => g.name))}${clip('list', gs.map(g => azi(item(pG(g.id), g.name, `${L('peopleShort', g.members.length)} · ${L('worksShort', g.recs.length)}`), g.name)), 40)}
   </div></section>
   <section class="band sec" id="ix-sharedSongs"><div class="in"><h2 class="disp">${esc(L('sharedSongs'))}</h2>
-    ${clip('list', ss.map(s => item(pS(s.key), s.title, L('worksShort', songRecs(s.key).length))), 40)}
+    ${azf(ss.map(s => s.title))}${clip('list', ss.map(s => azi(item(pS(s.key), s.title, L('worksShort', songRecs(s.key).length)), s.title)), 40)}
   </div></section>
   <section class="band sec" id="ix-albums"><div class="in"><h2 class="disp">${esc(L('albums'))}</h2>
-    ${clip('list two', rs.map(r => item(pR(r.id), r.title, `${yr(r.year)} · ${leaderNames(r)}`)), 40)}
+    ${azf(rs.map(r => r.title))}${clip('list two', rs.map(r => azi(item(pR(r.id), r.title, `${yr(r.year)} · ${leaderNames(r)}`), r.title)), 40)}
   </div></section>`;
 };
 
@@ -619,7 +622,9 @@ const ldSong = key => ({'@context': 'https://schema.org', '@type': 'MusicComposi
 
 // ---- ページ枠 ----
 const CSS_HREF = 'assets/style.css';
-const shell = ({p, title, desc, body, label, ld, home = false, lead, net = false}) => {
+const shell = ({p, title, desc, body, label, ld, home = false, lead, net = false, sec}) => {
+  // 年・レーベルなど一覧系のページは「Home > 種類（Index の該当欄）> このページ」にする
+  const secK = sec && `list.html#${sec[0]}`, secL = sec && L(sec[1]);
   const asset = f => rel(`assets/${f}`);
   const json = ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : '';
   return `<!DOCTYPE html>
@@ -658,9 +663,9 @@ ${json}
       </form>
       <nav class="nav"><span id="cst"></span><a href="${href('list.html')}">${esc(L('index'))}</a></nav>
     </div>
-    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-top="${esc(pA(ROOT))}" data-k="${esc(p)}" data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${lead && (G[lead] || hasPage(lead)) ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}>${
+    <div class="trail" id="trail" aria-label="${esc(L('trail'))}" data-top="${esc(pA(ROOT))}" data-k="${esc(p)}" data-l="${esc(label)}"${home ? ' data-home="1"' : ''}${sec ? ` data-sec-k="${esc(secK)}" data-sec-l="${esc(secL)}"` : ''}${lead && (G[lead] || hasPage(lead)) ? ` data-lead-k="${esc(G[lead] ? pG(lead) : pA(lead))}" data-lead-l="${esc(nameOf(lead))}"` : ''}>${
       // 初めから「Home > （リーダー >）このページ」を入れておく（app.js が辿った経路に書き換える。空だと後から行が増えて本文がずれる）
-      [`<a href="${href('index.html')}">Home</a>`, ...(lead && (G[lead] || hasPage(lead)) ? [`<a href="${href(G[lead] ? pG(lead) : pA(lead))}">${esc(nameOf(lead))}</a>`] : []), `<span class="now">${esc(label)}</span>`].join('<i>&gt;</i>')}</div>
+      [`<a href="${href('index.html')}">Home</a>`, ...(sec ? [`<a href="${href('list.html')}#${sec[0]}">${esc(secL)}</a>`] : []), ...(lead && (G[lead] || hasPage(lead)) ? [`<a href="${href(G[lead] ? pG(lead) : pA(lead))}">${esc(nameOf(lead))}</a>`] : []), `<span class="now">${esc(label)}</span>`].join('<i>&gt;</i>')}</div>
   </div>
 </header>
 <main>${body}</main>
@@ -717,24 +722,24 @@ const ctx = {M, G};
   }
   for (const y of YEARS) {
     cur = pY(y);
-    page({p: pY(y), title: L('tYear', y), desc: L('dYear', y, recsInYear(y).length, list3(recsInYear(y).map(r => `${r.title} (${leaderNames(r)})`))), label: yr(y), body: yearBody(y)});
+    page({p: pY(y), title: L('tYear', y), desc: L('dYear', y, recsInYear(y).length, list3(recsInYear(y).map(r => `${r.title} (${leaderNames(r)})`))), label: yr(y), body: yearBody(y), sec: ['ix-years', 'yearWord']});
   }
   for (const l of LABELS) {
     cur = pL(l);
-    page({p: pL(l), title: L('tLabel', l), desc: L('dLabel', l, recsOnLabel(l).length, list3(recsOnLabel(l).map(r => `${r.title} (${yr(r.year)})`))), label: l, body: labelBody(l)});
+    page({p: pL(l), title: L('tLabel', l), desc: L('dLabel', l, recsOnLabel(l).length, list3(recsOnLabel(l).map(r => `${r.title} (${yr(r.year)})`))), label: l, body: labelBody(l), sec: ['ix-labels', 'labelWord']});
   }
   for (const st of STYLES) {
     cur = pSt(st);
     const rs = recsInStyle(st);
-    page({p: pSt(st), title: L('tStyle', st), desc: L('dStyle', st, rs.length, list3(rs.map(r => `${r.title} (${leaderNames(r)})`))), label: st, body: styleBody(st)});
+    page({p: pSt(st), title: L('tStyle', st), desc: L('dStyle', st, rs.length, list3(rs.map(r => `${r.title} (${leaderNames(r)})`))), label: st, body: styleBody(st), sec: ['ix-styles', 'styleWord']});
   }
   for (const c of COUNTRIES) {
     cur = pC(c);
-    page({p: pC(c), title: L('tCountry', cName(c)), desc: L('dCountry', cName(c), playersFrom(c).length, list3(playersFrom(c).map(m => m.name))), label: cName(c), body: countryBody(c)});
+    page({p: pC(c), title: L('tCountry', cName(c)), desc: L('dCountry', cName(c), playersFrom(c).length, list3(playersFrom(c).map(m => m.name))), label: cName(c), body: countryBody(c), sec: ['ix-countries', 'countryWord']});
   }
   for (const k of INSTS) {
     cur = pI(k);
-    page({p: pI(k), title: L('tInst', instName(k)), desc: L('dInst', instName(k), playersOf(k).length, list3(playersOf(k).map(m => m.name))), label: instName(k), body: instBody(k)});
+    page({p: pI(k), title: L('tInst', instName(k)), desc: L('dInst', instName(k), playersOf(k).length, list3(playersOf(k).map(m => m.name))), label: instName(k), body: instBody(k), sec: ['ix-instruments', 'instrument']});
   }
   for (const key of Object.keys(S).filter(hasSongPage)) {
     cur = pS(key);

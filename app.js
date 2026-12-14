@@ -8,7 +8,7 @@ const T = {
 const L = (k, ...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // 検索の索引や経路は x.html の形で持っているので、リンクにするときに拡張子を外す
-const go = p => (root + p).replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '') || './';
+const go = p => { const [u, h] = p.split('#'); return ((root + u).replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '') || './') + (h ? '#' + h : ''); };
 
 // ---- 辿った経路（タブごと・言語共通）----
 const tr = document.getElementById('trail');
@@ -21,11 +21,13 @@ if (tr) {
   let fromSearch = false;
   try { fromSearch = sessionStorage.getItem('trail-reset') === '1'; sessionStorage.removeItem('trail-reset'); } catch (e) {}
   if (tr.dataset.home === '1' || fromSearch || k.startsWith('artist/') || k.startsWith('year/') || k.startsWith('label/') || k.startsWith('country/')) t = [];
+  // 年・レーベル・スタイル・国・楽器のページは「Home > 種類 > このページ」から始める（種類は Index の該当欄へのリンク）
+  if (tr.dataset.secK) t = [{k: tr.dataset.secK, l: tr.dataset.secL}];
   // アルバムのページは「リーダー（アーティスト / グループ）> アルバム」にする。
-  // ただし年・レーベルのページから来たときは「年 / レーベル > アルバム」
+  // ただし年・レーベル・スタイルのページから来たときは「種類 > 年 / レーベル / スタイル > アルバム」
   if (tr.dataset.leadK) {
-    const prev = t.filter(x => x.k !== k).pop();
-    t = prev && /^(year|label|country)\//.test(prev.k) ? [prev] : [{k: tr.dataset.leadK, l: tr.dataset.leadL}];
+    const rest = t.filter(x => x.k !== k), prev = rest.pop(), sec = rest.pop();
+    t = prev && /^(year|label|country|style)\//.test(prev.k) ? [...(sec && sec.k.startsWith('list.html#') ? [sec] : []), prev] : [{k: tr.dataset.leadK, l: tr.dataset.leadL}];
   }
   const i = t.findIndex(x => x.k === k);
   if (i >= 0) t = t.slice(0, i + 1); else t.push({k, l});
@@ -124,6 +126,16 @@ const openClip = box => {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-more]');
   if (b) openClip(b.previousElementSibling);
+});
+
+// ---- A–Z の絞り込み（レーベル一覧）: 押した頭文字の項目だけを出す。All で元に戻す ----
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-azf] [data-az]');
+  if (!b) return;
+  const nav = b.closest('[data-azf]'), box = nav.nextElementSibling, c = b.dataset.az;
+  nav.querySelectorAll('[data-az]').forEach(x => x.classList.toggle('on', x === b));
+  if (c) openClip(box);
+  box.querySelectorAll('a[data-i]').forEach(a => { a.hidden = !!c && a.dataset.i !== c; });
 });
 
 // ---- 長いページ: 少し下へ進んだら右下に「一番上へ」ボタンを出す ----

@@ -25,7 +25,10 @@ a.lang{display:inline-flex;align-items:center;text-decoration:none}
 .toc{margin-top:16px}
 .az{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
 .az a{min-width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;text-decoration:none;font:700 14px Archivo,sans-serif}
-.az a:hover{border-color:var(--mus);color:var(--mus)}
+.az a:hover,.az button:hover{border-color:var(--mus);color:var(--mus)}
+.az button{min-width:36px;height:36px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;background:none;color:inherit;cursor:pointer;font:700 14px Archivo,sans-serif}
+.az button.on{background:var(--mus);border-color:var(--mus);color:#111}
+.list a[hidden]{display:none}
 /* 右下の「一番上へ」 */
 .totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:4;width:48px;height:48px;border-radius:50%;border:0;background:var(--mus);color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .totop[hidden]{display:none}
