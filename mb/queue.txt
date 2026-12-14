@@ -5,3 +5,417 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
+fd64e185-9973-44d5-ad09-5d5562804292	Abdullah Ibrahim（HOME 候補・リーダー作を全部）	all
+48f8ee0c-8770-41ff-b458-bfb236e4d808	Aki Takase（HOME 候補・リーダー作を全部）	all
+f476c597-89be-44fd-ab65-ed27dbd3b951	Alan Silva（HOME 候補・リーダー作を全部）	all
+b2dcc67a-45f9-4b9f-8221-3da4e0d32491	Albert Ayler（HOME 候補・リーダー作を全部）	all
+e03a1f26-23b5-43b9-bb7b-0f3314049abc	Alphonse Mouzon（HOME 候補・リーダー作を全部）	all
+880e5e0d-d39d-44bb-b34b-9d12437a64b6	Andrew Cyrille（HOME 候補・リーダー作を全部）	all
+4e5f99db-d181-4317-9124-602b776f5306	Anthony Braxton（HOME 候補・リーダー作を全部）	all
+bfb665cf-1701-4e26-8e46-551b9da1ee7d	Arild Andersen（HOME 候補・リーダー作を全部）	all
+91652f18-ce2d-40e1-b6ab-07179a82fb12	Arthur Blythe（HOME 候補・リーダー作を全部）	all
+8935ef74-e1ac-4683-858f-64ebc7808fad	Azar Lawrence（HOME 候補・リーダー作を全部）	all
+e7ad39f8-fc9b-47bb-8810-072a274bcb2a	Baikida Carroll（HOME 候補・リーダー作を全部）	all
+4670f76a-b712-439e-813b-613f1e5c0a9c	Barre Phillips（HOME 候補・リーダー作を全部）	all
+d833ca14-1104-44b6-a90a-3b7d6ea5b139	Beaver Harris（HOME 候補・リーダー作を全部）	all
+64287100-727f-4037-aa77-672588e5ac34	Nathaniel Bettis（HOME 候補・リーダー作を全部）	all
+77493da4-d25b-4fa9-8ab7-bd73faf1c20e	Andy Bey（HOME 候補・リーダー作を全部）	all
+1ad52d2e-0cde-4147-95a1-93bfb8cd56df	Bill Lee（HOME 候補・リーダー作を全部）	all
+a4f5d78b-b7e5-4f15-852f-5571d5bc90dd	Billy Harper（HOME 候補・リーダー作を全部）	all
+13fcced1-5246-43eb-85d1-ce57cf182114	Bob Stewart（HOME 候補・リーダー作を全部）	all
+e264b101-b07e-4e45-9fbb-77a25c075821	Bobby Few（HOME 候補・リーダー作を全部）	all
+1936de45-d7f0-441a-b9b9-45bedfbe2104	Cameron Brown（HOME 候補・リーダー作を全部）	all
+3b2234ea-2169-41dc-9524-0b896fa69c4c	Carla Bley（HOME 候補・リーダー作を全部）	all
+79128a2b-33e9-4800-9a5c-89dfcb218bbc	Carlos Ward（HOME 候補・リーダー作を全部）	all
+9f133436-9bd1-4427-9fb7-120fabdf11aa	Cecil Bridgewater（HOME 候補・リーダー作を全部）	all
+0d06bb57-c3b6-4188-9b73-826c41c3e29e	Cecil Taylor（HOME 候補・リーダー作を全部）	all
+7f6f1530-6c20-4a1e-95b1-6c18d1c72f4a	Charles Davis（HOME 候補・リーダー作を全部）	all
+ae99f5cb-ff41-4541-96a1-843c8128d459	Chico Freeman（HOME 候補・リーダー作を全部）	all
+790ed08c-c8f6-448c-a86d-a180e3113ca1	Clifford Jarvis（HOME 候補・リーダー作を全部）	all
+018b4cb3-12fb-4cf5-8dd6-aaaf792489ad	Clifford Jordan（HOME 候補・リーダー作を全部）	all
+d761ac5f-8457-4d94-8571-cebcf6691e97	Clifford Thornton（HOME 候補・リーダー作を全部）	all
+a569ac3b-f21b-4773-84a6-f180a2b2aaf0	Stanley Cowell（HOME 候補・リーダー作を全部）	all
+7648be5c-2024-415e-8d49-e5f19ed514d1	Craig Harris（HOME 候補・リーダー作を全部）	all
+4d0594f6-6809-4b45-8df7-47c53b8542a5	Dave Burrell（HOME 候補・リーダー作を全部）	all
+d275af3f-2e09-49ca-a934-a93cb4485fb0	David Izenzon（HOME 候補・リーダー作を全部）	all
+89380b6c-0961-44ad-a7fe-f9115d840aac	David Murray（HOME 候補・リーダー作を全部）	all
+7a31f6c3-92cd-4b9d-b929-f168ef12b8cd	Don Pullen（HOME 候補・リーダー作を全部）	all
+6adbfe5b-6dab-4258-be79-8cb338d0780b	Earl Freeman（HOME 候補・リーダー作を全部）	all
+3b1464ca-c640-4102-b4a4-aaca9ddca442	Eberhard Weber（HOME 候補・リーダー作を全部）	all
+e0ee2a43-d7b9-4f99-88f4-c1b813eb98bf	Ed Blackwell（HOME 候補・リーダー作を全部）	all
+3477ebfd-a05b-4a2b-9050-e6d50d2b7e10	Eddie Moore（HOME 候補・リーダー作を全部）	all
+b07d5aa9-936d-4860-bb06-3a4b4e0205ed	Eddie Henderson（HOME 候補・リーダー作を全部）	all
+8dba3cd5-5ed9-4472-8b38-c77ffc52b965	Evan Parker（HOME 候補・リーダー作を全部）	all
+8707aa8a-b38b-4d00-a7ff-b100684ebee9	Famoudou Don Moye（HOME 候補・リーダー作を全部）	all
+aa79192b-162c-4962-ae56-382779e63898	Fred Hopkins（HOME 候補・リーダー作を全部）	all
+e9bfd0ba-87c6-442e-b9a8-a9a1fc87990f	George Lewis（HOME 候補・リーダー作を全部）	all
+4d688d75-12e3-481d-bd0d-e4b0cf6cd719	Geri Allen（HOME 候補・リーダー作を全部）	all
+2098836b-6ee4-45fd-a5cc-0ab0782360e8	Grachan Moncur III（HOME 候補・リーダー作を全部）	all
+dd21e106-2c27-430a-98a9-7039e1606abb	Steve Grossman（HOME 候補・リーダー作を全部）	all
+5bc9912b-4395-4f37-8bca-bde17e017f13	Guilherme Franco（HOME 候補・リーダー作を全部）	all
+f2995617-71f9-419a-8460-00e0f17221c9	Hamiet Bluiett（HOME 候補・リーダー作を全部）	all
+021d7a1f-3eb4-4343-9ef9-5b2452d175e4	Han Bennink（HOME 候補・リーダー作を全部）	all
+653eb8e1-19a3-467e-a800-5b6e1e63e268	Hannibal Marvin Peterson（HOME 候補・リーダー作を全部）	all
+8f5c28d7-9fb4-4e0c-a361-53a3a257beab	Harold Land（HOME 候補・リーダー作を全部）	all
+b33420e0-1eba-4fa1-9d5c-3a8d8af79ee8	Harold Mabern（HOME 候補・リーダー作を全部）	all
+e1c6e5cc-ef06-4648-b554-b3c603bca943	Henry Grimes（HOME 候補・リーダー作を全部）	all
+60d3fa1e-05eb-457c-ae11-9eee4bcf51b8	Terumasa Hino（HOME 候補・リーダー作を全部）	all
+9ad42bd8-bf7e-4a8e-af90-3479a48a0eea	Herbie Lewis（HOME 候補・リーダー作を全部）	all
+febcd333-6085-429b-9274-b6e8e5711729	Horace Tapscott（HOME 候補・リーダー作を全部）	all
+b335705f-bdf9-45a0-bead-43c331563a1c	Howard Johnson（HOME 候補・リーダー作を全部）	all
+cf594e51-031b-453b-85cf-95bfef2ecae0	Isao Suzuki（HOME 候補・リーダー作を全部）	all
+7b922f82-00f0-438c-9853-17a08ec0b152	J.C. Moses（HOME 候補・リーダー作を全部）	all
+ea7aba28-8853-4e30-83b7-7deeb3da36cd	Jan Garbarek（HOME 候補・リーダー作を全部）	all
+38c3cc9e-8aa1-4202-9ae5-e6c0cb783a4c	Juni Booth（HOME 候補・リーダー作を全部）	all
+537dcc0c-d804-45f4-aa3c-2184b7c6f6e7	Jean-François Jenny-Clark（HOME 候補・リーダー作を全部）	all
+7994e18e-b866-4dc4-9b16-2a13eb015d46	Jimmy Hopps（HOME 候補・リーダー作を全部）	all
+cde26c1c-aefb-43bd-b2ac-6b5d99d5778d	Jimmy Lyons（HOME 候補・リーダー作を全部）	all
+62804fe5-01d5-40f3-baa9-4e58fc74b5b0	Joachim Kühn（HOME 候補・リーダー作を全部）	all
+be86f779-74a2-4508-9fb1-29e0092b4c51	Joe Bonner（HOME 候補・リーダー作を全部）	all
+51f18da3-397d-4eca-961d-1e488fd0bc2e	John Gilmore（HOME 候補・リーダー作を全部）	all
+aca6de3d-016a-4a2c-ade5-ba210fff31b3	John Stubblefield（HOME 候補・リーダー作を全部）	all
+4da58868-23ff-4839-b7f3-e79b00cf6d6f	John Surman（HOME 候補・リーダー作を全部）	all
+1b34c019-0d99-40d6-a1fd-d0648a66304c	Jon Christensen（HOME 候補・リーダー作を全部）	all
+b387f0cb-7ecb-4f3c-9ac1-7401053d3193	Joseph Jarman（HOME 候補・リーダー作を全部）	all
+ef334ada-16e2-4ee6-a3d8-b89a125ff50e	Julian Priester（HOME 候補・リーダー作を全部）	all
+68b85a06-24d9-4e4d-9058-7c3aa4f36dc5	Karl Berger（HOME 候補・リーダー作を全部）	all
+ba72fa6c-7fbc-42ca-b4a8-15c58dce8f26	Kenneth Nash（HOME 候補・リーダー作を全部）	all
+8358a63a-2b4b-4fee-a528-9fe4126b8045	Kiane Zawadi（HOME 候補・リーダー作を全部）	all
+4c9542b3-8567-4fb3-97bc-deab79b159c3	Lawrence D. “Butch” Morris（HOME 候補・リーダー作を全部）	all
+78ca061a-8862-4b31-aa87-14b187e4d77e	Lawrence Killian（HOME 候補・リーダー作を全部）	all
+46f70f03-d259-4314-b926-2db36c28d86f	Leon Thomas（HOME 候補・リーダー作を全部）	all
+138fe48e-9ae8-4cca-a712-76a67eef1dac	Leon Ndugu Chancler（HOME 候補・リーダー作を全部）	all
+d446a688-e55b-4c4c-8d53-a21fa77588e2	Leroy Jenkins（HOME 候補・リーダー作を全部）	all
+2bb0ac47-9738-4ad2-8c59-349fcb9250bd	Lester Bowie（HOME 候補・リーダー作を全部）	all
+42433208-9dbe-4261-986a-e648b68e236f	Dave Liebman（HOME 候補・リーダー作を全部）	all
+fcd2167b-ad73-4980-bf5f-7d71cfe94144	Lisle Atkinson（HOME 候補・リーダー作を全部）	all
+b7eb7b38-7f51-45e9-b583-64303b24eabe	Lonnie Liston Smith（HOME 候補・リーダー作を全部）	all
+9b477a2b-02f6-4192-adaf-14991aa58629	Makaya Ntshoko（HOME 候補・リーダー作を全部）	all
+92f64d31-11a6-4fe1-b2a4-58f04cefb9e9	Malachi Favors（HOME 候補・リーダー作を全部）	all
+a16849a0-9329-4115-ba87-32ae7dcefca9	Marion Brown（HOME 候補・リーダー作を全部）	all
+354203a0-fa53-4296-9094-12a232da0503	Marshall Allen（HOME 候補・リーダー作を全部）	all
+5216d6d4-144f-481b-a38a-364d7e72e4e5	Masabumi Kikuchi（HOME 候補・リーダー作を全部）	all
+04bbec22-7716-4371-b86e-d016bd3bf715	Masahiko Satoh（HOME 候補・リーダー作を全部）	all
+77de7e8d-cbc5-417a-975e-1d28c7ba6a60	Masahiko Togashi（HOME 候補・リーダー作を全部）	all
+b9d2be2a-1d31-4371-a2b6-3f69ebcd5386	Masaru Imada（HOME 候補・リーダー作を全部）	all
+34592934-2a0f-4ea0-a220-f404af3617b8	Masayuki Takayanagi（HOME 候補・リーダー作を全部）	all
+499a147a-945f-40b4-bb0f-2033bce487d7	Michael Mantler（HOME 候補・リーダー作を全部）	all
+53b9e1e3-ee9f-4c73-9cc8-6781ee976cf6	James Mtume（HOME 候補・リーダー作を全部）	all
+ecf3392e-bd72-46a8-ac59-2bf7b774c7a7	Muhal Richard Abrams（HOME 候補・リーダー作を全部）	all
+e58cdacf-c655-4848-a570-7d3f3fb11935	Oliver Lake（HOME 候補・リーダー作を全部）	all
+c6a841d8-78d4-4b76-afa0-b848afaf5edb	Olu Dara（HOME 候補・リーダー作を全部）	all
+67e01698-0843-4b46-adce-79b3328e8828	Onaje Allan Gumbs（HOME 候補・リーダー作を全部）	all
+e73a9a6f-4636-4fbf-887d-622741725a24	Jimmy Owens（HOME 候補・リーダー作を全部）	all
+58060aaa-a27b-46d4-9b30-21d45decf674	Palle Danielsson（HOME 候補・リーダー作を全部）	all
+99b40f0b-6de9-448a-a5fd-e7f91229667f	Pat Patrick（HOME 候補・リーダー作を全部）	all
+5ff0b393-1706-47ce-8bda-a0fd3fe9b98a	Paul Bley（HOME 候補・リーダー作を全部）	all
+9d303ae9-118a-4580-affa-c029b7191f79	Phillip Wilson（HOME 候補・リーダー作を全部）	all
+6f1b3d92-a84b-40df-a111-6c0b189ca478	Rashied Ali（HOME 候補・リーダー作を全部）	all
+abadce46-2c7c-4cc9-ab38-a4ca92d66df0	Reggie Johnson（HOME 候補・リーダー作を全部）	all
+04d04b04-7078-49c1-a082-ab0a4c2dd055	René McLean（HOME 候補・リーダー作を全部）	all
+66aec3dd-f36a-4c69-bde4-b2b6a4d99068	Richard Landrum（HOME 候補・リーダー作を全部）	all
+49ec7c05-548a-40fc-92a5-af400b8c286f	Richie Beirach（HOME 候補・リーダー作を全部）	all
+245a481f-228d-4a5f-939c-b839144f4f7f	Ronnie Boykins（HOME 候補・リーダー作を全部）	all
+95493156-7000-41b6-bc34-c2d5d5613c56	Ronnie Mathews（HOME 候補・リーダー作を全部）	all
+56f33083-6014-4f4e-9c43-b9652cde55be	Roscoe Mitchell（HOME 候補・リーダー作を全部）	all
+52f469ef-3992-4b0f-9560-c9982d98c146	Roswell Rudd（HOME 候補・リーダー作を全部）	all
+97f3db05-cd60-4d2d-8eba-2de5cca140dd	Sam Brown（HOME 候補・リーダー作を全部）	all
+f86342be-eef7-445b-90c9-250bdf3f0b3b	Sam Rivers（HOME 候補・リーダー作を全部）	all
+ea543f6c-b528-4a19-adc6-274d7f770347	Sonny Fortune（HOME 候補・リーダー作を全部）	all
+ca4386ee-fa33-48f6-9aec-36c0f76157af	Stafford James（HOME 候補・リーダー作を全部）	all
+5fabfd61-6e01-4fbc-ab5a-7a206957c598	Sonny Brown（HOME 候補・リーダー作を全部）	all
+d7dfd39c-c5fd-4c16-b7ec-6b59db246899	James Spaulding（HOME 候補・リーダー作を全部）	all
+ca9766a0-1c30-43e6-a213-bac1334efc4a	Steve Lacy（HOME 候補・リーダー作を全部）	all
+a478c780-f183-4de5-b654-2051d20f20f6	Steve McCall（HOME 候補・リーダー作を全部）	all
+1751f9e8-e0b5-4d3c-99b6-d93e0e1f4895	Steve Turre（HOME 候補・リーダー作を全部）	all
+f71b0eb9-bc34-4b14-b047-4b8810d4f541	Stu Martin（HOME 候補・リーダー作を全部）	all
+c27cac8e-4c4a-48c0-a4ba-41399b9c176d	Sun Ra（HOME 候補・リーダー作を全部）	all
+3870c548-7743-4a14-b9c5-4327e964e729	Sunny Murray（HOME 候補・リーダー作を全部）	all
+f80dfb12-9c9d-4227-8f56-4915baa0ff20	Takeo Moriyama（HOME 候補・リーダー作を全部）	all
+815dd9f8-eebe-47e4-b733-a95c2dc9fec7	Ted Daniel（HOME 候補・リーダー作を全部）	all
+f242ab91-985f-44c8-a996-59c853a902ab	Ted Dunbar（HOME 候補・リーダー作を全部）	all
+6a5e6105-b1c4-4c5c-97ae-5ee4b7f746b4	Terje Rypdal（HOME 候補・リーダー作を全部）	all
+23f68d2b-edef-4e97-9250-8cee9ceb992c	Charles Tolliver（HOME 候補・リーダー作を全部）	all
+38cd41d5-b6a4-4def-877a-01517c804eb3	Tony Waters（HOME 候補・リーダー作を全部）	all
+5a41ae0c-66b5-41b6-a53f-7fb98030b849	Freddie Waits（HOME 候補・リーダー作を全部）	all
+be4aa259-267e-4274-b398-9e42f1541966	Walter Booker（HOME 候補・リーダー作を全部）	all
+534bbfeb-96b7-4e6b-ae0a-ca10cda688ce	Warren Smith（HOME 候補・リーダー作を全部）	all
+c6f9002d-d061-4dee-9a35-a3a72a77ae22	Wilber Morris（HOME 候補・リーダー作を全部）	all
+884c61a3-01f5-467f-a859-ad8417b79909	William Parker（HOME 候補・リーダー作を全部）	all
+3c27fd75-2bed-46b1-96d0-54bbec36ae6c	Yoshio Suzuki（HOME 候補・リーダー作を全部）	all
+55a95705-8d03-4478-b57c-de976206f3cf	Yosuke Yamashita（HOME 候補・リーダー作を全部）	all
+80c75300-9cf2-4daf-bb23-5fe15964e671	John Abercrombie（HOME 候補・リーダー作を全部）	all
+d24fc285-7b2f-47da-8ac5-4070b08570b1	Alice Coltrane（HOME 候補・リーダー作を全部）	all
+dd2abaa1-0b73-4ded-82ed-c80cce8d6378	Airto Moreira（HOME 候補・リーダー作を全部）	all
+ede80a9f-f114-4041-b0d9-2584a0b30ec9	Andrew Hill（HOME 候補・リーダー作を全部）	all
+5ceff60b-8183-49bf-a855-328d3c172106	Archie Shepp（HOME 候補・リーダー作を全部）	all
+6b2e6e7c-4289-447c-a3dc-120e386da267	Kenny Barron（HOME 候補・リーダー作を全部）	all
+d2cdb3df-783b-472e-91ab-70630fc6a4ad	Gary Bartz（HOME 候補・リーダー作を全部）	all
+cd98d00f-324f-4ca8-a7e0-05fe47e88aac	Billy Hart（HOME 候補・リーダー作を全部）	all
+a61d8b20-9df6-4f05-81c2-10c607803ac5	Buster Williams（HOME 候補・リーダー作を全部）	all
+cf362673-150d-4a99-8e7b-22a5fbaaf713	Cecil McBee（HOME 候補・リーダー作を全部）	all
+115474d3-9d44-4c96-b5d0-00891187c6e8	Cedar Walton（HOME 候補・リーダー作を全部）	all
+b9b579ad-e499-4e3e-9d09-06bc8e504135	Charles Lloyd（HOME 候補・リーダー作を全部）	all
+f3b8e107-abe8-4743-b6a3-4a4ee995e71f	Charles Mingus（HOME 候補・リーダー作を全部）	all
+1f0cdc02-c8d5-4228-8227-37ec0c289b48	Charlie Haden（HOME 候補・リーダー作を全部）	all
+255497f8-26fb-4044-b97e-d4787d5974f6	Billy Cobham（HOME 候補・リーダー作を全部）	all
+b625448e-bf4a-41c3-a421-72ad46cdb831	John Coltrane（HOME 候補・リーダー作を全部）	all
+8446fcca-109e-4c6d-a2ff-5a269b32b4c2	Chick Corea（HOME 候補・リーダー作を全部）	all
+f2d13d28-6f74-4dd5-b596-8bd0b6f67615	Jack DeJohnette（HOME 候補・リーダー作を全部）	all
+85e008fe-58cc-4b40-8654-d4c9069e13c3	Dewey Redman（HOME 候補・リーダー作を全部）	all
+adf3879a-e091-4f73-8792-861a7a3e3abe	Don Cherry（HOME 候補・リーダー作を全部）	all
+69f95e5c-4b34-4c8b-b8fe-c59f9296195a	Donald Byrd（HOME 候補・リーダー作を全部）	all
+3203d20c-9e96-4e8b-a51e-c2c10eb1981c	Eddie Gomez（HOME 候補・リーダー作を全部）	all
+d5ac66e4-ea5d-4ebb-9e0d-bed4063208e7	Elvin Jones（HOME 候補・リーダー作を全部）	all
+badda5cf-f2c5-4dc2-b3d3-07467bdf0f71	Eric Dolphy（HOME 候補・リーダー作を全部）	all
+c84deb79-f49d-4f78-adcf-25424030d712	Joe Farrell（HOME 候補・リーダー作を全部）	all
+5af83c93-103f-433b-b759-ea3dca37315e	Jimmy Garrison（HOME 候補・リーダー作を全部）	all
+0cd9e25c-1cb1-45e3-aba2-644705f6e4f4	Gary Peacock（HOME 候補・リーダー作を全部）	all
+601df74c-e91f-4461-8846-92d9a12f7b29	George Coleman（HOME 候補・リーダー作を全部）	all
+83b1d510-c4ae-485b-91bf-c69b63044dd6	Gil Evans（HOME 候補・リーダー作を全部）	all
+1a88b270-d763-48d5-a62c-2bb9cabb140c	Grant Green（HOME 候補・リーダー作を全部）	all
+27613b78-1b9d-4ec3-9db5-fa0743465fdd	Herbie Hancock（HOME 候補・リーダー作を全部）	all
+53019232-166e-4788-8b13-23e60ffced44	Billy Higgins（HOME 候補・リーダー作を全部）	all
+7ea233ad-c340-4f62-8678-dbad528aa58e	Dave Holland（HOME 候補・リーダー作を全部）	all
+59ae7a1a-f454-435b-8a5a-e327e692bb5a	Freddie Hubbard（HOME 候補・リーダー作を全部）	all
+82208529-b45a-4b3e-92dd-02f6b14c6f18	Hubert Laws（HOME 候補・リーダー作を全部）	all
+edbe5d7f-9511-4dfe-847a-8fe19080caaf	Bobby Hutcherson（HOME 候補・リーダー作を全部）	all
+318c02c2-d766-4843-9035-e186531fc98c	Idris Muhammad（HOME 候補・リーダー作を全部）	all
+46a6fac0-2e14-4214-b08e-3bdb1cffa5aa	Jaco Pastorius（HOME 候補・リーダー作を全部）	all
+061c4920-3ea6-4835-98f6-02f3b82f5e3a	Keith Jarrett（HOME 候補・リーダー作を全部）	all
+74061fae-e2c8-4fea-92b9-b03012cc81ef	Joe Chambers（HOME 候補・リーダー作を全部）	all
+bcab8301-c7e5-4689-a4ad-9ee947b4ce37	Joe Henderson（HOME 候補・リーダー作を全部）	all
+5a8f286f-cb7c-4e31-b021-935173f160ed	Larry Coryell（HOME 候補・リーダー作を全部）	all
+296a6a56-033f-42cb-a170-188b532f6c14	Lenny White（HOME 候補・リーダー作を全部）	all
+81971abd-8a02-4d66-a499-8487ba7f20d8	Larry Young（HOME 候補・リーダー作を全部）	all
+3f658e7f-4f44-4493-942c-ede5033bc6f7	Mal Waldron（HOME 候補・リーダー作を全部）	all
+c0050289-6969-437d-be83-0fcb608ead5c	Bennie Maupin（HOME 候補・リーダー作を全部）	all
+fcbc2086-5863-4659-b03d-44be704697d2	John McLaughlin（HOME 候補・リーダー作を全部）	all
+5b6993ef-14af-4374-aa91-d42622b133d1	Jackie McLean（HOME 候補・リーダー作を全部）	all
+561d854a-6a28-4aa7-8c99-323e6ce46c2a	Miles Davis（HOME 候補・リーダー作を全部）	all
+8e8c7417-c905-46b1-b42a-5260b4274ed4	Thelonious Monk（HOME 候補・リーダー作を全部）	all
+a1235272-3650-4ed7-9317-5a55a08701ec	Lee Morgan（HOME 候補・リーダー作を全部）	all
+169c0d1b-fcb8-4a43-9097-829aa7b39205	Ornette Coleman（HOME 候補・リーダー作を全部）	all
+9be59e25-f609-46b2-90cb-2db39b1a1910	Paul Motian（HOME 候補・リーダー作を全部）	all
+b3a0912a-a62a-4388-9368-7cb21ed5caf9	Pharoah Sanders（HOME 候補・リーダー作を全部）	all
+4a1f7fe0-e509-4c4a-9fa1-9cf6c3ca891c	Rahsaan Roland Kirk（HOME 候補・リーダー作を全部）	all
+57db3f59-9c58-4f68-a00e-e044666c4828	Ron Carter（HOME 候補・リーダー作を全部）	all
+7519be1f-21e0-4f74-88ef-7eb070b696f6	Richard Davis（HOME 候補・リーダー作を全部）	all
+0b6aea55-d855-4a33-ae08-b0280dd28684	Max Roach（HOME 候補・リーダー作を全部）	all
+3b47247e-5b57-49b6-a0ed-bad80243802a	Sonny Rollins（HOME 候補・リーダー作を全部）	all
+2c090b57-5e9d-49c5-9b71-6f0a331cc1ca	Roy Haynes（HOME 候補・リーダー作を全部）	all
+5ab6ca23-9e17-43f2-ad92-869d28bdbf11	Stanley Clarke（HOME 候補・リーダー作を全部）	all
+2379937f-6e0d-46a2-b8ff-633fafd72002	Wayne Shorter（HOME 候補・リーダー作を全部）	all
+b6a30b58-6b00-47c4-a031-c62a6981461f	Tony Williams（HOME 候補・リーダー作を全部）	all
+22fe7b6f-af38-458e-87bd-8971e7a2912e	McCoy Tyner（HOME 候補・リーダー作を全部）	all
+ca0e5f9d-838a-4685-9b82-e30e35ff4bf1	Reggie Workman（HOME 候補・リーダー作を全部）	all
+5cdab4ea-500b-4bcf-a5fc-92e8eb2b6ad6	Woody Shaw（HOME 候補・リーダー作を全部）	all
+2968722f-03d8-4e2f-88bc-f9975f147503	Yusef Lateef（HOME 候補・リーダー作を全部）	all
+dfe8c9e1-10c0-49ab-a07a-5b4c60179611	Joe Zawinul（HOME 候補・リーダー作を全部）	all
+sideman fd64e185-9973-44d5-ad09-5d5562804292	Abdullah Ibrahim（HOME 候補・参加作を全部）	all
+sideman 48f8ee0c-8770-41ff-b458-bfb236e4d808	Aki Takase（HOME 候補・参加作を全部）	all
+sideman f476c597-89be-44fd-ab65-ed27dbd3b951	Alan Silva（HOME 候補・参加作を全部）	all
+sideman b2dcc67a-45f9-4b9f-8221-3da4e0d32491	Albert Ayler（HOME 候補・参加作を全部）	all
+sideman e03a1f26-23b5-43b9-bb7b-0f3314049abc	Alphonse Mouzon（HOME 候補・参加作を全部）	all
+sideman 880e5e0d-d39d-44bb-b34b-9d12437a64b6	Andrew Cyrille（HOME 候補・参加作を全部）	all
+sideman 4e5f99db-d181-4317-9124-602b776f5306	Anthony Braxton（HOME 候補・参加作を全部）	all
+sideman bfb665cf-1701-4e26-8e46-551b9da1ee7d	Arild Andersen（HOME 候補・参加作を全部）	all
+sideman 91652f18-ce2d-40e1-b6ab-07179a82fb12	Arthur Blythe（HOME 候補・参加作を全部）	all
+sideman 8935ef74-e1ac-4683-858f-64ebc7808fad	Azar Lawrence（HOME 候補・参加作を全部）	all
+sideman e7ad39f8-fc9b-47bb-8810-072a274bcb2a	Baikida Carroll（HOME 候補・参加作を全部）	all
+sideman 4670f76a-b712-439e-813b-613f1e5c0a9c	Barre Phillips（HOME 候補・参加作を全部）	all
+sideman d833ca14-1104-44b6-a90a-3b7d6ea5b139	Beaver Harris（HOME 候補・参加作を全部）	all
+sideman 64287100-727f-4037-aa77-672588e5ac34	Nathaniel Bettis（HOME 候補・参加作を全部）	all
+sideman 77493da4-d25b-4fa9-8ab7-bd73faf1c20e	Andy Bey（HOME 候補・参加作を全部）	all
+sideman 1ad52d2e-0cde-4147-95a1-93bfb8cd56df	Bill Lee（HOME 候補・参加作を全部）	all
+sideman a4f5d78b-b7e5-4f15-852f-5571d5bc90dd	Billy Harper（HOME 候補・参加作を全部）	all
+sideman 13fcced1-5246-43eb-85d1-ce57cf182114	Bob Stewart（HOME 候補・参加作を全部）	all
+sideman e264b101-b07e-4e45-9fbb-77a25c075821	Bobby Few（HOME 候補・参加作を全部）	all
+sideman 1936de45-d7f0-441a-b9b9-45bedfbe2104	Cameron Brown（HOME 候補・参加作を全部）	all
+sideman 3b2234ea-2169-41dc-9524-0b896fa69c4c	Carla Bley（HOME 候補・参加作を全部）	all
+sideman 79128a2b-33e9-4800-9a5c-89dfcb218bbc	Carlos Ward（HOME 候補・参加作を全部）	all
+sideman 9f133436-9bd1-4427-9fb7-120fabdf11aa	Cecil Bridgewater（HOME 候補・参加作を全部）	all
+sideman 0d06bb57-c3b6-4188-9b73-826c41c3e29e	Cecil Taylor（HOME 候補・参加作を全部）	all
+sideman 7f6f1530-6c20-4a1e-95b1-6c18d1c72f4a	Charles Davis（HOME 候補・参加作を全部）	all
+sideman ae99f5cb-ff41-4541-96a1-843c8128d459	Chico Freeman（HOME 候補・参加作を全部）	all
+sideman 790ed08c-c8f6-448c-a86d-a180e3113ca1	Clifford Jarvis（HOME 候補・参加作を全部）	all
+sideman 018b4cb3-12fb-4cf5-8dd6-aaaf792489ad	Clifford Jordan（HOME 候補・参加作を全部）	all
+sideman d761ac5f-8457-4d94-8571-cebcf6691e97	Clifford Thornton（HOME 候補・参加作を全部）	all
+sideman a569ac3b-f21b-4773-84a6-f180a2b2aaf0	Stanley Cowell（HOME 候補・参加作を全部）	all
+sideman 7648be5c-2024-415e-8d49-e5f19ed514d1	Craig Harris（HOME 候補・参加作を全部）	all
+sideman 4d0594f6-6809-4b45-8df7-47c53b8542a5	Dave Burrell（HOME 候補・参加作を全部）	all
+sideman d275af3f-2e09-49ca-a934-a93cb4485fb0	David Izenzon（HOME 候補・参加作を全部）	all
+sideman 89380b6c-0961-44ad-a7fe-f9115d840aac	David Murray（HOME 候補・参加作を全部）	all
+sideman 7a31f6c3-92cd-4b9d-b929-f168ef12b8cd	Don Pullen（HOME 候補・参加作を全部）	all
+sideman 6adbfe5b-6dab-4258-be79-8cb338d0780b	Earl Freeman（HOME 候補・参加作を全部）	all
+sideman 3b1464ca-c640-4102-b4a4-aaca9ddca442	Eberhard Weber（HOME 候補・参加作を全部）	all
+sideman e0ee2a43-d7b9-4f99-88f4-c1b813eb98bf	Ed Blackwell（HOME 候補・参加作を全部）	all
+sideman 3477ebfd-a05b-4a2b-9050-e6d50d2b7e10	Eddie Moore（HOME 候補・参加作を全部）	all
+sideman b07d5aa9-936d-4860-bb06-3a4b4e0205ed	Eddie Henderson（HOME 候補・参加作を全部）	all
+sideman 8dba3cd5-5ed9-4472-8b38-c77ffc52b965	Evan Parker（HOME 候補・参加作を全部）	all
+sideman 8707aa8a-b38b-4d00-a7ff-b100684ebee9	Famoudou Don Moye（HOME 候補・参加作を全部）	all
+sideman aa79192b-162c-4962-ae56-382779e63898	Fred Hopkins（HOME 候補・参加作を全部）	all
+sideman e9bfd0ba-87c6-442e-b9a8-a9a1fc87990f	George Lewis（HOME 候補・参加作を全部）	all
+sideman 4d688d75-12e3-481d-bd0d-e4b0cf6cd719	Geri Allen（HOME 候補・参加作を全部）	all
+sideman 2098836b-6ee4-45fd-a5cc-0ab0782360e8	Grachan Moncur III（HOME 候補・参加作を全部）	all
+sideman dd21e106-2c27-430a-98a9-7039e1606abb	Steve Grossman（HOME 候補・参加作を全部）	all
+sideman 5bc9912b-4395-4f37-8bca-bde17e017f13	Guilherme Franco（HOME 候補・参加作を全部）	all
+sideman f2995617-71f9-419a-8460-00e0f17221c9	Hamiet Bluiett（HOME 候補・参加作を全部）	all
+sideman 021d7a1f-3eb4-4343-9ef9-5b2452d175e4	Han Bennink（HOME 候補・参加作を全部）	all
+sideman 653eb8e1-19a3-467e-a800-5b6e1e63e268	Hannibal Marvin Peterson（HOME 候補・参加作を全部）	all
+sideman 8f5c28d7-9fb4-4e0c-a361-53a3a257beab	Harold Land（HOME 候補・参加作を全部）	all
+sideman b33420e0-1eba-4fa1-9d5c-3a8d8af79ee8	Harold Mabern（HOME 候補・参加作を全部）	all
+sideman e1c6e5cc-ef06-4648-b554-b3c603bca943	Henry Grimes（HOME 候補・参加作を全部）	all
+sideman 60d3fa1e-05eb-457c-ae11-9eee4bcf51b8	Terumasa Hino（HOME 候補・参加作を全部）	all
+sideman 9ad42bd8-bf7e-4a8e-af90-3479a48a0eea	Herbie Lewis（HOME 候補・参加作を全部）	all
+sideman febcd333-6085-429b-9274-b6e8e5711729	Horace Tapscott（HOME 候補・参加作を全部）	all
+sideman b335705f-bdf9-45a0-bead-43c331563a1c	Howard Johnson（HOME 候補・参加作を全部）	all
+sideman cf594e51-031b-453b-85cf-95bfef2ecae0	Isao Suzuki（HOME 候補・参加作を全部）	all
+sideman 7b922f82-00f0-438c-9853-17a08ec0b152	J.C. Moses（HOME 候補・参加作を全部）	all
+sideman ea7aba28-8853-4e30-83b7-7deeb3da36cd	Jan Garbarek（HOME 候補・参加作を全部）	all
+sideman 38c3cc9e-8aa1-4202-9ae5-e6c0cb783a4c	Juni Booth（HOME 候補・参加作を全部）	all
+sideman 537dcc0c-d804-45f4-aa3c-2184b7c6f6e7	Jean-François Jenny-Clark（HOME 候補・参加作を全部）	all
+sideman 7994e18e-b866-4dc4-9b16-2a13eb015d46	Jimmy Hopps（HOME 候補・参加作を全部）	all
+sideman cde26c1c-aefb-43bd-b2ac-6b5d99d5778d	Jimmy Lyons（HOME 候補・参加作を全部）	all
+sideman 62804fe5-01d5-40f3-baa9-4e58fc74b5b0	Joachim Kühn（HOME 候補・参加作を全部）	all
+sideman be86f779-74a2-4508-9fb1-29e0092b4c51	Joe Bonner（HOME 候補・参加作を全部）	all
+sideman 51f18da3-397d-4eca-961d-1e488fd0bc2e	John Gilmore（HOME 候補・参加作を全部）	all
+sideman aca6de3d-016a-4a2c-ade5-ba210fff31b3	John Stubblefield（HOME 候補・参加作を全部）	all
+sideman 4da58868-23ff-4839-b7f3-e79b00cf6d6f	John Surman（HOME 候補・参加作を全部）	all
+sideman 1b34c019-0d99-40d6-a1fd-d0648a66304c	Jon Christensen（HOME 候補・参加作を全部）	all
+sideman b387f0cb-7ecb-4f3c-9ac1-7401053d3193	Joseph Jarman（HOME 候補・参加作を全部）	all
+sideman ef334ada-16e2-4ee6-a3d8-b89a125ff50e	Julian Priester（HOME 候補・参加作を全部）	all
+sideman 68b85a06-24d9-4e4d-9058-7c3aa4f36dc5	Karl Berger（HOME 候補・参加作を全部）	all
+sideman ba72fa6c-7fbc-42ca-b4a8-15c58dce8f26	Kenneth Nash（HOME 候補・参加作を全部）	all
+sideman 8358a63a-2b4b-4fee-a528-9fe4126b8045	Kiane Zawadi（HOME 候補・参加作を全部）	all
+sideman 4c9542b3-8567-4fb3-97bc-deab79b159c3	Lawrence D. “Butch” Morris（HOME 候補・参加作を全部）	all
+sideman 78ca061a-8862-4b31-aa87-14b187e4d77e	Lawrence Killian（HOME 候補・参加作を全部）	all
+sideman 46f70f03-d259-4314-b926-2db36c28d86f	Leon Thomas（HOME 候補・参加作を全部）	all
+sideman 138fe48e-9ae8-4cca-a712-76a67eef1dac	Leon Ndugu Chancler（HOME 候補・参加作を全部）	all
+sideman d446a688-e55b-4c4c-8d53-a21fa77588e2	Leroy Jenkins（HOME 候補・参加作を全部）	all
+sideman 2bb0ac47-9738-4ad2-8c59-349fcb9250bd	Lester Bowie（HOME 候補・参加作を全部）	all
+sideman 42433208-9dbe-4261-986a-e648b68e236f	Dave Liebman（HOME 候補・参加作を全部）	all
+sideman fcd2167b-ad73-4980-bf5f-7d71cfe94144	Lisle Atkinson（HOME 候補・参加作を全部）	all
+sideman b7eb7b38-7f51-45e9-b583-64303b24eabe	Lonnie Liston Smith（HOME 候補・参加作を全部）	all
+sideman 9b477a2b-02f6-4192-adaf-14991aa58629	Makaya Ntshoko（HOME 候補・参加作を全部）	all
+sideman 92f64d31-11a6-4fe1-b2a4-58f04cefb9e9	Malachi Favors（HOME 候補・参加作を全部）	all
+sideman a16849a0-9329-4115-ba87-32ae7dcefca9	Marion Brown（HOME 候補・参加作を全部）	all
+sideman 354203a0-fa53-4296-9094-12a232da0503	Marshall Allen（HOME 候補・参加作を全部）	all
+sideman 5216d6d4-144f-481b-a38a-364d7e72e4e5	Masabumi Kikuchi（HOME 候補・参加作を全部）	all
+sideman 04bbec22-7716-4371-b86e-d016bd3bf715	Masahiko Satoh（HOME 候補・参加作を全部）	all
+sideman 77de7e8d-cbc5-417a-975e-1d28c7ba6a60	Masahiko Togashi（HOME 候補・参加作を全部）	all
+sideman b9d2be2a-1d31-4371-a2b6-3f69ebcd5386	Masaru Imada（HOME 候補・参加作を全部）	all
+sideman 34592934-2a0f-4ea0-a220-f404af3617b8	Masayuki Takayanagi（HOME 候補・参加作を全部）	all
+sideman 499a147a-945f-40b4-bb0f-2033bce487d7	Michael Mantler（HOME 候補・参加作を全部）	all
+sideman 53b9e1e3-ee9f-4c73-9cc8-6781ee976cf6	James Mtume（HOME 候補・参加作を全部）	all
+sideman ecf3392e-bd72-46a8-ac59-2bf7b774c7a7	Muhal Richard Abrams（HOME 候補・参加作を全部）	all
+sideman e58cdacf-c655-4848-a570-7d3f3fb11935	Oliver Lake（HOME 候補・参加作を全部）	all
+sideman c6a841d8-78d4-4b76-afa0-b848afaf5edb	Olu Dara（HOME 候補・参加作を全部）	all
+sideman 67e01698-0843-4b46-adce-79b3328e8828	Onaje Allan Gumbs（HOME 候補・参加作を全部）	all
+sideman e73a9a6f-4636-4fbf-887d-622741725a24	Jimmy Owens（HOME 候補・参加作を全部）	all
+sideman 58060aaa-a27b-46d4-9b30-21d45decf674	Palle Danielsson（HOME 候補・参加作を全部）	all
+sideman 99b40f0b-6de9-448a-a5fd-e7f91229667f	Pat Patrick（HOME 候補・参加作を全部）	all
+sideman 5ff0b393-1706-47ce-8bda-a0fd3fe9b98a	Paul Bley（HOME 候補・参加作を全部）	all
+sideman 9d303ae9-118a-4580-affa-c029b7191f79	Phillip Wilson（HOME 候補・参加作を全部）	all
+sideman 6f1b3d92-a84b-40df-a111-6c0b189ca478	Rashied Ali（HOME 候補・参加作を全部）	all
+sideman abadce46-2c7c-4cc9-ab38-a4ca92d66df0	Reggie Johnson（HOME 候補・参加作を全部）	all
+sideman 04d04b04-7078-49c1-a082-ab0a4c2dd055	René McLean（HOME 候補・参加作を全部）	all
+sideman 66aec3dd-f36a-4c69-bde4-b2b6a4d99068	Richard Landrum（HOME 候補・参加作を全部）	all
+sideman 49ec7c05-548a-40fc-92a5-af400b8c286f	Richie Beirach（HOME 候補・参加作を全部）	all
+sideman 245a481f-228d-4a5f-939c-b839144f4f7f	Ronnie Boykins（HOME 候補・参加作を全部）	all
+sideman 95493156-7000-41b6-bc34-c2d5d5613c56	Ronnie Mathews（HOME 候補・参加作を全部）	all
+sideman 56f33083-6014-4f4e-9c43-b9652cde55be	Roscoe Mitchell（HOME 候補・参加作を全部）	all
+sideman 52f469ef-3992-4b0f-9560-c9982d98c146	Roswell Rudd（HOME 候補・参加作を全部）	all
+sideman 97f3db05-cd60-4d2d-8eba-2de5cca140dd	Sam Brown（HOME 候補・参加作を全部）	all
+sideman f86342be-eef7-445b-90c9-250bdf3f0b3b	Sam Rivers（HOME 候補・参加作を全部）	all
+sideman ea543f6c-b528-4a19-adc6-274d7f770347	Sonny Fortune（HOME 候補・参加作を全部）	all
+sideman ca4386ee-fa33-48f6-9aec-36c0f76157af	Stafford James（HOME 候補・参加作を全部）	all
+sideman 5fabfd61-6e01-4fbc-ab5a-7a206957c598	Sonny Brown（HOME 候補・参加作を全部）	all
+sideman d7dfd39c-c5fd-4c16-b7ec-6b59db246899	James Spaulding（HOME 候補・参加作を全部）	all
+sideman ca9766a0-1c30-43e6-a213-bac1334efc4a	Steve Lacy（HOME 候補・参加作を全部）	all
+sideman a478c780-f183-4de5-b654-2051d20f20f6	Steve McCall（HOME 候補・参加作を全部）	all
+sideman 1751f9e8-e0b5-4d3c-99b6-d93e0e1f4895	Steve Turre（HOME 候補・参加作を全部）	all
+sideman f71b0eb9-bc34-4b14-b047-4b8810d4f541	Stu Martin（HOME 候補・参加作を全部）	all
+sideman c27cac8e-4c4a-48c0-a4ba-41399b9c176d	Sun Ra（HOME 候補・参加作を全部）	all
+sideman 3870c548-7743-4a14-b9c5-4327e964e729	Sunny Murray（HOME 候補・参加作を全部）	all
+sideman f80dfb12-9c9d-4227-8f56-4915baa0ff20	Takeo Moriyama（HOME 候補・参加作を全部）	all
+sideman 815dd9f8-eebe-47e4-b733-a95c2dc9fec7	Ted Daniel（HOME 候補・参加作を全部）	all
+sideman f242ab91-985f-44c8-a996-59c853a902ab	Ted Dunbar（HOME 候補・参加作を全部）	all
+sideman 6a5e6105-b1c4-4c5c-97ae-5ee4b7f746b4	Terje Rypdal（HOME 候補・参加作を全部）	all
+sideman 23f68d2b-edef-4e97-9250-8cee9ceb992c	Charles Tolliver（HOME 候補・参加作を全部）	all
+sideman 38cd41d5-b6a4-4def-877a-01517c804eb3	Tony Waters（HOME 候補・参加作を全部）	all
+sideman 5a41ae0c-66b5-41b6-a53f-7fb98030b849	Freddie Waits（HOME 候補・参加作を全部）	all
+sideman be4aa259-267e-4274-b398-9e42f1541966	Walter Booker（HOME 候補・参加作を全部）	all
+sideman 534bbfeb-96b7-4e6b-ae0a-ca10cda688ce	Warren Smith（HOME 候補・参加作を全部）	all
+sideman c6f9002d-d061-4dee-9a35-a3a72a77ae22	Wilber Morris（HOME 候補・参加作を全部）	all
+sideman 884c61a3-01f5-467f-a859-ad8417b79909	William Parker（HOME 候補・参加作を全部）	all
+sideman 3c27fd75-2bed-46b1-96d0-54bbec36ae6c	Yoshio Suzuki（HOME 候補・参加作を全部）	all
+sideman 55a95705-8d03-4478-b57c-de976206f3cf	Yosuke Yamashita（HOME 候補・参加作を全部）	all
+sideman 80c75300-9cf2-4daf-bb23-5fe15964e671	John Abercrombie（HOME 候補・参加作を全部）	all
+sideman d24fc285-7b2f-47da-8ac5-4070b08570b1	Alice Coltrane（HOME 候補・参加作を全部）	all
+sideman dd2abaa1-0b73-4ded-82ed-c80cce8d6378	Airto Moreira（HOME 候補・参加作を全部）	all
+sideman ede80a9f-f114-4041-b0d9-2584a0b30ec9	Andrew Hill（HOME 候補・参加作を全部）	all
+sideman 5ceff60b-8183-49bf-a855-328d3c172106	Archie Shepp（HOME 候補・参加作を全部）	all
+sideman 6b2e6e7c-4289-447c-a3dc-120e386da267	Kenny Barron（HOME 候補・参加作を全部）	all
+sideman d2cdb3df-783b-472e-91ab-70630fc6a4ad	Gary Bartz（HOME 候補・参加作を全部）	all
+sideman cd98d00f-324f-4ca8-a7e0-05fe47e88aac	Billy Hart（HOME 候補・参加作を全部）	all
+sideman a61d8b20-9df6-4f05-81c2-10c607803ac5	Buster Williams（HOME 候補・参加作を全部）	all
+sideman cf362673-150d-4a99-8e7b-22a5fbaaf713	Cecil McBee（HOME 候補・参加作を全部）	all
+sideman 115474d3-9d44-4c96-b5d0-00891187c6e8	Cedar Walton（HOME 候補・参加作を全部）	all
+sideman b9b579ad-e499-4e3e-9d09-06bc8e504135	Charles Lloyd（HOME 候補・参加作を全部）	all
+sideman f3b8e107-abe8-4743-b6a3-4a4ee995e71f	Charles Mingus（HOME 候補・参加作を全部）	all
+sideman 1f0cdc02-c8d5-4228-8227-37ec0c289b48	Charlie Haden（HOME 候補・参加作を全部）	all
+sideman 255497f8-26fb-4044-b97e-d4787d5974f6	Billy Cobham（HOME 候補・参加作を全部）	all
+sideman b625448e-bf4a-41c3-a421-72ad46cdb831	John Coltrane（HOME 候補・参加作を全部）	all
+sideman 8446fcca-109e-4c6d-a2ff-5a269b32b4c2	Chick Corea（HOME 候補・参加作を全部）	all
+sideman f2d13d28-6f74-4dd5-b596-8bd0b6f67615	Jack DeJohnette（HOME 候補・参加作を全部）	all
+sideman 85e008fe-58cc-4b40-8654-d4c9069e13c3	Dewey Redman（HOME 候補・参加作を全部）	all
+sideman adf3879a-e091-4f73-8792-861a7a3e3abe	Don Cherry（HOME 候補・参加作を全部）	all
+sideman 69f95e5c-4b34-4c8b-b8fe-c59f9296195a	Donald Byrd（HOME 候補・参加作を全部）	all
+sideman 3203d20c-9e96-4e8b-a51e-c2c10eb1981c	Eddie Gomez（HOME 候補・参加作を全部）	all
+sideman d5ac66e4-ea5d-4ebb-9e0d-bed4063208e7	Elvin Jones（HOME 候補・参加作を全部）	all
+sideman badda5cf-f2c5-4dc2-b3d3-07467bdf0f71	Eric Dolphy（HOME 候補・参加作を全部）	all
+sideman c84deb79-f49d-4f78-adcf-25424030d712	Joe Farrell（HOME 候補・参加作を全部）	all
+sideman 5af83c93-103f-433b-b759-ea3dca37315e	Jimmy Garrison（HOME 候補・参加作を全部）	all
+sideman 0cd9e25c-1cb1-45e3-aba2-644705f6e4f4	Gary Peacock（HOME 候補・参加作を全部）	all
+sideman 601df74c-e91f-4461-8846-92d9a12f7b29	George Coleman（HOME 候補・参加作を全部）	all
+sideman 83b1d510-c4ae-485b-91bf-c69b63044dd6	Gil Evans（HOME 候補・参加作を全部）	all
+sideman 1a88b270-d763-48d5-a62c-2bb9cabb140c	Grant Green（HOME 候補・参加作を全部）	all
+sideman 27613b78-1b9d-4ec3-9db5-fa0743465fdd	Herbie Hancock（HOME 候補・参加作を全部）	all
+sideman 53019232-166e-4788-8b13-23e60ffced44	Billy Higgins（HOME 候補・参加作を全部）	all
+sideman 7ea233ad-c340-4f62-8678-dbad528aa58e	Dave Holland（HOME 候補・参加作を全部）	all
+sideman 59ae7a1a-f454-435b-8a5a-e327e692bb5a	Freddie Hubbard（HOME 候補・参加作を全部）	all
+sideman 82208529-b45a-4b3e-92dd-02f6b14c6f18	Hubert Laws（HOME 候補・参加作を全部）	all
+sideman edbe5d7f-9511-4dfe-847a-8fe19080caaf	Bobby Hutcherson（HOME 候補・参加作を全部）	all
+sideman 318c02c2-d766-4843-9035-e186531fc98c	Idris Muhammad（HOME 候補・参加作を全部）	all
+sideman 46a6fac0-2e14-4214-b08e-3bdb1cffa5aa	Jaco Pastorius（HOME 候補・参加作を全部）	all
+sideman 061c4920-3ea6-4835-98f6-02f3b82f5e3a	Keith Jarrett（HOME 候補・参加作を全部）	all
+sideman 74061fae-e2c8-4fea-92b9-b03012cc81ef	Joe Chambers（HOME 候補・参加作を全部）	all
+sideman bcab8301-c7e5-4689-a4ad-9ee947b4ce37	Joe Henderson（HOME 候補・参加作を全部）	all
+sideman 5a8f286f-cb7c-4e31-b021-935173f160ed	Larry Coryell（HOME 候補・参加作を全部）	all
+sideman 296a6a56-033f-42cb-a170-188b532f6c14	Lenny White（HOME 候補・参加作を全部）	all
+sideman 81971abd-8a02-4d66-a499-8487ba7f20d8	Larry Young（HOME 候補・参加作を全部）	all
+sideman 3f658e7f-4f44-4493-942c-ede5033bc6f7	Mal Waldron（HOME 候補・参加作を全部）	all
+sideman c0050289-6969-437d-be83-0fcb608ead5c	Bennie Maupin（HOME 候補・参加作を全部）	all
+sideman fcbc2086-5863-4659-b03d-44be704697d2	John McLaughlin（HOME 候補・参加作を全部）	all
+sideman 5b6993ef-14af-4374-aa91-d42622b133d1	Jackie McLean（HOME 候補・参加作を全部）	all
+sideman 561d854a-6a28-4aa7-8c99-323e6ce46c2a	Miles Davis（HOME 候補・参加作を全部）	all
+sideman 8e8c7417-c905-46b1-b42a-5260b4274ed4	Thelonious Monk（HOME 候補・参加作を全部）	all
+sideman a1235272-3650-4ed7-9317-5a55a08701ec	Lee Morgan（HOME 候補・参加作を全部）	all
+sideman 169c0d1b-fcb8-4a43-9097-829aa7b39205	Ornette Coleman（HOME 候補・参加作を全部）	all
+sideman 9be59e25-f609-46b2-90cb-2db39b1a1910	Paul Motian（HOME 候補・参加作を全部）	all
+sideman b3a0912a-a62a-4388-9368-7cb21ed5caf9	Pharoah Sanders（HOME 候補・参加作を全部）	all
+sideman 4a1f7fe0-e509-4c4a-9fa1-9cf6c3ca891c	Rahsaan Roland Kirk（HOME 候補・参加作を全部）	all
+sideman 57db3f59-9c58-4f68-a00e-e044666c4828	Ron Carter（HOME 候補・参加作を全部）	all
+sideman 7519be1f-21e0-4f74-88ef-7eb070b696f6	Richard Davis（HOME 候補・参加作を全部）	all
+sideman 0b6aea55-d855-4a33-ae08-b0280dd28684	Max Roach（HOME 候補・参加作を全部）	all
+sideman 3b47247e-5b57-49b6-a0ed-bad80243802a	Sonny Rollins（HOME 候補・参加作を全部）	all
+sideman 2c090b57-5e9d-49c5-9b71-6f0a331cc1ca	Roy Haynes（HOME 候補・参加作を全部）	all
+sideman 5ab6ca23-9e17-43f2-ad92-869d28bdbf11	Stanley Clarke（HOME 候補・参加作を全部）	all
+sideman 2379937f-6e0d-46a2-b8ff-633fafd72002	Wayne Shorter（HOME 候補・参加作を全部）	all
+sideman b6a30b58-6b00-47c4-a031-c62a6981461f	Tony Williams（HOME 候補・参加作を全部）	all
+sideman 22fe7b6f-af38-458e-87bd-8971e7a2912e	McCoy Tyner（HOME 候補・参加作を全部）	all
+sideman ca0e5f9d-838a-4685-9b82-e30e35ff4bf1	Reggie Workman（HOME 候補・参加作を全部）	all
+sideman 5cdab4ea-500b-4bcf-a5fc-92e8eb2b6ad6	Woody Shaw（HOME 候補・参加作を全部）	all
+sideman 2968722f-03d8-4e2f-88bc-f9975f147503	Yusef Lateef（HOME 候補・参加作を全部）	all
+sideman dfe8c9e1-10c0-49ab-a07a-5b4c60179611	Joe Zawinul（HOME 候補・参加作を全部）	all
