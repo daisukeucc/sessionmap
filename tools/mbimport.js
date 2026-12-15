@@ -22,6 +22,9 @@ const ROOT = path.join(__dirname, '..');
 const MB = path.join(ROOT, 'mb');
 const CACHE = path.join(MB, 'cache');
 const ALBUMS = path.join(MB, 'albums.json');
+// ジャズではないので取り込まない作品（mb/notjazz.json の albums。ダンプからの取り込みでクラシックが混ざったときに足した）
+const NOTJAZZ = path.join(MB, 'notjazz.json');
+const notJazz = () => new Set((readJson(NOTJAZZ, {}).albums) || []);
 const IDS = path.join(MB, 'ids.json');
 const OUT = path.join(ROOT, 'data.mb.js');
 const UA = `SessionMap/0.1 ( ${process.env.MB_CONTACT || 'local build'} )`;
@@ -115,7 +118,7 @@ async function pickRelease(rgid) {
 }
 
 async function addAlbum(rgid, albums) {
-  if (albums.includes(rgid)) return false;
+  if (albums.includes(rgid) || notJazz().has(rgid)) return false;
   const r = await pickRelease(rgid);
   if (!r) { console.log(`  （公式盤が無いので飛ばしました: ${rgid}）`); return false; }
   // 演奏者の記載が無い作品も記録はする（保留）。公開するのは、毎月の Discogs の読み込みで共演者が見つかってから（build() を参照）
@@ -246,7 +249,9 @@ async function build() {
   for (const f of ['data.js', 'tracks.js']) delete require.cache[require.resolve(path.join(ROOT, f))];
   require(path.join(ROOT, 'data.js')); require(path.join(ROOT, 'tracks.js'));
   const D = window.DB;
-  const albums = readJson(ALBUMS, []);
+  const nj = notJazz();
+  const all = readJson(ALBUMS, []), albums = all.filter(id => !nj.has(id));
+  if (albums.length < all.length) writeJson(ALBUMS, albums); // mb/notjazz.json に足した作品を一覧からも消す
   const ids = readJson(IDS, {artists: {}, groups: {}, albums: {}});
   const SAME = readJson(path.join(MB, 'same.json'), {});
   // Discogs の毎月のダンプから集めた共演者（tools/discogs.js が mb/discogs.json の albums[作品 ID].p に書く）。
@@ -476,7 +481,7 @@ function candidates(min, maxlead) {
 }
 
 // tools/mbdump.js（ダンプからの取り込み）と同じ判定・置き場所を使うため
-module.exports = {roleOf, cacheFile, REL_INC, SKIP_TYPES, MB, CACHE, ALBUMS, IDS};
+module.exports = {roleOf, cacheFile, REL_INC, SKIP_TYPES, MB, CACHE, ALBUMS, IDS, NOTJAZZ};
 
 // ---- 入口 ----
 if (require.main === module) (async () => {

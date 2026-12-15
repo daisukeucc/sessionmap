@@ -20,7 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
-const {roleOf, cacheFile, REL_INC, SKIP_TYPES, MB, ALBUMS, IDS} = require('./mbimport.js');
+const {roleOf, cacheFile, REL_INC, SKIP_TYPES, MB, ALBUMS, IDS, NOTJAZZ} = require('./mbimport.js');
 
 const WORK = path.join(MB, 'dump-work.json');
 const opt = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -39,6 +39,16 @@ const jazzShare = g => {
   const all = vs.reduce((n, x) => n + (x.count || 1), 0);
   return all ? vs.filter(x => JAZZ.test(x.name) && !/rock|pop/i.test(x.name)).reduce((n, x) => n + (x.count || 1), 0) / all : null;
 };
+// クラシック・映画音楽の票が、ジャズの票以上ある作品は取らない（chamber jazz・orchestral jazz などはジャズに数える）
+const CLASSICAL = /classical|baroque|romantic|opera|symphon|orchestral|chamber music|choral|concerto|sonata|lieder|art song|renaissance|medieval|minimalis|serialis|impressionis|requiem|cantata|oratorio|early music|string quartet|film score|soundtrack/i;
+const isClassical = g => {
+  const vs = (g.genres || []).length ? g.genres : (g.tags || []);
+  const sum = f => vs.filter(f).reduce((n, x) => n + (x.count || 1), 0);
+  const cl = sum(x => CLASSICAL.test(x.name) && !/jazz/i.test(x.name)), jz = sum(x => JAZZ.test(x.name) && !/rock|pop/i.test(x.name));
+  return cl > 0 && cl >= jz && !/jazz|swing/i.test(g.title || '');
+};
+// ジャンルの票が無い作品で、題名がクラシックの曲名らしいもの（名義の人がサイトにいても取らない）
+const CLASSICAL_TITLE = /symphon|sinfoni|concert[oi]|konzert|sonat[ae]|\bop(us|\.)\s*\d|\bBWV\b|\bK\.?V?\s?\d{2,3}\b|cantat|kantate|oratori|requiem|\bmass in\b|\bmesse\b|\bmotet|partit|well-tempered|wohltemperiert|string quartet|streichquartett|organ (works|music)|orgelwerk/i;
 const perfRels = r => [...(r.relations || []), ...(r.media || []).flatMap(m => (m.tracks || []).flatMap(t => t.recording.relations || []))].filter(x => roleOf(x).length);
 // tools/vinyl.js と同じ形: [発売日, 国, レーベル, 品番, 注記, 盤の MBID, バーコード]
 const isVinyl = r => (r.media || []).some(m => /vinyl/i.test(m.format || ''));
@@ -50,13 +60,15 @@ const vinylRow = r => {
 
 async function releases() {
   const from = +opt('from', 1950), to = +opt('to', 1989), max = +opt('max', 5000);
-  const albums = readJson(ALBUMS, []), have = new Set(albums);
+  const albums = readJson(ALBUMS, []), nj = readJson(NOTJAZZ, {}), have = new Set([...albums, ...(nj.albums || [])]);
   const ids = readJson(IDS, {artists: {}, groups: {}});
   // このサイトでリーダー作を持つ人・グループの MBID
   global.window = globalThis;
   for (const f of ['data.js', 'tracks.js', 'data.mb.js']) if (fs.existsSync(path.join(MB, '..', f))) require(path.join(MB, '..', f));
   const leadIds = new Set(window.DB.records.flatMap(r => r[4].split(',')));
-  const known = new Set(Object.entries({...ids.artists, ...ids.groups}).filter(([, id]) => leadIds.has(id)).map(([m]) => m));
+  // ただし mb/notjazz.json の artists（クラシックの作曲家など。ジャズの編曲盤でリーダーに数えられている）は除く
+  const notJazzArtists = new Set(nj.artists || []);
+  const known = new Set(Object.entries({...ids.artists, ...ids.groups}).filter(([m, id]) => leadIds.has(id) && !notJazzArtists.has(m)).map(([m]) => m));
   const rgs = new Map(); // rgid -> {fd, known, best: {date, id, file, people}, cover, vinyl}
   let n = 0, parsed = 0;
   const t0 = Date.now();
@@ -75,7 +87,7 @@ async function releases() {
     if (!y || y < from || y > to) return;
     const leaders = (r['artist-credit'] || []).map(c => c.artist && c.artist.id).filter(Boolean);
     const kn = leaders.some(id => known.has(id)), share = jazzShare(g);
-    if (!(share === null ? kn : share >= (kn ? 0.3 : 0.5))) return;
+    if (!(share === null ? kn && !CLASSICAL_TITLE.test(g.title || '') : share >= (kn ? 0.3 : 0.5)) || isClassical(g)) return;
     const e = rgs.get(g.id) || {fd, known: kn, best: null, cover: false, vinyl: []};
     rgs.set(g.id, e);
     e.known ||= kn;
