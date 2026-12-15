@@ -136,7 +136,7 @@ async function resolveArtist(q) {
   return a.id;
 }
 
-async function addArtist(mbid, max, albums) {
+async function addArtist(mbid, max, albums, jazzOnly = false) {
   const rgs = [];
   for (let off = 0; ; off += 100) {
     const d = await ws('release-group', `artist=${mbid}&type=album&limit=100&offset=${off}`);
@@ -148,6 +148,7 @@ async function addArtist(mbid, max, albums) {
   let n = 0;
   for (const g of picks) {
     if (n >= max) break;
+    if (jazzOnly && (albums.includes(g.id) || !(await isJazz(g.id)))) continue;
     if (await addAlbum(g.id, albums)) n++;
   }
   return n;
@@ -174,9 +175,11 @@ async function labelAlbums(mbid, years = '') {
   }
   return [...rgs].sort((a, b) => a[1].localeCompare(b[1])).map(x => x[0]);
 }
-// ジャズ以外も多いレーベル（ブルースやフォークなど）用: 作品か、その名義の人に「jazz」を含むジャンル・タグが付いているものだけ取る
+// ジャズ以外も多いレーベル（ブルースやフォークなど）・参加作・自動で選んだ人用: 作品か、その名義の人にジャズ系の
+// ジャンル・タグ（jazz・bop・swing・big band など。jazz rock・jazz pop などは数えない）が付いているものだけ取る
 const jazzArtist = new Map();
-const hasJazz = x => [...(x.genres || []), ...(x.tags || [])].some(g => /jazz/i.test(g.name));
+const JAZZ_TAG = /jazz|bop|swing|big band|dixieland|third stream|fusion/i;
+const hasJazz = x => [...(x.genres || []), ...(x.tags || [])].some(g => JAZZ_TAG.test(g.name) && !/rock|pop/i.test(g.name));
 async function isJazz(rgid) {
   const g = await ws(`release-group/${rgid}`, 'inc=genres+tags+artist-credits');
   if (hasJazz(g)) return true;
@@ -212,6 +215,8 @@ async function addSideman(mbid, max, albums) {
   const tryRg = async rg => {
     if (!albumGroup(rg) || rgSeen.has(rg.id)) return;
     rgSeen.add(rg.id);
+    // ジャズの演奏家が参加したポップス・アニメ音楽などは取らない
+    if (!(await isJazz(rg.id))) return;
     if (await addAlbum(rg.id, albums)) n++;
   };
   for (const id of relIds) {
@@ -556,7 +561,8 @@ if (require.main === module) (async () => {
           const id = await resolveArtist(t.q);
           // 3 列目に all か数を書くと、その数まで（all は全部）。1 回の上限を超える分は次回に続ける
           const lim = t.years === 'all' ? Infinity : (+t.years || opt('max', 10)), cap = Math.min(lim, budget - added);
-          const n = t.kind === 'sideman' ? await addSideman(id, cap, albums) : await addArtist(id, cap, albums);
+          // 自動で選んだ人（キューに無い人）は、ジャズの作品だけ取る
+          const n = t.kind === 'sideman' ? await addSideman(id, cap, albums) : await addArtist(id, cap, albums, !!t.auto);
           save(); console.log(`${n} 作を追加`);
           added += n;
           if (lim > cap && n >= cap) continue; // 残りは次回
