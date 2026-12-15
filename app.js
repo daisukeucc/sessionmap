@@ -72,8 +72,11 @@ const amzHost = (() => {
 })();
 // Amazon アソシエイトの表示（フッター）: 日本語設定なら日本語に
 if (JP) document.querySelectorAll('footer .amz').forEach(p => { p.textContent = 'Amazonのアソシエイトとして、SessionMapは適格販売により収入を得ています。'; });
-// その国のアソシエイトにはまだ参加していないので、Amazon.com のストア ID（tag）は外す（OneLink を入れたら見直す）
-if (!JP && amzHost) document.querySelectorAll('a[href^="https://www.amazon.com/"]').forEach(a => { a.href = a.href.replace('https://www.amazon.com/', `https://www.amazon.${amzHost}/`).replace(/&tag=[^&]*/, ''); a.textContent = a.textContent.replace(/^Amazon$/, `Amazon.${amzHost}`); });
+// Global Earning の対象の国（カナダ・英国・ドイツ・フランス・イタリア・スペイン・オランダ・ポーランド・スウェーデン）の Amazon に
+// 合う人は書き換えない: ストア ID 付きの Amazon.com のリンクのままにすれば、Amazon が現地の Amazon の同じ商品に案内し、報酬も付く。
+// それ以外の国（オーストラリア・インドなど）は、報酬は付かないので、ストア ID を外して現地の Amazon へ
+const AMZ_GLOBAL = new Set(['ca', 'co.uk', 'de', 'fr', 'it', 'es', 'nl', 'pl', 'se']);
+if (!JP && amzHost && !AMZ_GLOBAL.has(amzHost)) document.querySelectorAll('a[href^="https://www.amazon.com/"]').forEach(a => { a.href = a.href.replace('https://www.amazon.com/', `https://www.amazon.${amzHost}/`).replace(/&tag=[^&]*/, ''); a.textContent = a.textContent.replace(/^Amazon$/, `Amazon.${amzHost}`); });
 
 // ---- Wikipedia: ブラウザの言語設定に合う版の記事へ差し替える（その言語の記事が無ければ英語版のまま）----
 const WLANGS = (() => {
