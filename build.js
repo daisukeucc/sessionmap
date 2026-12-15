@@ -219,13 +219,15 @@ const tName = id => {
   return `${m.name} (${tag(id)})`;
 };
 const leaderNames = r => r.lead.map(nameOf).join(' & ');
+// Amazon アソシエイトのストア ID（Amazon.com と Amazon.co.jp。ほかの国の Amazon に書き換えるときは app.js が外す）
+const AMZ_TAG = {com: 'yamanekosite-20', jp: 'yamanekosite-22'};
 // 販売サイトへのリンク（各サイトの検索結果を開く。Apple Music はジャケット検索で見つかれば作品ページに差し替える）
 // region: intl = 海外向け、jp = ブラウザが日本語設定のとき、all = 共通
 const SHOPS = [
   ['apple', 'Apple Music', 'intl', q => `https://music.apple.com/us/search?term=${q}`],
-  ['amazon', 'Amazon', 'intl', q => `https://www.amazon.com/s?k=${q}&i=popular`],
+  ['amazon', 'Amazon', 'intl', q => `https://www.amazon.com/s?k=${q}&i=popular&tag=${AMZ_TAG.com}`],
   ['apple', 'Apple Music', 'jp', q => `https://music.apple.com/jp/search?term=${q}`],
-  ['amazon', 'Amazon.co.jp', 'jp', q => `https://www.amazon.co.jp/s?k=${q}&i=popular`],
+  ['amazon', 'Amazon.co.jp', 'jp', q => `https://www.amazon.co.jp/s?k=${q}&i=popular&tag=${AMZ_TAG.jp}`],
   ['tower', 'Tower Records', 'jp', q => `https://tower.jp/search/item/${q}`],
   ['hmv', 'HMV', 'jp', q => `https://www.hmv.co.jp/search/keyword_${q}/sort_datedesc/target_ALL/type_sr/`],
   ['diskunion', 'disk union', 'jp', q => `https://diskunion.net/search/product?base_search%5Bkeyword_search%5D=${q}`],
@@ -500,7 +502,7 @@ const vinylList = r => {
     const y = +date.slice(0, 4);
     const dq = encodeURIComponent(cat ? `${label} ${cat}` : `${leaderNames(r)} ${r.title}`), bq = encodeURIComponent(`${leaderNames(r)} ${r.title}`);
     const dhref = rid ? url : `https://www.discogs.com/search/?q=${dq}&type=release&format_exact=Vinyl`;
-    const links = `<span class="vlinks">${y >= now - 5 && !PARTWORK.test(note) ? `<a class="vbuy" data-region="intl" href="https://www.amazon.com/s?k=${bq}&i=popular" target="_blank" rel="noopener nofollow">${esc(L('vinylBuy'))}</a><a class="vbuy" data-region="jp" href="https://www.amazon.co.jp/s?k=${bq}&i=popular" target="_blank" rel="noopener nofollow" hidden>${esc(L('vinylBuy'))}</a>` : ''}<a href="${esc(dhref)}" target="_blank" rel="noopener${rid ? '' : ' nofollow'}">${esc(L('vinylDiscogs'))}</a></span>`;
+    const links = `<span class="vlinks">${y >= now - 5 && !PARTWORK.test(note) ? `<a class="vbuy" data-region="intl" href="https://www.amazon.com/s?k=${bq}&i=popular&tag=${AMZ_TAG.com}" target="_blank" rel="noopener nofollow">${esc(L('vinylBuy'))}</a><a class="vbuy" data-region="jp" href="https://www.amazon.co.jp/s?k=${bq}&i=popular&tag=${AMZ_TAG.jp}" target="_blank" rel="noopener nofollow" hidden>${esc(L('vinylBuy'))}</a>` : ''}<a href="${esc(dhref)}" target="_blank" rel="noopener${rid ? '' : ' nofollow'}">${esc(L('vinylDiscogs'))}</a></span>`;
     const tag = i === 0 && y && r.year && y <= r.year + 1 ? `<span class="vtag">${esc(L('vinylOrig'))}</span>` : y >= now - 5 ? `<span class="vtag new">${esc(L('vinylNew'))}</span>` : '';
     return `<li><a class="vy" href="${esc(url)}" target="_blank" rel="noopener${rid ? '' : ' nofollow'}">${esc(date ? date.slice(0, 4) : '—')}</a><span class="vl"><b>${esc(label || '—')}</b>${cat ? ` <small>${esc(cat)}</small>` : ''}${tag}${note ? `<em>${esc(note)}</em>` : ''}</span><span class="vc"><span${cc ? ` title="${esc(cName(cc))}"` : ''}>${esc(cc)}</span>${links}</span></li>`;
   });
@@ -685,7 +687,7 @@ ${json}
   </div>
 </header>
 <main>${body}</main>
-<footer class="band sec"><div class="in"><p>${esc(L('footer'))}</p><p class="rights">${esc(L('rights'))}</p><p class="contact"><b>${esc(L('contact'))}:</b> ${mailHtml} — ${esc(L('contactFor'))}</p></div></footer>
+<footer class="band sec"><div class="in"><p>${esc(L('footer'))}</p><p class="rights">${esc(L('rights'))}</p><p class="rights amz">As an Amazon Associate, SessionMap earns from qualifying purchases.</p><p class="contact"><b>${esc(L('contact'))}:</b> ${mailHtml} — ${esc(L('contactFor'))}</p></div></footer>
 <script src="${asset('covers.js')}"></script>
 <script src="${asset('covers-meta.js')}"></script>
 ${net ? `<script src="${asset('net.js')}"></script>

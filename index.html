@@ -367,13 +367,15 @@ const pickHome = pool => {
 const HOME = POOL.length ? pickHome(POOL) : ROOT;
 const nameOf = id => (M[id] || G[id] || {name: id}).name;
 const leaderNames = r => r.lead.map(nameOf).join(' & ');
+// Amazon アソシエイトのストア ID（Amazon.com と Amazon.co.jp。ほかの国の Amazon に書き換えるときは app.js が外す）
+const AMZ_TAG = {com: 'yamanekosite-20', jp: 'yamanekosite-22'};
 // 販売サイトへのリンク（各サイトの検索結果を開く。Apple Music はジャケット検索で見つかれば作品ページに差し替える）
 // region: intl = 海外向け、jp = ブラウザが日本語設定のとき、all = 共通
 const SHOPS = [
   ['apple', 'Apple Music', 'intl', q => `https://music.apple.com/us/search?term=${q}`],
-  ['amazon', 'Amazon', 'intl', q => `https://www.amazon.com/s?k=${q}&i=popular`],
+  ['amazon', 'Amazon', 'intl', q => `https://www.amazon.com/s?k=${q}&i=popular&tag=${AMZ_TAG.com}`],
   ['apple', 'Apple Music', 'jp', q => `https://music.apple.com/jp/search?term=${q}`],
-  ['amazon', 'Amazon.co.jp', 'jp', q => `https://www.amazon.co.jp/s?k=${q}&i=popular`],
+  ['amazon', 'Amazon.co.jp', 'jp', q => `https://www.amazon.co.jp/s?k=${q}&i=popular&tag=${AMZ_TAG.jp}`],
   ['tower', 'Tower Records', 'jp', q => `https://tower.jp/search/item/${q}`],
   ['hmv', 'HMV', 'jp', q => `https://www.hmv.co.jp/search/keyword_${q}/sort_datedesc/target_ALL/type_sr/`],
   ['diskunion', 'disk union', 'jp', q => `https://diskunion.net/search/product?base_search%5Bkeyword_search%5D=${q}`],
@@ -831,7 +833,12 @@ const applyLang = () => {
   q.setAttribute('aria-label', L('searchLabel'));
   document.getElementById('nav-index').textContent = L('index');
   document.getElementById('trail').setAttribute('aria-label', L('trail'));
-  document.getElementById('foot').textContent = L('footer');
+  // Amazon アソシエイトの表示（日本語設定なら日本語）
+  const foot = document.getElementById('foot'), amz = document.createElement('p');
+  amz.className = 'rights amz';
+  amz.textContent = JP ? 'Amazonのアソシエイトとして、SessionMapは適格販売により収入を得ています。' : 'As an Amazon Associate, SessionMap earns from qualifying purchases.';
+  foot.textContent = L('footer');
+  foot.append(amz);
   if (st) status(st[0], st[1]);
   if (!res.hidden) showHits();
 };

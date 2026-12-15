@@ -70,7 +70,10 @@ const amzHost = (() => {
   const [l, r] = (navigator.languages || [navigator.language || ''])[0].split('-');
   return AMZ_C[(r || '').toUpperCase()] || (r ? '' : AMZ_L[(l || '').toLowerCase()]) || '';
 })();
-if (!JP && amzHost) document.querySelectorAll('a[href^="https://www.amazon.com/"]').forEach(a => { a.href = a.href.replace('https://www.amazon.com/', `https://www.amazon.${amzHost}/`); a.textContent = a.textContent.replace(/^Amazon$/, `Amazon.${amzHost}`); });
+// Amazon アソシエイトの表示（フッター）: 日本語設定なら日本語に
+if (JP) document.querySelectorAll('footer .amz').forEach(p => { p.textContent = 'Amazonのアソシエイトとして、SessionMapは適格販売により収入を得ています。'; });
+// その国のアソシエイトにはまだ参加していないので、Amazon.com のストア ID（tag）は外す（OneLink を入れたら見直す）
+if (!JP && amzHost) document.querySelectorAll('a[href^="https://www.amazon.com/"]').forEach(a => { a.href = a.href.replace('https://www.amazon.com/', `https://www.amazon.${amzHost}/`).replace(/&tag=[^&]*/, ''); a.textContent = a.textContent.replace(/^Amazon$/, `Amazon.${amzHost}`); });
 
 // ---- Wikipedia: ブラウザの言語設定に合う版の記事へ差し替える（その言語の記事が無ければ英語版のまま）----
 const WLANGS = (() => {
