@@ -5,27 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-fcbc2086-5863-4659-b03d-44be704697d2	John McLaughlin（HOME 候補・リーダー作を全部）	all
-5b6993ef-14af-4374-aa91-d42622b133d1	Jackie McLean（HOME 候補・リーダー作を全部）	all
-561d854a-6a28-4aa7-8c99-323e6ce46c2a	Miles Davis（HOME 候補・リーダー作を全部）	all
-8e8c7417-c905-46b1-b42a-5260b4274ed4	Thelonious Monk（HOME 候補・リーダー作を全部）	all
-a1235272-3650-4ed7-9317-5a55a08701ec	Lee Morgan（HOME 候補・リーダー作を全部）	all
-169c0d1b-fcb8-4a43-9097-829aa7b39205	Ornette Coleman（HOME 候補・リーダー作を全部）	all
-b3a0912a-a62a-4388-9368-7cb21ed5caf9	Pharoah Sanders（HOME 候補・リーダー作を全部）	all
-4a1f7fe0-e509-4c4a-9fa1-9cf6c3ca891c	Rahsaan Roland Kirk（HOME 候補・リーダー作を全部）	all
-2c090b57-5e9d-49c5-9b71-6f0a331cc1ca	Roy Haynes（HOME 候補・リーダー作を全部）	all
-2379937f-6e0d-46a2-b8ff-633fafd72002	Wayne Shorter（HOME 候補・リーダー作を全部）	all
-b6a30b58-6b00-47c4-a031-c62a6981461f	Tony Williams（HOME 候補・リーダー作を全部）	all
-22fe7b6f-af38-458e-87bd-8971e7a2912e	McCoy Tyner（HOME 候補・リーダー作を全部）	all
-5cdab4ea-500b-4bcf-a5fc-92e8eb2b6ad6	Woody Shaw（HOME 候補・リーダー作を全部）	all
-2968722f-03d8-4e2f-88bc-f9975f147503	Yusef Lateef（HOME 候補・リーダー作を全部）	all
-3b47247e-5b57-49b6-a0ed-bad80243802a	Sonny Rollins（HOME 候補・リーダー作を全部）	all
-f2d13d28-6f74-4dd5-b596-8bd0b6f67615	Jack DeJohnette（HOME 候補・リーダー作を全部）	all
-0b6aea55-d855-4a33-ae08-b0280dd28684	Max Roach（HOME 候補・リーダー作を全部）	all
-5ff0b393-1706-47ce-8bda-a0fd3fe9b98a	Paul Bley（HOME 候補・リーダー作を全部）	all
-f3b8e107-abe8-4743-b6a3-4a4ee995e71f	Charles Mingus（HOME 候補・リーダー作を全部）	all
-badda5cf-f2c5-4dc2-b3d3-07467bdf0f71	Eric Dolphy（HOME 候補・リーダー作を全部）	all
-57db3f59-9c58-4f68-a00e-e044666c4828	Ron Carter（HOME 候補・リーダー作を全部）	all
 bcab8301-c7e5-4689-a4ad-9ee947b4ce37	Joe Henderson（HOME 候補・リーダー作を全部）	all
 6b2e6e7c-4289-447c-a3dc-120e386da267	Kenny Barron（HOME 候補・リーダー作を全部）	all
 3f658e7f-4f44-4493-942c-ede5033bc6f7	Mal Waldron（HOME 候補・リーダー作を全部）	all
