@@ -259,6 +259,8 @@ const mailHtml = `<span class="mail" data-u="${MAIL[0]}" data-d="${MAIL[1]}">${M
 const coverImg = (r, big) => { const e = coverHit(r.id); return e ? `<img src="${esc(Covers.src(e, big))}" alt=""${big ? '' : ' loading="lazy"'} decoding="async" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="this.remove()">` : ''; };
 const coverCredit = r => { const e = COVERS[r.id]; if (!coverKnown(r.id)) return '';
   return e.k === 'none' ? esc(L('coverNone')) : `${esc(L('coverFrom'))}<a href="${esc(e.k === 'it' ? e.l : 'https://musicbrainz.org/release-group/' + e.id)}" target="_blank" rel="noopener">${e.k === 'it' ? 'Apple Music' : 'Cover Art Archive'}</a>`; };
+// リンクカード（og:image）に出すジャケット。サイト内の /cover/ は絶対 URL にする。見つかっていない作品はサイト共通の画像（og.png）のまま
+const ogCover = id => { const e = coverHit(id); if (!e) return null; const u = Covers.src(e, true); return u.startsWith('/') ? SITE + u : u; };
 const cover = (r, big) => { const h = hash(r.id); return `<span class="cov p${h % 7} v${(h >> 3) % 5}${big ? ' big' : ''}" data-r="${esc(r.id)}"><span class="ld">${esc(leaderNames(r))}</span><span class="t">${esc(r.title)}</span>${coverImg(r, big)}</span>`; };
 const pY = y => `year/${y}.html`, pL = l => `label/${urlSlug(l)}.html`, pC = c => `country/${slugify(cName(c))}.html`;
 // カードはジャケット（作品へのリンク）と、年・レーベルのリンクを分けて持つ（リンクの入れ子を避ける）
@@ -640,7 +642,7 @@ const ldSong = key => ({'@context': 'https://schema.org', '@type': 'MusicComposi
 
 // ---- ページ枠 ----
 const CSS_HREF = 'assets/style.css';
-const shell = ({p, title, desc, body, label, ld, home = false, lead, net = false, sec, secs}) => {
+const shell = ({p, title, desc, body, label, ld, home = false, lead, net = false, sec, secs, img}) => {
   // 年・レーベルなど一覧系のページは「Home > Index > 種類（Index の該当欄）> このページ」にする
   const secK = sec && `list.html#${sec[0]}`, secL = sec && L(sec[1]);
   const asset = f => rel(`assets/${f}`);
@@ -665,10 +667,11 @@ ${home ? homeGo() : ''}<meta name="viewport" content="width=device-width, initia
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(abs(p))}">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="${SITE}/og.png">
+${img ? `<meta property="og:image" content="${esc(img)}">
+<meta name="twitter:card" content="summary">` : `<meta property="og:image" content="${SITE}/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:card" content="summary_large_image">`}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${asset('style.css')}">
@@ -743,7 +746,7 @@ const ctx = {M, G};
   for (const id of Object.keys(R)) {
     cur = pR(id);
     const r = R[id];
-    page({p: pR(id), dis: r.label, title: L('tAlbum', r.title, leaderNames(r), r.year), desc: L('dAlbum', r.title, leaderNames(r), r.year, r.label, list3(r.people.map(x => M[x.id].name))), label: r.title, body: albumBody(id), ld: ldAlbum(id), lead: r.lead[0]});
+    page({p: pR(id), dis: r.label, title: L('tAlbum', r.title, leaderNames(r), r.year), desc: L('dAlbum', r.title, leaderNames(r), r.year, r.label, list3(r.people.map(x => M[x.id].name))), label: r.title, body: albumBody(id), ld: ldAlbum(id), lead: r.lead[0], img: ogCover(id)});
   }
   for (const y of YEARS) {
     cur = pY(y);
