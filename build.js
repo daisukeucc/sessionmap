@@ -665,6 +665,10 @@ ${home ? homeGo() : ''}<meta name="viewport" content="width=device-width, initia
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(abs(p))}">
 <meta property="og:locale" content="en_US">
+<meta property="og:image" content="${SITE}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${asset('style.css')}">
@@ -785,7 +789,7 @@ fs.writeFileSync(path.join(OUT, 'assets', 'style.css'), css + fs.readFileSync(pa
 fs.copyFileSync(path.join(__dirname, 'covers.js'), path.join(OUT, 'assets', 'covers.js'));
 fs.copyFileSync(path.join(__dirname, 'app.js'), path.join(OUT, 'assets', 'app.js'));
 // タブ・ホーム画面のアイコン（icons/icon.svg が元。PNG は icon.svg から書き出したもの。favicon.ico は 32px の PNG をそのまま使う）
-for (const [from, to] of [['icon.svg', 'favicon.svg'], ['favicon-32.png', 'favicon-32.png'], ['favicon-32.png', 'favicon.ico'], ['apple-touch-icon.png', 'apple-touch-icon.png']]) fs.copyFileSync(path.join(__dirname, 'icons', from), path.join(OUT, to));
+for (const [from, to] of [['icon.svg', 'favicon.svg'], ['favicon-32.png', 'favicon-32.png'], ['favicon-32.png', 'favicon.ico'], ['apple-touch-icon.png', 'apple-touch-icon.png'], ['og.png', 'og.png']]) fs.copyFileSync(path.join(__dirname, 'icons', from), path.join(OUT, to));
 fs.copyFileSync(path.join(__dirname, 'net.js'), path.join(OUT, 'assets', 'net.js'));
 // パスは言語ルートからの相対（app.js が root を付ける）
 fs.writeFileSync(path.join(OUT, 'assets', 'graph.js'), `window.GRAPH=${JSON.stringify(GRAPH)};\n`);
