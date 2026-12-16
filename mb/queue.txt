@@ -5,10 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-sideman 4d688d75-12e3-481d-bd0d-e4b0cf6cd719	Geri Allen（HOME 候補・参加作を全部）	all
-sideman 2098836b-6ee4-45fd-a5cc-0ab0782360e8	Grachan Moncur III（HOME 候補・参加作を全部）	all
-sideman f2995617-71f9-419a-8460-00e0f17221c9	Hamiet Bluiett（HOME 候補・参加作を全部）	all
-sideman 8f5c28d7-9fb4-4e0c-a361-53a3a257beab	Harold Land（HOME 候補・参加作を全部）	all
 sideman ea7aba28-8853-4e30-83b7-7deeb3da36cd	Jan Garbarek（HOME 候補・参加作を全部）	all
 sideman cde26c1c-aefb-43bd-b2ac-6b5d99d5778d	Jimmy Lyons（HOME 候補・参加作を全部）	all
 sideman 62804fe5-01d5-40f3-baa9-4e58fc74b5b0	Joachim Kühn（HOME 候補・参加作を全部）	all
