@@ -5,27 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-52f469ef-3992-4b0f-9560-c9982d98c146	Roswell Rudd（HOME 候補・リーダー作を全部）	all
-c6f9002d-d061-4dee-9a35-a3a72a77ae22	Wilber Morris（HOME 候補・リーダー作を全部）	all
-34592934-2a0f-4ea0-a220-f404af3617b8	Masayuki Takayanagi（HOME 候補・リーダー作を全部）	all
-85e008fe-58cc-4b40-8654-d4c9069e13c3	Dewey Redman（HOME 候補・リーダー作を全部）	all
-a16849a0-9329-4115-ba87-32ae7dcefca9	Marion Brown（HOME 候補・リーダー作を全部）	all
-60d3fa1e-05eb-457c-ae11-9eee4bcf51b8	Terumasa Hino（HOME 候補・リーダー作を全部）	all
-04bbec22-7716-4371-b86e-d016bd3bf715	Masahiko Satoh（HOME 候補・リーダー作を全部）	all
-3c27fd75-2bed-46b1-96d0-54bbec36ae6c	Yoshio Suzuki（HOME 候補・リーダー作を全部）	all
-4d0594f6-6809-4b45-8df7-47c53b8542a5	Dave Burrell（HOME 候補・リーダー作を全部）	all
-febcd333-6085-429b-9274-b6e8e5711729	Horace Tapscott（HOME 候補・リーダー作を全部）	all
-77de7e8d-cbc5-417a-975e-1d28c7ba6a60	Masahiko Togashi（HOME 候補・リーダー作を全部）	all
-cf594e51-031b-453b-85cf-95bfef2ecae0	Isao Suzuki（HOME 候補・リーダー作を全部）	all
-b9d2be2a-1d31-4371-a2b6-3f69ebcd5386	Masaru Imada（HOME 候補・リーダー作を全部）	all
-74061fae-e2c8-4fea-92b9-b03012cc81ef	Joe Chambers（HOME 候補・リーダー作を全部）	all
-5216d6d4-144f-481b-a38a-364d7e72e4e5	Masabumi Kikuchi（HOME 候補・リーダー作を全部）	all
-55a95705-8d03-4478-b57c-de976206f3cf	Yosuke Yamashita（HOME 候補・リーダー作を全部）	all
-sideman 91652f18-ce2d-40e1-b6ab-07179a82fb12	Arthur Blythe（HOME 候補・参加作を全部）	all
-sideman 7a31f6c3-92cd-4b9d-b929-f168ef12b8cd	Don Pullen（HOME 候補・参加作を全部）	all
-sideman 3b1464ca-c640-4102-b4a4-aaca9ddca442	Eberhard Weber（HOME 候補・参加作を全部）	all
-sideman b07d5aa9-936d-4860-bb06-3a4b4e0205ed	Eddie Henderson（HOME 候補・参加作を全部）	all
-sideman 8707aa8a-b38b-4d00-a7ff-b100684ebee9	Famoudou Don Moye（HOME 候補・参加作を全部）	all
 sideman 4d688d75-12e3-481d-bd0d-e4b0cf6cd719	Geri Allen（HOME 候補・参加作を全部）	all
 sideman 2098836b-6ee4-45fd-a5cc-0ab0782360e8	Grachan Moncur III（HOME 候補・参加作を全部）	all
 sideman f2995617-71f9-419a-8460-00e0f17221c9	Hamiet Bluiett（HOME 候補・参加作を全部）	all
