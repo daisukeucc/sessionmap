@@ -119,6 +119,7 @@ async function pickRelease(rgid) {
 
 async function addAlbum(rgid, albums) {
   if (albums.includes(rgid) || notJazz().has(rgid)) return false;
+  if (await isClassicalRg(rgid)) { console.log(`  （クラシックなので飛ばしました: ${rgid}）`); return false; }
   const r = await pickRelease(rgid);
   if (!r) { console.log(`  （公式盤が無いので飛ばしました: ${rgid}）`); return false; }
   // 演奏者の記載が無い作品も記録はする（保留）。公開するのは、毎月の Discogs の読み込みで共演者が見つかってから（build() を参照）
@@ -190,6 +191,32 @@ async function isJazz(rgid) {
     if (jazzArtist.get(id)) return true;
   }
   return false;
+}
+// クラシック・映画音楽の作品は取らない（ジャズの人が弾いたバッハなども。名義の人がサイトにいても）
+// - ジャンルの票: クラシック・映画音楽の票がジャズの票以上（chamber jazz・orchestral jazz などはジャズに数える）
+// - ジャズの票が無いとき: 題名がクラシックの曲名らしい、または名義の先頭がクラシックの人（Johann Sebastian Bach など）
+const CLASSICAL = /classical|baroque|romantic|opera|symphon|orchestral|chamber music|choral|concerto|sonata|lieder|art song|renaissance|medieval|minimalis|serialis|impressionis|requiem|cantata|oratorio|early music|string quartet|film score|soundtrack/i;
+const JAZZ_VOTE = /jazz|bop|swing|big band|dixieland|ragtime|boogie|third stream|fusion/i;
+const isClassical = g => {
+  const vs = (g.genres || []).length ? g.genres : (g.tags || []);
+  const sum = f => vs.filter(f).reduce((n, x) => n + (x.count || 1), 0);
+  const cl = sum(x => CLASSICAL.test(x.name) && !/jazz/i.test(x.name)), jz = sum(x => JAZZ_VOTE.test(x.name) && !/rock|pop/i.test(x.name));
+  return cl > 0 && cl >= jz && !/jazz|swing/i.test(g.title || '');
+};
+const CLASSICAL_TITLE = /symphon|sinfoni|concert[oi]|konzert|sonat[ae]|\bop(us|\.)\s*\d|\bBWV\b|\bK\.?V?\s?\d{2,3}\b|cantat|kantate|oratori|requiem|\bmass in\b|\bmesse\b|\bmotet|partit|well-tempered|wohltemperiert|goldberg|string quartet|streichquartett|organ (works|music)|orgelwerk/i;
+const classicalArtist = new Map();
+async function isClassicalRg(rgid) {
+  const g = await ws(`release-group/${rgid}`, 'inc=genres+tags+artist-credits');
+  if (isClassical(g)) return true;
+  if (hasJazz(g) || /jazz|swing/i.test(g.title || '')) return false;
+  if (CLASSICAL_TITLE.test(g.title || '')) return true;
+  const c = (g['artist-credit'] || [])[0], id = c && c.artist && c.artist.id;
+  if (!id) return false;
+  if (!classicalArtist.has(id)) {
+    const a = await ws(`artist/${id}`, 'inc=genres+tags');
+    classicalArtist.set(id, !hasJazz(a) && isClassical({...a, title: ''}));
+  }
+  return classicalArtist.get(id);
 }
 async function addLabel(mbid, max, albums, years, jazzOnly = false) {
   let n = 0, done = true;
@@ -486,7 +513,7 @@ function candidates(min, maxlead) {
 }
 
 // tools/mbdump.js（ダンプからの取り込み）と同じ判定・置き場所を使うため
-module.exports = {roleOf, cacheFile, REL_INC, SKIP_TYPES, MB, CACHE, ALBUMS, IDS, NOTJAZZ};
+module.exports = {roleOf, cacheFile, REL_INC, SKIP_TYPES, MB, CACHE, ALBUMS, IDS, NOTJAZZ, isClassical, isClassicalRg, CLASSICAL_TITLE};
 
 // ---- 入口 ----
 if (require.main === module) (async () => {
