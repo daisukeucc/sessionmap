@@ -5,12 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-sideman ea543f6c-b528-4a19-adc6-274d7f770347	Sonny Fortune（HOME 候補・参加作を全部）	all
-sideman ca9766a0-1c30-43e6-a213-bac1334efc4a	Steve Lacy（HOME 候補・参加作を全部）	all
-sideman f71b0eb9-bc34-4b14-b047-4b8810d4f541	Stu Martin（HOME 候補・参加作を全部）	all
-sideman 3870c548-7743-4a14-b9c5-4327e964e729	Sunny Murray（HOME 候補・参加作を全部）	all
-sideman f242ab91-985f-44c8-a996-59c853a902ab	Ted Dunbar（HOME 候補・参加作を全部）	all
-sideman 884c61a3-01f5-467f-a859-ad8417b79909	William Parker（HOME 候補・参加作を全部）	all
 sideman 80c75300-9cf2-4daf-bb23-5fe15964e671	John Abercrombie（HOME 候補・参加作を全部）	all
 sideman d24fc285-7b2f-47da-8ac5-4070b08570b1	Alice Coltrane（HOME 候補・参加作を全部）	all
 sideman ede80a9f-f114-4041-b0d9-2584a0b30ec9	Andrew Hill（HOME 候補・参加作を全部）	all
