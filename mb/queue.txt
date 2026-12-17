@@ -7,6 +7,12 @@
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
 label 1f78d416-5a0d-43c5-9946-2d8831fa760f	enja（1960〜1989 年を優先。足りない分を補う）	1960-1989
 label 93c3b044-2b4e-4239-a73b-8fb76f3e6ca9	Impulse!（1960〜1989 年を優先。足りない分を補う）	1960-1989
+label 713c4a95-6616-442b-9cf6-14e1ddfd5946	Blue Note（1960〜1989 年を優先。足りない分を補う。ブルースやポップスも混ざるのでジャズだけ）	1960-1989	jazz
+label 11847c89-4b2c-4866-84c3-f72e264c0f66	Prestige（1960〜1989 年を優先。足りない分を補う。ブルースやポップスも混ざるのでジャズだけ）	1960-1989	jazz
+label fd9ac552-7dae-42e4-98bf-d3a634bded8a	Riverside（1960〜1989 年を優先。足りない分を補う。ブルースやポップスも混ざるのでジャズだけ）	1960-1989	jazz
+label d633e4af-9c3d-4cd6-996c-ba4f96706f5a	Milestone（1960〜1989 年を優先。足りない分を補う。ブルースやポップスも混ざるのでジャズだけ）	1960-1989	jazz
+label 22c2dace-f7a2-4a1e-8e75-fd60c70f1808	CTI（1960〜1989 年を優先。足りない分を補う。ブルースやポップスも混ざるのでジャズだけ）	1960-1989	jazz
+label 4b8b188f-d7b2-45ee-852b-a9dc7728d1da	BYG Records（1960〜1989 年を優先。足りない分を補う。ブルースやポップスも混ざるのでジャズだけ）	1960-1989	jazz
 sideman 2bb0ac47-9738-4ad2-8c59-349fcb9250bd	Lester Bowie（HOME 候補・参加作を全部）	all
 sideman 42433208-9dbe-4261-986a-e648b68e236f	Dave Liebman（HOME 候補・参加作を全部）	all
 sideman ecf3392e-bd72-46a8-ac59-2bf7b774c7a7	Muhal Richard Abrams（HOME 候補・参加作を全部）	all
