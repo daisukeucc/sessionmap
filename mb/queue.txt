@@ -5,11 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-sideman 62804fe5-01d5-40f3-baa9-4e58fc74b5b0	Joachim Kühn（HOME 候補・参加作を全部）	all
-sideman be86f779-74a2-4508-9fb1-29e0092b4c51	Joe Bonner（HOME 候補・参加作を全部）	all
-sideman ef334ada-16e2-4ee6-a3d8-b89a125ff50e	Julian Priester（HOME 候補・参加作を全部）	all
-sideman 68b85a06-24d9-4e4d-9058-7c3aa4f36dc5	Karl Berger（HOME 候補・参加作を全部）	all
-sideman 46f70f03-d259-4314-b926-2db36c28d86f	Leon Thomas（HOME 候補・参加作を全部）	all
 sideman 2bb0ac47-9738-4ad2-8c59-349fcb9250bd	Lester Bowie（HOME 候補・参加作を全部）	all
 sideman 42433208-9dbe-4261-986a-e648b68e236f	Dave Liebman（HOME 候補・参加作を全部）	all
 sideman ecf3392e-bd72-46a8-ac59-2bf7b774c7a7	Muhal Richard Abrams（HOME 候補・参加作を全部）	all
