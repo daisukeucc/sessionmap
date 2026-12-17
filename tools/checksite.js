@@ -10,8 +10,10 @@ for (const f of files) {
   for (const m of h.matchAll(/(?:href|src)="([^"#:]+?)"/g)) { if (m[1].startsWith('/cover/')) continue; /* worker.js が返す画像 */ const t = path.resolve(path.dirname(f), m[1]); if (!fs.existsSync(t) && !fs.existsSync(t + '.html')) { broken++; if (broken < 6) console.log('BROKEN', path.relative(dir, f), m[1]); } }
   for (const need of ['<title>', 'name="description"', 'rel="canonical"', 'og:title']) if (!h.includes(need)) { missing++; console.log('MISSING', need, path.relative(dir, f)); }
   for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) { try { JSON.parse(m[1]); } catch (e) { ldErr++; } }
-  const t = h.match(/<title>([^<]*)<\/title>/)[1]; titles.set(t, (titles.get(t) || 0) + 1);
-  const d = h.match(/name="description" content="([^"]*)"/)[1]; descs.set(d, (descs.get(d) || 0) + 1);
+  // 取り出した文字列はページ全体を参照したまま残るため、複製してから数える（全ページ分が残るとメモリが足りなくなる）
+  const own = x => Buffer.from(x, 'utf8').toString('utf8');
+  const t = own(h.match(/<title>([^<]*)<\/title>/)[1]); titles.set(t, (titles.get(t) || 0) + 1);
+  const d = own(h.match(/name="description" content="([^"]*)"/)[1]); descs.set(d, (descs.get(d) || 0) + 1);
   if (/undefined|NaN|\[object/.test(h.replace(/<script[\s\S]*?<\/script>/g, ''))) console.log('BAD TEXT', path.relative(dir, f));
 }
 console.log(`html files ${files.length}, broken links ${broken}, missing tags ${missing}, json-ld errors ${ldErr}`);

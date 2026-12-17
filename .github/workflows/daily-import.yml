@@ -77,6 +77,8 @@ jobs:
           node tools/covers.js --minutes 40
 
       - name: Build and check
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
         run: |
           node build.js
           node tools/checksite.js dist
