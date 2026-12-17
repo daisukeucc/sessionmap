@@ -289,6 +289,11 @@ async function build() {
   // Discogs の毎月のダンプから集めた共演者（tools/discogs.js が mb/discogs.json の albums[作品 ID].p に書く）。
   // MusicBrainz に演奏者の記載が無い作品（保留）だけに使う
   const DG = (readJson(path.join(MB, 'discogs.json'), {}).albums) || {};
+  // 手で入れた共演者（mb/credits.json。手元の CD・レコードのジャケットなどから）。Discogs より優先する
+  // 形: 作品 ID → {src: 出典, p: [[名前, "担当|担当"], ...]}（担当は Discogs と同じ書き方。例: "saxophone[soprano]|flute[alto]"）
+  const HAND = readJson(path.join(MB, 'credits.json'), {});
+  const crewOf = rid => HAND[rid] && HAND[rid].p && HAND[rid].p.length ? HAND[rid].p.map(([n, r]) => [0, n, r])
+    : DG[rid] && DG[rid].p && DG[rid].p.length ? DG[rid].p : null;
   // MusicBrainz に演奏者の記載が無い作品: 作品 ID → [[リーダー名...], タイトル, 年, 公開したら 1]（mb/nocredit.json）。
   // tools/discogs.js はここにある作品（公開済みも含む。毎月作り直すため）の共演者を Discogs から集める
   const pending = {};
@@ -364,7 +369,7 @@ async function build() {
     if (!ppl.size) {
       const credits = (r['artist-credit'] || []).filter(c => c.artist.id !== '89ad4ac3-39f7-470e-963a-56509c546377');
       pending[rid] = [[...new Set(credits.flatMap(c => [c.artist.name, latinName(c.artist), c.name]))], title, year];
-      if (DG[rid] && DG[rid].p && DG[rid].p.length) deferred.push({r, rid, title, year, label, lead});
+      if (crewOf(rid)) deferred.push({r, rid, title, year, label, lead});
       continue;
     }
 
@@ -396,13 +401,14 @@ async function build() {
   let dgDone = 0;
   for (const {r, rid, title, year, label, lead} of deferred) {
     const ppl = new Map();
-    for (let [dg, name, roleStr] of DG[rid].p) {
+    for (let [dg, name, roleStr] of crewOf(rid)) {
       const ks = [...new Set(String(roleStr).split('|').flatMap(dgRole).filter(Boolean))];
       if (!ks.length) continue;
       name = String(name).replace(/\s+\(\d+\)$/, ''); // Discogs の同名の区別 "(2)" は取る
-      let id = ids.discogs[dg] || byName.get(norm(name));
+      // dg が 0 のものは手で入れた人（Discogs の ID が無いので名前だけでつなぐ）
+      let id = (dg && ids.discogs[dg]) || byName.get(norm(name));
       if (!id) { id = fresh(slugify(name) || 'dg-' + dg, usedIds); dgNew[id] = name; ids.dgPeople[id] = name; nameIn(name, id); }
-      ids.discogs[dg] = id;
+      if (dg) ids.discogs[dg] = id;
       if (groupIds.has(id)) continue;
       const m = ppl.get(id) || new Map();
       for (const k of ks) m.set(k, (m.get(k) || 0) + 1);
@@ -414,7 +420,7 @@ async function build() {
       const gid = ids.groups[c.artist.id];
       if (!gid || D.groups && D.groups[gid]) continue;
       const g = out.groups[gid] ||= {name: clean(c.artist.name), mem: new Map()};
-      for (const [pid, m] of ppl) if (!g.mem.has(pid)) g.mem.set(pid, [...m.keys()][0]);
+      for (const [pid, m] of ppl) if (!g.mem.has(pid) && !lead.includes(pid)) g.mem.set(pid, [...m.keys()][0]); // 名義の人（Gary Bartz & Maisha の Gary Bartz など）はメンバーにしない
     }
     for (const [id, m] of ppl) { const t = roles[id] ||= new Map(); for (const [k, n] of m) t.set(k, (t.get(k) || 0) + n); }
     dgDone++;

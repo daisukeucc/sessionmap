@@ -1,0 +1,36 @@
+{
+ "_説明": "MusicBrainz に演奏者の記載が無い作品（mb/nocredit.json の保留）に、手で入れる共演者。手元の CD・レコードのジャケットなどから。Discogs より優先する。形: 作品 ID → {src: 出典, p: [[名前, 担当]]}。担当は Discogs と同じ書き方（| で区切る。saxophone[soprano] など）",
+ "susto": {
+  "src": "CD（Sony Music Japan International SICP 753）の裏ジャケット",
+  "p": [
+   ["Masabumi Kikuchi", "keyboards|electric piano|synthesizer"],
+   ["Terumasa Hino", "cornet|flute"],
+   ["Steve Grossman", "saxophone[soprano]|saxophone[tenor]"],
+   ["Dave Liebman", "saxophone[soprano]|saxophone[tenor]|flute[alto]"],
+   ["Richie Morales", "drums"],
+   ["Yahya Sediq", "drums"],
+   ["Hassan Jenkins", "bass"],
+   ["James Mason", "guitar"],
+   ["Marlon Graves", "guitar"],
+   ["Barry Finnerty", "guitar"],
+   ["Butch Campbell", "guitar"],
+   ["Billy Paterson", "guitar"],
+   ["Alyrio Lima", "percussion"],
+   ["Aiyb Dieng", "congas|percussion"],
+   ["Airto Moreira", "percussion"],
+   ["Sam Morrison", "wind driver|saxophone[soprano]"]
+  ]
+ },
+ "night-dreamer-direct-to-disc-sessions": {
+  "src": "レコードの内袋（Gearbox Records）",
+  "p": [
+   ["Gary Bartz", "saxophone[soprano]|saxophone[alto]"],
+   ["Axel Kaner-Lidstrom", "trumpet"],
+   ["Al MacSween", "keyboards"],
+   ["Shirley Tetteh", "electric guitar"],
+   ["Twm Dylan", "double bass|electric bass"],
+   ["Jake Long", "drums"],
+   ["Tim Doyle", "percussion"]
+  ]
+ }
+}

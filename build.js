@@ -31,7 +31,7 @@ const I18N = {
     search: 'Search musicians, albums, songs', searchLabel: 'Search', index: 'Index', showAll: n => `Show all ${n.toLocaleString('en')}`, onPage: 'On this page', switchTo: '日本語', switchLabel: '日本語', trail: 'Your path',
     rights: 'Album cover images are shown from Apple and the Cover Art Archive; all rights belong to their respective owners. SessionMap is not affiliated with any artist or label.',
     contact: 'Contact', contactFor: 'questions, feedback, corrections or removal requests',
-    vinyl: 'On vinyl', vinylSub: n => `${pl(n, 'vinyl edition')}, original and reissues`, vinylOrig: 'Original', vinylNew: 'Recent', vinylSrc: 'Vinyl editions from MusicBrainz', vinylSrc2: 'Vinyl editions from MusicBrainz and Discogs', crewSrc: 'Personnel from the Discogs credits', vinylBuy: 'Buy', vinylDiscogs: 'Discogs',
+    vinyl: 'On vinyl', vinylSub: n => `${pl(n, 'vinyl edition')}, original and reissues`, vinylOrig: 'Original', vinylNew: 'Recent', vinylSrc: 'Vinyl editions from MusicBrainz', vinylSrc2: 'Vinyl editions from MusicBrainz and Discogs', crewSrc: 'Personnel from the Discogs credits', crewSrcHand: 'Personnel from the sleeve credits', vinylBuy: 'Buy', vinylDiscogs: 'Discogs',
     footer: 'Data: hand-entered entries plus personnel and tracklists from MusicBrainz (CC0). Click any name, album or song to follow album → players → their albums, and on.',
     // TOPページの検索結果向け説明文（meta description）にだけ使う
     intro: 'A jazz discography you browse by following links between albums, musicians, groups and songs.',
@@ -394,6 +394,8 @@ const recsOnLabel = l => Object.values(R).filter(r => r.label === l).sort((a, b)
 // スタイル（Discogs の作品に付いた Hard Bop・Soul-Jazz など）。3 作以上あるスタイルだけ一覧ページを作る
 // 共演者を Discogs のクレジットから補った作品（MusicBrainz に演奏者の記載が無いもの。tools/mbimport.js が data.mb.js に書く）
 const DGCREW = new Set(D.dgCrew || []);
+// 手で入れた共演者（mb/credits.json。ジャケットなどから）。Discogs より優先されるので、出典もこちらを出す
+const HANDCREW = fs.existsSync(path.join(__dirname, 'mb', 'credits.json')) ? JSON.parse(fs.readFileSync(path.join(__dirname, 'mb', 'credits.json'), 'utf8')) : {};
 const stylesOf = r => (DISCOGS[r.id] || {}).s || [];
 const STYLE_N = {};
 for (const r of Object.values(R)) for (const st of stylesOf(r)) STYLE_N[st] = (STYLE_N[st] || 0) + 1;
@@ -545,7 +547,7 @@ const albumBody = id => {
         <thead><tr><th>${esc(L('thMusician'))}</th><th>${esc(L('thRole'))}</th><th class="num">${esc(L('thInDb'))}</th></tr></thead>
         <tbody>${r.people.map(p => `<tr><td>${mlink(p.id)}${r.lead.includes(p.id) ? `<span class="ldr">${esc(L('leader'))}</span>` : isMember(r.grp, p.id) ? `<span class="ldr mem">${esc(L('member'))}</span>` : ''}</td><td><span class="role">${esc(p.role)}</span></td><td class="num">${recsOf(p.id).length}</td></tr>`).join('')}</tbody>
       </table>
-      ${DGCREW.has(id) && (DISCOGS[id] || {}).pr ? `<p class="vsrc">${esc(L('crewSrc'))} (<a href="https://www.discogs.com/release/${DISCOGS[id].pr}" target="_blank" rel="noopener">data provided by Discogs</a>)</p>` : ''}
+      ${DGCREW.has(id) && HANDCREW[id] && HANDCREW[id].p ? `<p class="vsrc">${esc(L('crewSrcHand'))}</p>` : DGCREW.has(id) && (DISCOGS[id] || {}).pr ? `<p class="vsrc">${esc(L('crewSrc'))} (<a href="https://www.discogs.com/release/${DISCOGS[id].pr}" target="_blank" rel="noopener">data provided by Discogs</a>)</p>` : ''}
       ${shopLinks(r)}
     </div>
   </div></section>

@@ -90,6 +90,7 @@ node tools/discogs.js   # 最新のダンプをダウンロードしながら読
 - GitHub Actions の Discogs monthly が毎月6日に集め直す
 - 作品（master）のスタイル（Hard Bop・Soul-Jazz・Modal など。Discogs が決めた一覧から選ばれる）も `s` に保存し、アルバムのページにタグとして出す。3作以上あるスタイルは一覧ページ（`style/<スタイル>.html`）を作る
 - MusicBrainz に演奏者の記載が無い作品（日本の作品に多い）は、取り込みでは「保留」として `mb/albums.json` に入れ、公開しない。保留の一覧は `mb/nocredit.json`（毎日の build で作り直す）
+- 保留の作品は、手元の CD・レコードのジャケットなどから共演者を `mb/credits.json` に手で入れると、次の build で公開する（Discogs の共演者より優先。作品ページには「Personnel from the sleeve credits」と出る）
 - `tools/discogs.js` は保留の作品の盤のクレジット（全体と曲ごと）から共演者と担当を集め、`p`（と使った盤の `pr`）に書く。作品（master）の無い単独の盤も名義とタイトルで探す。制作・録音・デザインなどの役割は除く
 - 次の build で、共演者が見つかった作品を公開する。共演者は名前でこのサイトの人につなぎ（Discogs の ID → id を `mb/ids.json` の `discogs` に記録）、いなければ新しい人を作る（`dgPeople`。国籍・Wikipedia は空。あとで MusicBrainz から同じ名前の人が来たら同じ id になる）。作品ページの共演者の表の下に「Personnel from the Discogs credits」と出典を出す
 - 保留の作品が増えたあと、すぐ反映したいときは Discogs monthly を手動で実行する（毎月の実行を待てば自動）
