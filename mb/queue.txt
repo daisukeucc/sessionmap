@@ -13,6 +13,25 @@ label fd9ac552-7dae-42e4-98bf-d3a634bded8a	Riverside（1960〜1989 年を優先�
 label d633e4af-9c3d-4cd6-996c-ba4f96706f5a	Milestone（1960〜1989 年を優先。足りない分を補う。ブルースやポップスも混ざるのでジャズだけ）	1960-1989	jazz
 label 22c2dace-f7a2-4a1e-8e75-fd60c70f1808	CTI（1960〜1989 年を優先。足りない分を補う。ブルースやポップスも混ざるのでジャズだけ）	1960-1989	jazz
 label 4b8b188f-d7b2-45ee-852b-a9dc7728d1da	BYG Records（1960〜1989 年を優先。足りない分を補う。ブルースやポップスも混ざるのでジャズだけ）	1960-1989	jazz
+c7a3e868-c6d8-4512-a5ef-f6cbe42899b0	Kamasi Washington（リーダー作を全部）	all
+fdbffd97-c991-433c-9137-cafee3ded97a	Yussef Dayes（リーダー作を全部）	all
+60437f0a-26c5-4478-a1aa-b98f618e739c	Yussef Dayes Trio（リーダー作を全部）	all
+b7723b3f-9a35-438d-bc42-8ad8b5e027ae	Brad Mehldau（リーダー作を全部）	all
+2c43503a-fb94-433a-98a9-8898367ea71f	Brad Mehldau Trio（リーダー作を全部）	all
+6e8f82ea-9e6d-4fdd-9b32-32feef13186b	Robert Glasper（リーダー作を全部）	all
+0ec3c9dc-45e7-4bc1-9813-a866acaae772	Robert Glasper Experiment（リーダー作を全部）	all
+36eb2d2f-d83b-45f0-9573-65ad05c6136a	Ryan Porter（リーダー作を全部）	all
+09eb1ddf-a67d-4b8d-8e47-1741fc9e31a8	Maisha（リーダー作を全部）	all
+5216d6d4-144f-481b-a38a-364d7e72e4e5	Masabumi Kikuchi（リーダー作を全部）	all
+46787d8d-ad19-4586-8b4e-d0d6b11b2299	Masabumi Kikuchi Trio（リーダー作を全部）	all
+3936dadc-696a-4aac-a9cf-1a2c70701202	Masabumi Kikuchi Sextet（リーダー作を全部）	all
+223c364f-6f23-4d3f-b3da-953ea2923857	Masabumi Kikuchi Quintet（リーダー作を全部）	all
+sideman c7a3e868-c6d8-4512-a5ef-f6cbe42899b0	Kamasi Washington（現代の共演作。参加作を全部）	all
+sideman fdbffd97-c991-433c-9137-cafee3ded97a	Yussef Dayes（現代の共演作。参加作を全部）	all
+sideman b7723b3f-9a35-438d-bc42-8ad8b5e027ae	Brad Mehldau（現代の共演作。参加作を全部）	all
+sideman 6e8f82ea-9e6d-4fdd-9b32-32feef13186b	Robert Glasper（現代の共演作。参加作を全部）	all
+sideman 36eb2d2f-d83b-45f0-9573-65ad05c6136a	Ryan Porter（現代の共演作。参加作を全部）	all
+sideman 5216d6d4-144f-481b-a38a-364d7e72e4e5	Masabumi Kikuchi（参加作を全部）	all
 sideman 2bb0ac47-9738-4ad2-8c59-349fcb9250bd	Lester Bowie（HOME 候補・参加作を全部）	all
 sideman 42433208-9dbe-4261-986a-e648b68e236f	Dave Liebman（HOME 候補・参加作を全部）	all
 sideman ecf3392e-bd72-46a8-ac59-2bf7b774c7a7	Muhal Richard Abrams（HOME 候補・参加作を全部）	all
