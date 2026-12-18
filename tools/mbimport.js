@@ -237,7 +237,7 @@ async function addSideman(mbid, max, albums) {
   // 録音単位の記録は日付の古い順（日付不明は後ろ）
   const recs = [...new Map(mine.filter(r => r.recording).map(r => [r.recording.id, r])).values()]
     .sort((x, y) => (x.begin || '9999').localeCompare(y.begin || '9999'));
-  const done = new Set();
+  const done = new Set(), swept = new Set();
   let n = 0, tries = 0;
   const tryRg = async rg => {
     if (!albumGroup(rg) || rgSeen.has(rg.id)) return;
@@ -259,11 +259,22 @@ async function addSideman(mbid, max, albums) {
     const rgs = (rec.releases || []).filter(r => (r.status || 'Official') === 'Official').map(r => r['release-group']).filter(albumGroup)
       .sort((x, y) => (x['first-release-date'] || '9999').localeCompare(y['first-release-date'] || '9999'));
     const rg = rgs.find(g => !rgSeen.has(g.id));
-    if (!rg) continue;
+    if (!rg) {
+      // 収録アルバムがどれもサイトに載っている（または調べ済み）: その最初のアルバムの曲をまとめて済みにする。
+      // こうしないと、同じアルバムの残りの曲ごとに録音を 1 回ずつ問い合わせることになる（アルバムの曲の一覧は取り込み時の応答が残っている）
+      const own = rgs.find(g => !swept.has(g.id));
+      if (own) {
+        swept.add(own.id);
+        const rel2 = await pickRelease(own.id).catch(() => null);
+        for (const m of rel2?.media || []) for (const t of m.tracks || []) done.add(t.recording.id);
+      }
+      continue;
+    }
     const before = albums.length;
     await tryRg(rg);
     // 取り込んだ（または調べた）アルバムの曲は済みにする
     if (albums.length > before || rgSeen.has(rg.id)) {
+      swept.add(rg.id);
       const rel2 = await pickRelease(rg.id).catch(() => null);
       for (const m of rel2?.media || []) for (const t of m.tracks || []) done.add(t.recording.id);
     }
