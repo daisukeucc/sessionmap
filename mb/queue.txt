@@ -5,46 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-sideman b625448e-bf4a-41c3-a421-72ad46cdb831	John Coltrane（HOME 候補・参加作を全部）	all
-sideman 8446fcca-109e-4c6d-a2ff-5a269b32b4c2	Chick Corea（HOME 候補・参加作を全部）	all
-sideman 69f95e5c-4b34-4c8b-b8fe-c59f9296195a	Donald Byrd（HOME 候補・参加作を全部）	all
-sideman 3203d20c-9e96-4e8b-a51e-c2c10eb1981c	Eddie Gomez（HOME 候補・参加作を全部）	all
-sideman d5ac66e4-ea5d-4ebb-9e0d-bed4063208e7	Elvin Jones（HOME 候補・参加作を全部）	all
-sideman c84deb79-f49d-4f78-adcf-25424030d712	Joe Farrell（HOME 候補・参加作を全部）	all
-sideman 5af83c93-103f-433b-b759-ea3dca37315e	Jimmy Garrison（HOME 候補・参加作を全部）	all
-sideman 83b1d510-c4ae-485b-91bf-c69b63044dd6	Gil Evans（HOME 候補・参加作を全部）	all
-sideman 1a88b270-d763-48d5-a62c-2bb9cabb140c	Grant Green（HOME 候補・参加作を全部）	all
-sideman 27613b78-1b9d-4ec3-9db5-fa0743465fdd	Herbie Hancock（HOME 候補・参加作を全部）	all
-sideman 53019232-166e-4788-8b13-23e60ffced44	Billy Higgins（HOME 候補・参加作を全部）	all
-sideman 7ea233ad-c340-4f62-8678-dbad528aa58e	Dave Holland（HOME 候補・参加作を全部）	all
-sideman 59ae7a1a-f454-435b-8a5a-e327e692bb5a	Freddie Hubbard（HOME 候補・参加作を全部）	all
-sideman 82208529-b45a-4b3e-92dd-02f6b14c6f18	Hubert Laws（HOME 候補・参加作を全部）	all
-sideman edbe5d7f-9511-4dfe-847a-8fe19080caaf	Bobby Hutcherson（HOME 候補・参加作を全部）	all
-sideman 318c02c2-d766-4843-9035-e186531fc98c	Idris Muhammad（HOME 候補・参加作を全部）	all
-sideman 46a6fac0-2e14-4214-b08e-3bdb1cffa5aa	Jaco Pastorius（HOME 候補・参加作を全部）	all
-sideman 061c4920-3ea6-4835-98f6-02f3b82f5e3a	Keith Jarrett（HOME 候補・参加作を全部）	all
-sideman 296a6a56-033f-42cb-a170-188b532f6c14	Lenny White（HOME 候補・参加作を全部）	all
-sideman 81971abd-8a02-4d66-a499-8487ba7f20d8	Larry Young（HOME 候補・参加作を全部）	all
-sideman fcbc2086-5863-4659-b03d-44be704697d2	John McLaughlin（HOME 候補・参加作を全部）	all
-sideman 5b6993ef-14af-4374-aa91-d42622b133d1	Jackie McLean（HOME 候補・参加作を全部）	all
-sideman 561d854a-6a28-4aa7-8c99-323e6ce46c2a	Miles Davis（HOME 候補・参加作を全部）	all
-sideman 8e8c7417-c905-46b1-b42a-5260b4274ed4	Thelonious Monk（HOME 候補・参加作を全部）	all
-sideman a1235272-3650-4ed7-9317-5a55a08701ec	Lee Morgan（HOME 候補・参加作を全部）	all
-sideman 169c0d1b-fcb8-4a43-9097-829aa7b39205	Ornette Coleman（HOME 候補・参加作を全部）	all
-sideman b3a0912a-a62a-4388-9368-7cb21ed5caf9	Pharoah Sanders（HOME 候補・参加作を全部）	all
-sideman 4a1f7fe0-e509-4c4a-9fa1-9cf6c3ca891c	Rahsaan Roland Kirk（HOME 候補・参加作を全部）	all
-sideman 2c090b57-5e9d-49c5-9b71-6f0a331cc1ca	Roy Haynes（HOME 候補・参加作を全部）	all
-sideman 2379937f-6e0d-46a2-b8ff-633fafd72002	Wayne Shorter（HOME 候補・参加作を全部）	all
-sideman b6a30b58-6b00-47c4-a031-c62a6981461f	Tony Williams（HOME 候補・参加作を全部）	all
-sideman 22fe7b6f-af38-458e-87bd-8971e7a2912e	McCoy Tyner（HOME 候補・参加作を全部）	all
-sideman 5cdab4ea-500b-4bcf-a5fc-92e8eb2b6ad6	Woody Shaw（HOME 候補・参加作を全部）	all
-sideman 2968722f-03d8-4e2f-88bc-f9975f147503	Yusef Lateef（HOME 候補・参加作を全部）	all
-sideman 0d06bb57-c3b6-4188-9b73-826c41c3e29e	Cecil Taylor（HOME 候補・参加作を全部）	all
-sideman 3b47247e-5b57-49b6-a0ed-bad80243802a	Sonny Rollins（HOME 候補・参加作を全部）	all
-sideman f2d13d28-6f74-4dd5-b596-8bd0b6f67615	Jack DeJohnette（HOME 候補・参加作を全部）	all
-sideman 0b6aea55-d855-4a33-ae08-b0280dd28684	Max Roach（HOME 候補・参加作を全部）	all
-sideman 5ff0b393-1706-47ce-8bda-a0fd3fe9b98a	Paul Bley（HOME 候補・参加作を全部）	all
-sideman f3b8e107-abe8-4743-b6a3-4a4ee995e71f	Charles Mingus（HOME 候補・参加作を全部）	all
 sideman 3b2234ea-2169-41dc-9524-0b896fa69c4c	Carla Bley（HOME 候補・参加作を全部）	all
 sideman badda5cf-f2c5-4dc2-b3d3-07467bdf0f71	Eric Dolphy（HOME 候補・参加作を全部）	all
 sideman 57db3f59-9c58-4f68-a00e-e044666c4828	Ron Carter（HOME 候補・参加作を全部）	all
