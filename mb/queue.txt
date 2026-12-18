@@ -5,10 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-sideman d2cdb3df-783b-472e-91ab-70630fc6a4ad	Gary Bartz（HOME 候補・参加作を全部）	all
-sideman 115474d3-9d44-4c96-b5d0-00891187c6e8	Cedar Walton（HOME 候補・参加作を全部）	all
-sideman b9b579ad-e499-4e3e-9d09-06bc8e504135	Charles Lloyd（HOME 候補・参加作を全部）	all
-sideman 1f0cdc02-c8d5-4228-8227-37ec0c289b48	Charlie Haden（HOME 候補・参加作を全部）	all
 sideman b625448e-bf4a-41c3-a421-72ad46cdb831	John Coltrane（HOME 候補・参加作を全部）	all
 sideman 8446fcca-109e-4c6d-a2ff-5a269b32b4c2	Chick Corea（HOME 候補・参加作を全部）	all
 sideman 69f95e5c-4b34-4c8b-b8fe-c59f9296195a	Donald Byrd（HOME 候補・参加作を全部）	all
