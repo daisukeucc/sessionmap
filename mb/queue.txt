@@ -5,10 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-sideman 80c75300-9cf2-4daf-bb23-5fe15964e671	John Abercrombie（HOME 候補・参加作を全部）	all
-sideman d24fc285-7b2f-47da-8ac5-4070b08570b1	Alice Coltrane（HOME 候補・参加作を全部）	all
-sideman ede80a9f-f114-4041-b0d9-2584a0b30ec9	Andrew Hill（HOME 候補・参加作を全部）	all
-sideman 5ceff60b-8183-49bf-a855-328d3c172106	Archie Shepp（HOME 候補・参加作を全部）	all
 sideman d2cdb3df-783b-472e-91ab-70630fc6a4ad	Gary Bartz（HOME 候補・参加作を全部）	all
 sideman 115474d3-9d44-4c96-b5d0-00891187c6e8	Cedar Walton（HOME 候補・参加作を全部）	all
 sideman b9b579ad-e499-4e3e-9d09-06bc8e504135	Charles Lloyd（HOME 候補・参加作を全部）	all
