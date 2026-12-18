@@ -7,6 +7,12 @@ const path = require('path');
 const P = path.posix;
 
 const SITE = (process.env.SITE_URL || 'https://sessionmap.net').replace(/\/$/, '');
+// 配色のテーマ。切り替えはこの 1 行の名前を変えて push するだけ（手元で試すだけなら THEME=citypop node build.js）
+//   sessionmap: 元の配色 / deep: ジャズの 4 色はそのまま、土台だけ CityPop 寄りの深い黒 / citypop: CityPopMap と同じ黒地に水色
+// 色そのものは site.css の [data-theme=…]（sessionmap は index.html の :root）
+const THEME = process.env.THEME || 'deep';
+const THEME_COLOR = {sessionmap: '#1c1d21', citypop: '#070d11', deep: '#070d11'}[THEME]; // スマホのブラウザのタブの色（ヘッダーと同じ）
+if (!THEME_COLOR) throw new Error(`THEME は sessionmap・deep・citypop のどれか（${THEME}）`);
 const OUT = path.join(__dirname, 'dist');
 global.window = globalThis;
 require('./data.js'); require('./tracks.js');
@@ -650,7 +656,7 @@ const shell = ({p, title, desc, body, label, ld, home = false, lead, net = false
   const asset = f => rel(`assets/${f}`);
   const json = ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : '';
   return `<!DOCTYPE html>
-<html lang="${lang}" translate="no" data-lang="${lang}" data-root="${p.includes('/') ? '../' : ''}">
+<html lang="${lang}" data-theme="${THEME}" translate="no" data-lang="${lang}" data-root="${p.includes('/') ? '../' : ''}">
 <head>
 <meta charset="utf-8">
 ${home ? homeGo() : ''}<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -658,7 +664,7 @@ ${home ? homeGo() : ''}<meta name="viewport" content="width=device-width, initia
 <link rel="icon" href="${rel('favicon.svg')}" type="image/svg+xml">
 <link rel="icon" href="${rel('favicon-32.png')}" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="${rel('apple-touch-icon.png')}">
-<meta name="theme-color" content="#1c1d21">
+<meta name="theme-color" content="${THEME_COLOR}">
 <!-- Cloudflare Web Analytics（訪問者数の計測。Cookie は使わない）--><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "33b05b8a8afe47a48956f7e7be052c96"}'></script>
 <title>${esc(title)}${home ? '' : ' | SessionMap'}</title>
 <meta name="description" content="${esc(desc)}">

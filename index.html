@@ -13,24 +13,24 @@
    PICTURE the wall of generated sleeves for the current musician; on a record page, the sleeve drawn large beside its credits
    COLOUR AND TYPE white ground, black ink, cobalt / vermilion / mustard sleeve fields; Archivo condensed 900 + Noto Sans JP
    LAYOUT sticky bar (search + trail), name across the top, sleeve wall full width, then co-player bars; phone stacks */
-:root{color-scheme:dark;--bg:#111214;--ink:#f1f0ec;--mute:#a3a19a;--line:#2c2d31;--soft:#1b1c1f;--blue:#3f95c8;--red:#b64a97;--mus:#e2832e;--green:#83ad3c}
+:root{color-scheme:dark;--bg:#111214;--ink:#f1f0ec;--mute:#a3a19a;--line:#2c2d31;--soft:#1b1c1f;--blue:#3f95c8;--red:#b64a97;--mus:#e2832e;--green:#83ad3c;--hdr:#1c1d21;--hline:#2e2f34;--qline:#3a3b41;--qbg:#26272c;--qph:#8f8d87;--mem:#8ea6ff;--load:#161719}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 .band{padding:clamp(24px,3.5vw,48px) max(5vw,16px,env(safe-area-inset-right,0px)) clamp(24px,3.5vw,48px) max(5vw,16px,env(safe-area-inset-left,0px))}
 .in{max-width:1240px;margin:0 auto}
 .disp{font-family:Archivo,"Noto Sans JP",sans-serif;font-stretch:72%;font-weight:900;letter-spacing:-.02em;line-height:1.02}
-header{--hb:#1c1d21;--hf:#f1f0ec;position:sticky;top:0;z-index:5;background:var(--hb);color:var(--hf);padding-block:10px;border-bottom:1px solid #2e2f34}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#1c1d21;z-index:6}
+header{--hb:var(--hdr);--hf:var(--ink);position:sticky;top:0;z-index:5;background:var(--hb);color:var(--hf);padding-block:10px;border-bottom:1px solid var(--hline)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hdr);z-index:6}
 .bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .brand{font-size:30px;line-height:1;text-decoration:none;white-space:nowrap}
 .brand b{color:var(--mus)}
 .logo{display:flex;flex-direction:column;gap:2px}
-.logo .tag{font-size:12px;line-height:1.2;color:#a3a19a;white-space:nowrap}
+.logo .tag{font-size:12px;line-height:1.2;color:var(--mute);white-space:nowrap}
 @media (max-width:640px){.brand{font-size:26px}.logo .tag{white-space:normal}}
 .sw{position:relative;flex:1 1 260px}
-#q{width:100%;font:16px "Noto Sans JP",sans-serif;padding:9px 12px;border-radius:6px;border:1px solid #3a3b41;background:#26272c;color:var(--hf)}
-#q::placeholder{color:#8f8d87}
+#q{width:100%;font:16px "Noto Sans JP",sans-serif;padding:9px 12px;border-radius:6px;border:1px solid var(--qline);background:var(--qbg);color:var(--hf)}
+#q::placeholder{color:var(--qph)}
 #q:focus{outline:2px solid var(--mus);outline-offset:1px}
 #res{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:60vh;overflow:auto;padding:6px}
 #res a{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;border-radius:6px;text-decoration:none}
@@ -108,7 +108,7 @@ td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-n
 td a{font-weight:700}
 .role{display:inline-block;font:700 12px Archivo,sans-serif;background:var(--soft);padding:2px 8px;border-radius:99px;white-space:nowrap}
 .ldr{display:inline-block;margin-left:8px;font-size:12px;color:var(--red);font-weight:700}
-.ldr.mem{color:#8ea6ff}
+.ldr.mem{color:var(--mem)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;font-size:14px}
 .chips>span{color:var(--mute);margin-right:4px}
 .chips a{text-decoration:none;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--blue);color:#fff;white-space:nowrap}

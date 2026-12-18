@@ -123,6 +123,16 @@ API（1 秒 1 回）で 1 作ずつ取る代わりに、MusicBrainz の JSON ダ
 - サイトのファイル数の上限（Cloudflare Workers Paid で 10 万）に注意。1 作あたりおよそ 3 ファイル。`max` を上げる前に `find dist -type f | wc -l` で確かめる
 - ダンプは途中で接続が切れることがあるので、`tools/fetchresume.js` で続きから取り直してつなぐ
 
+## 配色（テーマ）
+
+配色は 3 つあり、`build.js` の `const THEME = …` の 1 行で選ぶ（今は `deep`）。名前を変えて push すれば、次の公開で切り替わる。
+
+- `sessionmap`: 元の配色（灰色がかった黒地に、青・赤・マスタード・緑）
+- `deep`: ジャズの 4 色はそのまま、背景・文字・線・ヘッダーなどの土台だけ CityPop 寄りの深い黒
+- `citypop`: CityPopMap と同じ黒地に水色
+
+手元で試すだけなら `THEME=citypop node build.js`。色そのものは `site.css` 先頭の `[data-theme=…]`（`sessionmap` は `index.html` の `:root`）にあり、色を変数で書いているので、ここの値を変えればサイト全体に効く。ファビコンとリンクカードの画像（`icons/`）は画像なので、テーマでは変わらない。
+
 ## 生成
 
 ```bash

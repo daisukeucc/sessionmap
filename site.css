@@ -1,3 +1,7 @@
+/* 配色のテーマ。使うテーマは build.js の THEME で選ぶ（<html data-theme="…"> になる）。sessionmap は index.html の :root の値そのまま */
+/* deep: ジャズの 4 色（青・赤・マスタード・緑）はそのまま、背景・文字・線・ヘッダーなどの土台だけ CityPop 寄りの深い黒に */
+[data-theme=deep]{--bg:#05070a;--ink:#e9f7fa;--mute:#8ba3aa;--line:#172329;--soft:#0d161b;--hdr:#070d11;--hline:#15303a;--qline:#1f3a45;--qbg:#0c171d;--qph:#6f8d96;--load:#0a1216}
+[data-theme=citypop]{--bg:#05070a;--ink:#e9f7fa;--mute:#8ba3aa;--line:#172329;--soft:#0d161b;--blue:#38c8e4;--red:#3d7bf0;--mus:#7ee8f6;--green:#5fe0bf;--hdr:#070d11;--hline:#15303a;--qline:#1f3a45;--qbg:#0c171d;--qph:#6f8d96;--mem:var(--green);--load:#0a1216}
 
 /* 静的サイト版の追加分 */
 .hd{padding-block:24px 10px}
@@ -67,14 +71,14 @@ a.lang{display:inline-flex;align-items:center;text-decoration:none}
   .hd.away{transform:translateY(-100%)}
 }
 /* ジャケット画像の読み込み中（と、まだ調べていない作品をブラウザで検索しているあいだ .srch）: 暗い下地の上で輪がくるくる回る。読み込み終わったら画像に切り替わる（読み込めなければ図柄のジャケットのまま） */
-.cov img:not(.ok){opacity:1;background:#1b1c1f}
+.cov img:not(.ok){opacity:1;background:var(--soft)}
 .cov:has(>img:not(.ok))::after,.cov.srch::after{content:"";position:absolute;left:50%;top:50%;z-index:3;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid rgba(241,240,236,.18);border-top-color:var(--mus);background:rgba(17,18,20,.55);box-shadow:0 0 0 6px rgba(17,18,20,.55);animation:covspin .8s linear infinite}
 /* ブラウザで検索しているあいだ（まだ img が無い）も、画像の読み込み中と同じ黒い背景の上に輪を出す。
    枠そのものを黒くし、仮のジャケットの柄と文字を隠す（回る輪に大きな影を付けると、Chrome で描画が追いつかず画面が黒く抜けた） */
-.cov.srch{background:#1b1c1f}
+.cov.srch{background:var(--soft)}
 .cov.srch::before{display:none}
 .cov.srch>*{visibility:hidden}
-.cov.srch::after{background:#161719;box-shadow:0 0 0 6px #161719}
+.cov.srch::after{background:var(--load);box-shadow:0 0 0 6px var(--load)}
 .cov.big:has(>img:not(.ok))::after,.cov.big.srch::after{width:44px;height:44px;margin:-22px 0 0 -22px;border-width:4px}
 @keyframes covspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.cov:has(>img:not(.ok))::after,.cov.srch::after{animation-duration:2.4s}}
