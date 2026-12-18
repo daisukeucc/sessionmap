@@ -5,8 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-sideman 3b2234ea-2169-41dc-9524-0b896fa69c4c	Carla Bley（HOME 候補・参加作を全部）	all
-sideman badda5cf-f2c5-4dc2-b3d3-07467bdf0f71	Eric Dolphy（HOME 候補・参加作を全部）	all
 sideman 57db3f59-9c58-4f68-a00e-e044666c4828	Ron Carter（HOME 候補・参加作を全部）	all
 sideman bcab8301-c7e5-4689-a4ad-9ee947b4ce37	Joe Henderson（HOME 候補・参加作を全部）	all
 sideman 6b2e6e7c-4289-447c-a3dc-120e386da267	Kenny Barron（HOME 候補・参加作を全部）	all
