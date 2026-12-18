@@ -144,11 +144,15 @@ const SHORT = matchMedia('(max-height:500px) and (orientation:landscape)');
 })();
 
 // ---- 長い一覧の「Show all」: 隠していた残りを開く（A–Z などで隠れた項目へ飛ぶときも開く）----
+// 開いた一覧・A–Z の絞り込み・スクロール位置はこのページの履歴に覚えておき、戻るボタンで戻ったときに元に戻す
+const clips = [...document.querySelectorAll('.clip')], azfs = [...document.querySelectorAll('[data-azf]')];
+const remember = o => { try { history.replaceState({...(history.state || {}), ...o}, ''); } catch (e) {} };
 const openClip = box => {
   if (!box || box.classList.contains('open')) return;
   box.classList.add('open');
   const b = box.nextElementSibling;
   if (b && b.matches('[data-more]')) b.remove();
+  remember({open: clips.filter(c => c.classList.contains('open')).map(c => clips.indexOf(c))});
 };
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-more]');
@@ -156,14 +160,30 @@ document.addEventListener('click', e => {
 });
 
 // ---- A–Z の絞り込み（レーベル一覧）: 押した頭文字の項目だけを出す。All で元に戻す ----
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-azf] [data-az]');
-  if (!b) return;
+const azPick = b => {
   const nav = b.closest('[data-azf]'), box = nav.nextElementSibling, c = b.dataset.az;
   nav.querySelectorAll('[data-az]').forEach(x => x.classList.toggle('on', x === b));
   if (c) openClip(box);
   box.querySelectorAll('a[data-i]').forEach(a => { a.hidden = !!c && a.dataset.i !== c; });
+  remember({az: azfs.map(n => n.querySelector('[data-az].on')?.dataset.az || '')});
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-azf] [data-az]');
+  if (b) azPick(b);
 });
+
+// ---- 戻るボタンで戻ったとき: 開いていた一覧と A–Z の絞り込みを元に戻し、離れたときの位置へスクロールする ----
+// （ブラウザがページを丸ごと覚えていたときはそのまま戻るので、何もしない）
+addEventListener('pagehide', () => remember({y: Math.round(scrollY)}));
+(() => {
+  const st = history.state;
+  if (!st || !(st.open?.length || st.az?.some(Boolean))) return;
+  (st.open || []).forEach(i => openClip(clips[i]));
+  (st.az || []).forEach((c, i) => { const b = c && azfs[i]?.querySelector(`[data-az="${CSS.escape(c)}"]`); if (b) azPick(b); });
+  if (st.y == null) return;
+  const y = st.y, put = () => { if (Math.abs(scrollY - y) > 2) scrollTo(0, y); };
+  put(); addEventListener('load', put, {once: true});
+})();
 
 // ---- ページの先頭から少しでも下にいるとき（欄へのリンクで途中に着いたときも）右下に「一番上へ」ボタンを出す ----
 (() => {
