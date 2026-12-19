@@ -253,7 +253,7 @@ const shopLinks = r => {
 const mlink = id => hasPage(id) ? `<a href="${href(pA(id))}">${esc(M[id].name)}</a>` : `<span class="nolink">${esc(M[id].name)}</span>`;
 const glink = id => `<a href="${href(pG(id))}">${esc(G[id].name)}</a>`;
 // 共有ボタン（スマホは OS の共有画面、パソコンはリンクをコピー。app.js が動かすので、JavaScript が無いときは隠したまま）
-const shareBtn = () => `<button type="button" class="share" data-share hidden><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M6 1v7M3 3.6 6 .8l3 2.8M2 6.5v4h8v-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button>`;
+const shareBtn = () => `<button type="button" class="share" data-share hidden><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M9.3 2.6 2.7 6l6.6 3.4" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="9.3" cy="2.6" r="1.9" fill="currentColor"/><circle cx="2.7" cy="6" r="1.9" fill="currentColor"/><circle cx="9.3" cy="9.4" r="1.9" fill="currentColor"/></svg><span>Share</span></button>`;
 const nlink = id => G[id] ? glink(id) : M[id] ? mlink(id) : esc(id);
 // 前もって調べたジャケット画像（mb/covers.json、tools/covers.js が作る）。画像そのものは置かず、配信元の URL を埋め込む
 // レコード（アナログ盤）の発売の一覧（tools/vinyl.js が作る）。作品 ID → {at, v: [[発売日, 国, レーベル, 品番, 注記, 盤の MBID, バーコード], ...]}
