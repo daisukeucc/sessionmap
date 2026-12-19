@@ -828,5 +828,99 @@ const urls = uniqPaths.map(p => `  <url><loc>${esc(abs(p))}</loc></url>`);
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 
+// ---- X に手で投稿するための「今日の投稿」ページ（/post）----
+// 毎日 1 人（HOME の候補 POOL から日付で決める）の相関図の画像と本文を出し、スマホでは画像と本文をそのまま共有画面へ渡せる。
+// 運営者が使うだけのページなので、検索エンジンには出さない（noindex。sitemap にも入れない）
+{
+  const h = id => require('crypto').createHash('sha1').update('post:' + id).digest('hex');
+  // 並びは id から決める（候補が増減しても、ほかの人の順番が大きく崩れない）
+  const order = POOL.filter(hasNet).sort((a, b) => h(a) < h(b) ? -1 : 1);
+  const posts = order.map(id => {
+    const nb = GRAPH.a[GIX.get(id)].slice(0, 25), name = i => GRAPH.n[i][1];
+    return {n: M[id].name, u: abs(pA(id)).replace(/\.html$/, ''), img: cardImg(id).replace(SITE, ''),
+      top: nb.slice(0, 5).map(([i, w]) => [name(i), w]), more: Math.max(0, nb.length - 5), all: nb.map(([i]) => name(i))};
+  });
+  fs.writeFileSync(path.join(OUT, 'post.html'), `<!DOCTYPE html>
+<html lang="en" data-theme="${THEME}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Today's post | SessionMap</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+body{max-width:640px;margin:0 auto;padding:16px}
+.pd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px}
+.pd b{font-size:18px}
+.pd button,.pa button,.pa a{font:inherit;font-weight:700;font-size:15px;padding:10px 16px;border-radius:99px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer;text-decoration:none;text-align:center}
+.pa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.pa .main{grid-column:1/-1;background:var(--mus);border-color:var(--mus);color:#111}
+img.pc{width:100%;height:auto;aspect-ratio:1200/630;border-radius:8px;display:block;background:#000}
+textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;line-height:1.5;padding:12px;border-radius:8px;background:rgba(255,255,255,.05);color:inherit;border:1px solid rgba(255,255,255,.2);resize:vertical}
+h2{font-size:14px;margin:18px 0 6px;opacity:.7}
+#msg{min-height:1.4em;font-weight:700;color:var(--mus)}
+</style>
+</head>
+<body>
+<div class="pd"><button type="button" id="prev" aria-label="Previous day">←</button><b id="day"></b><button type="button" id="next" aria-label="Next day">→</button></div>
+<img class="pc" id="img" alt="" width="1200" height="630">
+<div class="pa">
+  <button type="button" class="main" id="share">Share image + text</button>
+  <button type="button" id="copy">Copy text</button>
+  <a id="save" download>Save image</a>
+  <a id="intent" target="_blank" rel="noopener">Open X (text)</a>
+  <button type="button" id="copyalt">Copy ALT text</button>
+</div>
+<p id="msg"></p>
+<h2>Text</h2>
+<textarea id="text" rows="11" readonly></textarea>
+<h2>ALT text (image description)</h2>
+<textarea id="alt" rows="5" readonly></textarea>
+<script>
+// 1 日 1 人。日本時間の日付で、2026-12-21 を 1 人目として順番に回る。?d=2027-01-05 でほかの日も見られる
+var P = ${JSON.stringify(posts)};
+var START = Date.UTC(2026, 11, 21), DAY = 864e5, blob = null;
+var jst = function () { return new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10); };
+var q = new URLSearchParams(location.search).get('d');
+var cur = Date.parse((q && /^\\d{4}-\\d{2}-\\d{2}$/.test(q) ? q : jst()) + 'T00:00:00Z');
+var $ = function (id) { return document.getElementById(id); };
+var say = function (t) { $('msg').textContent = t; clearTimeout(say.t); say.t = setTimeout(function () { $('msg').textContent = ''; }, 2500); };
+var copy = function (t) { return navigator.clipboard.writeText(t).then(function () { return true; }, function () { var a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); var ok = document.execCommand('copy'); a.remove(); return ok; }); };
+var post = function () { var n = P.length, i = ((Math.round((cur - START) / DAY) % n) + n) % n; return P[i]; };
+var show = function () {
+  var p = post(), d = new Date(cur).toISOString().slice(0, 10);
+  $('day').textContent = d + (d === jst() ? ' (today)' : '');
+  history.replaceState(null, '', d === jst() ? location.pathname : '?d=' + d);
+  var text = 'Musicians who recorded most with ' + p.n + '\\n\\n' + p.top.map(function (x) { return x[0] + ' (' + x[1] + ')'; }).join('\\n') + (p.more ? '\\n\\u2026and ' + p.more + ' more' : '') + '\\n\\n' + p.u;
+  $('text').value = text;
+  $('alt').value = 'Session map of ' + p.n + ': the musicians who recorded most with ' + p.n + ' \\u2014 ' + p.all.join(', ') + '.';
+  $('img').src = p.img; $('img').alt = $('alt').value;
+  $('save').href = p.img; $('save').setAttribute('download', p.u.split('/').pop() + '.png');
+  $('intent').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text);
+  // 共有のときにすぐ渡せるよう、画像は先に読み込んでおく（読み込みを待つと、スマホでは共有画面が開かないことがある）
+  blob = null; var want = p.img;
+  fetch(p.img).then(function (r) { return r.blob(); }).then(function (b) { if (post().img === want) blob = b; });
+};
+$('prev').onclick = function () { cur -= DAY; show(); };
+$('next').onclick = function () { cur += DAY; show(); };
+$('copy').onclick = function () { copy($('text').value).then(function (ok) { say(ok ? 'Text copied' : 'Could not copy'); }); };
+$('copyalt').onclick = function () { copy($('alt').value).then(function (ok) { say(ok ? 'ALT text copied' : 'Could not copy'); }); };
+$('share').onclick = function () {
+  var text = $('text').value;
+  if (!blob) { say('Image is still loading\\u2026'); return; }
+  var file = new File([blob], $('save').getAttribute('download'), {type: 'image/png'});
+  // X のアプリが本文を受け取らないことがあるので、本文はクリップボードにも入れておく（投稿画面で貼り付ければよい）
+  copy(text);
+  if (navigator.canShare && navigator.canShare({files: [file]})) navigator.share({files: [file], text: text}).catch(function () {});
+  else say('Sharing images is not supported here. Use "Save image" and "Copy text".');
+};
+show();
+</script>
+</body>
+</html>
+`);
+  console.log(`post: ${posts.length} 人（/post）`);
+}
+
 console.log(`pages: ${written.length}`);
 console.log(`site url: ${SITE}${SITE === 'https://example.com' ? '  (仮のURL。公開時は SITE_URL を指定して再生成)' : ''}`);

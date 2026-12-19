@@ -7,6 +7,8 @@ walk(dir);
 let broken = 0, missing = 0, ldErr = 0; const titles = new Map(), descs = new Map(), sizes = [];
 for (const f of files) {
   const h = fs.readFileSync(f, 'utf8'); sizes.push(h.length);
+  // 検索エンジンに出さない運営用のページ（/post など）は、SEO の検査をしない
+  if (h.includes('name="robots" content="noindex')) continue;
   for (const m of h.matchAll(/(?:href|src)="([^"#:]+?)"/g)) { if (m[1].startsWith('/cover/')) continue; /* worker.js が返す画像 */ const t = path.resolve(path.dirname(f), m[1]); if (!fs.existsSync(t) && !fs.existsSync(t + '.html')) { broken++; if (broken < 6) console.log('BROKEN', path.relative(dir, f), m[1]); } }
   for (const need of ['<title>', 'name="description"', 'rel="canonical"', 'og:title']) if (!h.includes(need)) { missing++; console.log('MISSING', need, path.relative(dir, f)); }
   for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) { try { JSON.parse(m[1]); } catch (e) { ldErr++; } }

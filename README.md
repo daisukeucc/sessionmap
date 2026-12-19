@@ -141,6 +141,10 @@ note や X などにリンクを貼ったときのカードの画像。
 - アルバムのページ: ジャケット。見つかっていない作品と、そのほかのページはサイト共通の `icons/og.png`
 - 手元で 1 枚試すときは、Node で `SessionNet.card` の SVG を作り、`vendor/resvg` で PNG にする（`wrangler dev` は Node 26 だと esbuild が起動しないことがある）
 
+## X への投稿（/post）
+
+`https://sessionmap.net/post` は、X に手で投稿するための運営用のページ（noindex・sitemap に入れない）。毎日 1 人（HOME の候補 `POOL` から日本時間の日付で決める）の相関図の画像と本文を出す。スマホでは「Share image + text」で画像と本文を共有画面に渡せる（本文はクリップボードにも入る）。`?d=2027-01-05` でほかの日も見られる。作りは `build.js` の「今日の投稿」
+
 ## 生成
 
 ```bash
