@@ -867,7 +867,7 @@ h2{font-size:14px;margin:18px 0 6px;opacity:.7}
 <div class="pa">
   <button type="button" class="main" id="share">Share image + text</button>
   <button type="button" id="copy">Copy text</button>
-  <a id="save" download>Save image</a>
+  <a id="save" download target="_blank">Save image</a>
   <a id="intent" target="_blank" rel="noopener">Open X (text)</a>
   <button type="button" id="copyalt">Copy ALT text</button>
 </div>
@@ -909,10 +909,13 @@ $('share').onclick = function () {
   var text = $('text').value;
   if (!blob) { say('Image is still loading\\u2026'); return; }
   var file = new File([blob], $('save').getAttribute('download'), {type: 'image/png'});
-  // X のアプリが本文を受け取らないことがあるので、本文はクリップボードにも入れておく（投稿画面で貼り付ければよい）
+  // canShare が無い・false を返すブラウザでも、share が使えるなら試す（失敗したら理由を出す）
+  var why = function (e) { $('msg').textContent = 'Could not share the image (' + (e && e.name || e) + ', canShare: ' + (navigator.canShare ? navigator.canShare({files: [file]}) : 'none') + '). Use "Save image" and "Copy text".'; };
+  if (!navigator.share) { why('no share'); return; }
+  navigator.share({files: [file], text: text}).catch(function (e) { if (e.name !== 'AbortError') why(e); });
+  // X のアプリが本文を受け取らないことがあるので、本文はクリップボードにも入れておく（投稿画面で貼り付ければよい）。
+  // 共有画面を開くのが先（スマホでは、ボタンを押した直後でないと共有画面が開かない）
   copy(text);
-  if (navigator.canShare && navigator.canShare({files: [file]})) navigator.share({files: [file], text: text}).catch(function () {});
-  else say('Sharing images is not supported here. Use "Save image" and "Copy text".');
 };
 show();
 </script>
