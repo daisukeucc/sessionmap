@@ -5,41 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-sideman b33420e0-1eba-4fa1-9d5c-3a8d8af79ee8	Harold Mabern（HOME 候補・参加作を全部）	all
-sideman cf362673-150d-4a99-8e7b-22a5fbaaf713	Cecil McBee（HOME 候補・参加作を全部）	all
-sideman 5a8f286f-cb7c-4e31-b021-935173f160ed	Larry Coryell（HOME 候補・参加作を全部）	all
-sideman 4670f76a-b712-439e-813b-613f1e5c0a9c	Barre Phillips（HOME 候補・参加作を全部）	all
-sideman a4f5d78b-b7e5-4f15-852f-5571d5bc90dd	Billy Harper（HOME 候補・参加作を全部）	all
-sideman 601df74c-e91f-4461-8846-92d9a12f7b29	George Coleman（HOME 候補・参加作を全部）	all
-sideman e0ee2a43-d7b9-4f99-88f4-c1b813eb98bf	Ed Blackwell（HOME 候補・参加作を全部）	all
-sideman d7dfd39c-c5fd-4c16-b7ec-6b59db246899	James Spaulding（HOME 候補・参加作を全部）	all
-sideman 9be59e25-f609-46b2-90cb-2db39b1a1910	Paul Motian（HOME 候補・参加作を全部）	all
-sideman 49ec7c05-548a-40fc-92a5-af400b8c286f	Richie Beirach（HOME 候補・参加作を全部）	all
-sideman 64287100-727f-4037-aa77-672588e5ac34	Nathaniel Bettis（HOME 候補・参加作を全部）	all
-sideman 1ad52d2e-0cde-4147-95a1-93bfb8cd56df	Bill Lee（HOME 候補・参加作を全部）	all
-sideman 9f133436-9bd1-4427-9fb7-120fabdf11aa	Cecil Bridgewater（HOME 候補・参加作を全部）	all
-sideman 790ed08c-c8f6-448c-a86d-a180e3113ca1	Clifford Jarvis（HOME 候補・参加作を全部）	all
-sideman d275af3f-2e09-49ca-a934-a93cb4485fb0	David Izenzon（HOME 候補・参加作を全部）	all
-sideman 6adbfe5b-6dab-4258-be79-8cb338d0780b	Earl Freeman（HOME 候補・参加作を全部）	all
-sideman 3477ebfd-a05b-4a2b-9050-e6d50d2b7e10	Eddie Moore（HOME 候補・参加作を全部）	all
-sideman aa79192b-162c-4962-ae56-382779e63898	Fred Hopkins（HOME 候補・参加作を全部）	all
-sideman dd21e106-2c27-430a-98a9-7039e1606abb	Steve Grossman（HOME 候補・参加作を全部）	all
-sideman 5bc9912b-4395-4f37-8bca-bde17e017f13	Guilherme Franco（HOME 候補・参加作を全部）	all
-sideman 653eb8e1-19a3-467e-a800-5b6e1e63e268	Hannibal Marvin Peterson（HOME 候補・参加作を全部）	all
-sideman e1c6e5cc-ef06-4648-b554-b3c603bca943	Henry Grimes（HOME 候補・参加作を全部）	all
-sideman 9ad42bd8-bf7e-4a8e-af90-3479a48a0eea	Herbie Lewis（HOME 候補・参加作を全部）	all
-sideman b335705f-bdf9-45a0-bead-43c331563a1c	Howard Johnson（HOME 候補・参加作を全部）	all
-sideman 7b922f82-00f0-438c-9853-17a08ec0b152	J.C. Moses（HOME 候補・参加作を全部）	all
-sideman 38c3cc9e-8aa1-4202-9ae5-e6c0cb783a4c	Juni Booth（HOME 候補・参加作を全部）	all
-sideman 537dcc0c-d804-45f4-aa3c-2184b7c6f6e7	Jean-François Jenny-Clark（HOME 候補・参加作を全部）	all
-sideman 7994e18e-b866-4dc4-9b16-2a13eb015d46	Jimmy Hopps（HOME 候補・参加作を全部）	all
-sideman 51f18da3-397d-4eca-961d-1e488fd0bc2e	John Gilmore（HOME 候補・参加作を全部）	all
-sideman aca6de3d-016a-4a2c-ade5-ba210fff31b3	John Stubblefield（HOME 候補・参加作を全部）	all
-sideman ba72fa6c-7fbc-42ca-b4a8-15c58dce8f26	Kenneth Nash（HOME 候補・参加作を全部）	all
-sideman 8358a63a-2b4b-4fee-a528-9fe4126b8045	Kiane Zawadi（HOME 候補・参加作を全部）	all
-sideman 4c9542b3-8567-4fb3-97bc-deab79b159c3	Lawrence D. “Butch” Morris（HOME 候補・参加作を全部）	all
-sideman 78ca061a-8862-4b31-aa87-14b187e4d77e	Lawrence Killian（HOME 候補・参加作を全部）	all
-sideman 138fe48e-9ae8-4cca-a712-76a67eef1dac	Leon Ndugu Chancler（HOME 候補・参加作を全部）	all
 sideman d446a688-e55b-4c4c-8d53-a21fa77588e2	Leroy Jenkins（HOME 候補・参加作を全部）	all
 sideman fcd2167b-ad73-4980-bf5f-7d71cfe94144	Lisle Atkinson（HOME 候補・参加作を全部）	all
 sideman b7eb7b38-7f51-45e9-b583-64303b24eabe	Lonnie Liston Smith（HOME 候補・参加作を全部）	all
