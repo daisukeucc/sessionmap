@@ -133,6 +133,14 @@ API（1 秒 1 回）で 1 作ずつ取る代わりに、MusicBrainz の JSON ダ
 
 手元で試すだけなら `THEME=citypop node build.js`。色そのものは `site.css` 先頭の `[data-theme=…]`（`sessionmap` は `index.html` の `:root`）にあり、色を変数で書いているので、ここの値を変えればサイト全体に効く。ファビコンとリンクカードの画像（`icons/`）は画像なので、テーマでは変わらない。
 
+## リンクカードの画像（og:image）
+
+note や X などにリンクを貼ったときのカードの画像。
+
+- アーティストページ: その人の相関図（共演の多い 25 人）の画像 `/og/artist/<slug>.png?v=…`。`worker.js` が初めて読まれたときに描き（`net.js` の `SessionNet.card` で SVG を作り、`vendor/resvg` で PNG にする）、Cloudflare のキャッシュにためる。`v` は図の中身と見た目の版（`net.js` の `CARD.v`）から `build.js` が作るので、共演者などが変わったときだけ新しい画像になる。見た目を変えたら `CARD.v` を上げる
+- アルバムのページ: ジャケット。見つかっていない作品と、そのほかのページはサイト共通の `icons/og.png`
+- 手元で 1 枚試すときは、Node で `SessionNet.card` の SVG を作り、`vendor/resvg` で PNG にする（`wrangler dev` は Node 26 だと esbuild が起動しないことがある）
+
 ## 生成
 
 ```bash

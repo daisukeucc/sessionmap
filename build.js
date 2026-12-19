@@ -145,6 +145,9 @@ const hasPage = id => !!M[id] && (id === ROOT || recsOf(id).length >= 2 || M[id]
 const GRAPH = SessionNet.build(Object.values(M).filter(m => hasPage(m.id)).map(m => ({id: m.id, name: m.name, inst: m.inst.split(/,\s*/)[0] || '', count: [...m.lead, ...m.grp, ...m.side].length, path: pA(m.id)})), Object.values(R).map(r => r.people.map(p => p.id)));
 const GIX = new Map(GRAPH.n.map((x, i) => [x[0], i]));
 const hasNet = id => GIX.has(id) && GRAPH.a[GIX.get(id)].length > 1;
+// アーティストページのリンクカード（og:image）: 相関図の画像。画像は worker.js が初めて読まれたときに描いてためておく。
+// URL の v は図の中身から作るので、共演者などが変わったときだけ新しい画像になる
+const cardImg = id => hasNet(id) ? `${SITE}/og/${pA(id).replace(/\.html$/, '')}.png?v=${require('crypto').createHash('sha1').update(SessionNet.cardKey(GRAPH, id)).digest('hex').slice(0, 10)}` : null;
 // TOP（HOME）にランダムで出す候補（名前で指定）。誰を出すかはブラウザ側で選ぶ
 // データに無い人・条件（共演者 20 人以上・参加作 8 作以上）に満たない人は自動で外す（下の POOL）
 const FAMOUS = [
@@ -650,7 +653,7 @@ const ldSong = key => ({'@context': 'https://schema.org', '@type': 'MusicComposi
 
 // ---- ページ枠 ----
 const CSS_HREF = 'assets/style.css';
-const shell = ({p, title, desc, body, label, ld, home = false, lead, net = false, sec, secs, img}) => {
+const shell = ({p, title, desc, body, label, ld, home = false, lead, net = false, sec, secs, img, card}) => {
   // 年・レーベルなど一覧系のページは「Home > Index > 種類（Index の該当欄）> このページ」にする
   const secK = sec && `list.html#${sec[0]}`, secL = sec && L(sec[1]);
   const asset = f => rel(`assets/${f}`);
@@ -676,7 +679,7 @@ ${home ? homeGo() : ''}<meta name="viewport" content="width=device-width, initia
 <meta property="og:url" content="${esc(abs(p))}">
 <meta property="og:locale" content="en_US">
 ${img ? `<meta property="og:image" content="${esc(img)}">
-<meta name="twitter:card" content="summary">` : `<meta property="og:image" content="${SITE}/og.png">
+<meta name="twitter:card" content="summary">` : `<meta property="og:image" content="${esc(card || SITE + '/og.png')}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">`}
@@ -745,7 +748,7 @@ const ctx = {M, G};
   for (const id of Object.keys(M).filter(hasPage)) {
     cur = pA(id);
     const m = M[id];
-    page({p: pA(id), title: L('tArtist', tName(id)), desc: L('dArtist', m, m.lead.length, m.grp.length, m.side.length, coOf(id).length), label: m.name, body: artistBody(id), ld: ldArtist(id), net: hasNet(id)});
+    page({p: pA(id), title: L('tArtist', tName(id)), desc: L('dArtist', m, m.lead.length, m.grp.length, m.side.length, coOf(id).length), label: m.name, body: artistBody(id), ld: ldArtist(id), net: hasNet(id), card: cardImg(id)});
   }
   for (const id of Object.keys(G)) {
     cur = pG(id);

@@ -290,7 +290,7 @@
           if (!done) anim = requestAnimationFrame(step); else startDrift();
         };
         place(0); anim = requestAnimationFrame(step);
-      } else { place(1); startDrift(); }
+      } else { from = null; place(1); startDrift(); } // 動きを減らす設定のとき: 最初から最終の位置に置く（from が "enter" のままだと位置が計算できない）
       prev = new Map(nodes.map((n, j) => [n.gi, P[j]]));
     };
 
@@ -321,5 +321,76 @@
     return {center: id => { if (byId.has(id) && byId.get(id) !== c) recenter(byId.get(id)); }};
   };
 
-  root.SessionNet = {build, ego, mount};
+  // ---- リンクカード（og:image）の図: 1200×630 の SVG を文字列で作る（DOM を使わない。worker.js が PNG にする）----
+  // 上にロゴ（画像。opt.logo に data URI）と「Musicians who recorded most with 〜」、その下にページと同じ配置の相関図（25 人）。
+  // 色は deep テーマ、文字は Source Sans 3 Bold（サイトの Noto Sans JP の英字と同じ形）
+  // v: カードの見た目を変えたら上げる（URL の版が変わり、ためてある古い画像を使わなくなる）
+  const CARD = {v: 1, W: 1200, H: 630, mapW: 1000, mapH: 468, mapY: 112, k: 25,
+    bg: '#05070a', bg2: '#0c1c24', glow: '#38c8e4', ink: '#e9f7fa', mute: '#8ba3aa', f1: '#b64a97', f2: '#3f95c8', f3: '#e2832e', f4: '#83ad3c', font: 'Source Sans 3'};
+  const xmlEsc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'}[c]));
+  // 図の中身（中心と共演者・線・楽器・作品数）と見た目の版。これが変わったときだけカードを描き直せばよい（build.js が URL の版に使う）
+  const cardKey = (g, centerId) => {
+    const c = g.n.findIndex(x => x[0] === centerId);
+    if (c < 0) return null;
+    const e = ego(g, c, CARD.k);
+    return JSON.stringify([CARD.v, e.ids.map(gi => g.n[gi].slice(0, 4)), e.edges]);
+  };
+  const card = (g, centerId, opt = {}) => {
+    const c = g.n.findIndex(x => x[0] === centerId);
+    if (c < 0) return null;
+    const e = ego(g, c, CARD.k);
+    if (e.ids.length < 2) return null;
+    const {W, H, mapW, mapH, mapY} = CARD, ox = (W - mapW) / 2;
+    const P = layout(e, mapW, mapH, {x: 150, y: 22});
+    const names = e.ids.map(gi => g.n[gi][1]), LY = labelY(P, names, mapW);
+    const max = Math.max(1, ...e.edges.map(x => x[2]));
+    const X = v => (ox + v).toFixed(1), Y = v => (mapY + v).toFixed(1);
+    const out = [];
+    out.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`);
+    // 背景: 図を囲む光の輪。輪の下側と上寄りの左右が明るく、上の真ん中は光がにじんで輪の内側の上半分を照らす。下側は細く薄い線だけ。
+    // 輪の芯の線もぼかして、まわりの光と一体に見せる（くっきりした線にしない）
+    const G = CARD.glow, rcx = W / 2, rcy = mapY + mapH / 2, rrx = 415, rry = 197;
+    // 輪に沿った明るさ（グラデーションは下から上へ。a は下 → 上の順）: 下は細い線だけ、上寄りの左右が明るく、上の真ん中はにじませる
+    const band = (id, color, a) => `<linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0">`
+      + [[0, a[0]], [.3, a[1]], [.55, a[2]], [.8, a[3]], [1, a[4]]].map(([o, v]) => `<stop offset="${o}" stop-color="${color}" stop-opacity="${v}"/>`).join('') + '</linearGradient>';
+    const blur = (id, d) => `<filter id="${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${d}"/></filter>`;
+    out.push('<defs>' + `<filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation=".8"/></filter>`
+      + blur('g1', 30) + blur('g2', 9) + blur('g3', 3) + blur('g4', .5)
+      + `<radialGradient id="bgg" cx="50%" cy="55%" r="80%"><stop offset="0" stop-color="${CARD.bg2}"/><stop offset="1" stop-color="${CARD.bg}"/></radialGradient>`
+      // 輪の内側の上半分を照らす光（輪の上端から下へ薄れる）
+      + `<radialGradient id="haze" cx="50%" cy="0%" r="100%" fx="50%" fy="0%"><stop offset="0" stop-color="${G}" stop-opacity=".22"/><stop offset=".45" stop-color="${G}" stop-opacity=".06"/><stop offset="1" stop-color="${G}" stop-opacity="0"/></radialGradient>`
+      + `<clipPath id="inside"><ellipse cx="${rcx}" cy="${rcy}" rx="${rrx}" ry="${rry}"/></clipPath>`
+      + band('rc', '#fff', [.02, .04, .05, .22, .1]) + band('rw', G, [.02, .04, .06, .3, .28]) + band('rf', G, [.02, .03, .05, .22, .3]) + band('rt', '#fff', [.2, .06, 0, 0, 0])
+      + '</defs>');
+    out.push(`<rect width="${W}" height="${H}" fill="url(#bgg)"/>`);
+    out.push(`<ellipse cx="${rcx}" cy="${rcy - rry * .5}" rx="${rrx}" ry="${rry * .9}" fill="url(#haze)" clip-path="url(#inside)" filter="url(#g2)"/>`);
+    out.push(`<ellipse cx="${rcx}" cy="${rcy - rry * .95}" rx="${rrx * .9}" ry="${rry * .35}" fill="${G}" fill-opacity=".05" filter="url(#g1)"/>`);
+    out.push(`<ellipse cx="${rcx}" cy="${rcy}" rx="${rrx}" ry="${rry}" fill="none" stroke="url(#rf)" stroke-width="34" filter="url(#g1)"/>`);
+    out.push(`<ellipse cx="${rcx}" cy="${rcy}" rx="${rrx}" ry="${rry}" fill="none" stroke="url(#rw)" stroke-width="10" filter="url(#g2)"/>`);
+    out.push(`<ellipse cx="${rcx}" cy="${rcy}" rx="${rrx}" ry="${rry}" fill="none" stroke="url(#rc)" stroke-width="4" filter="url(#g3)"/>`);
+    // 下側は細い線だけにする（太い光は下では消してある）
+    out.push(`<ellipse cx="${rcx}" cy="${rcy}" rx="${rrx}" ry="${rry}" fill="none" stroke="url(#rt)" stroke-width=".8" filter="url(#g4)"/>`);
+    if (opt.logo) out.push(`<image x="${(W - 265) / 2}" y="41" width="265" height="66" xlink:href="${opt.logo}" href="${opt.logo}"/>`);
+    out.push(`<text x="${W / 2}" y="124" text-anchor="middle" font-family="${CARD.font}" font-weight="700" font-size="24"><tspan fill="${CARD.mute}">Musicians who recorded most with </tspan><tspan fill="${CARD.ink}">${xmlEsc(names[0])}</tspan></text>`);
+    // 線（中心から出る線は少し濃く）
+    out.push(`<g stroke="${CARD.mute}" stroke-linecap="round">`);
+    for (const [a, b, w] of e.edges) out.push(`<line x1="${X(P[a].x)}" y1="${Y(P[a].y)}" x2="${X(P[b].x)}" y2="${Y(P[b].y)}" stroke-width="${(0.8 + 7.2 * w / max).toFixed(1)}" stroke-opacity="${a === 0 ? .2 : .07}"/>`);
+    out.push('</g>');
+    // 点と名前（中心は最後に描いて一番上に）
+    const order = [...e.ids.keys()].slice(1).concat(0);
+    for (const i of order) {
+      const [, name, inst, cnt] = g.n[e.ids[i]];
+      const r = i ? Math.max(3.5, Math.min(10, 2.5 + Math.sqrt(cnt) * 1.3)) : 11.5, x = P[i].x, y = P[i].y;
+      if (!i) out.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r + 7}" fill="none" stroke="${CARD.ink}" stroke-width="2" stroke-opacity=".12"/>`);
+      out.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="${CARD[fam(inst)]}" filter="url(#soft)"/>`);
+      const t = i
+        ? (() => { const left = x < mapW / 2; return `x="${X(x + (left ? -(r + 6) : r + 6))}" y="${Y(LY[i])}" text-anchor="${left ? 'end' : 'start'}" font-size="14.5"`; })()
+        : `x="${X(x)}" y="${Y(y + r + 18)}" text-anchor="middle" font-size="21" letter-spacing=".21"`;
+      out.push(`<text ${t} font-family="${CARD.font}" font-weight="700" fill="${CARD.ink}">${xmlEsc(name)}</text>`);
+    }
+    out.push('</svg>');
+    return out.join('');
+  };
+
+  root.SessionNet = {build, ego, mount, card, cardKey};
 })(typeof window !== 'undefined' ? window : globalThis);
