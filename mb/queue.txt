@@ -5,17 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-sideman 6b2e6e7c-4289-447c-a3dc-120e386da267	Kenny Barron（HOME 候補・参加作を全部）	all
-sideman 3f658e7f-4f44-4493-942c-ede5033bc6f7	Mal Waldron（HOME 候補・参加作を全部）	all
-sideman 880e5e0d-d39d-44bb-b34b-9d12437a64b6	Andrew Cyrille（HOME 候補・参加作を全部）	all
-sideman 4da58868-23ff-4839-b7f3-e79b00cf6d6f	John Surman（HOME 候補・参加作を全部）	all
-sideman c27cac8e-4c4a-48c0-a4ba-41399b9c176d	Sun Ra（HOME 候補・参加作を全部）	all
-sideman b2dcc67a-45f9-4b9f-8221-3da4e0d32491	Albert Ayler（HOME 候補・参加作を全部）	all
-sideman a61d8b20-9df6-4f05-81c2-10c607803ac5	Buster Williams（HOME 候補・参加作を全部）	all
-sideman 499a147a-945f-40b4-bb0f-2033bce487d7	Michael Mantler（HOME 候補・参加作を全部）	all
-sideman 89380b6c-0961-44ad-a7fe-f9115d840aac	David Murray（HOME 候補・参加作を全部）	all
-sideman 7519be1f-21e0-4f74-88ef-7eb070b696f6	Richard Davis（HOME 候補・参加作を全部）	all
-sideman 6a5e6105-b1c4-4c5c-97ae-5ee4b7f746b4	Terje Rypdal（HOME 候補・参加作を全部）	all
 sideman ca0e5f9d-838a-4685-9b82-e30e35ff4bf1	Reggie Workman（HOME 候補・参加作を全部）	all
 sideman 1b34c019-0d99-40d6-a1fd-d0648a66304c	Jon Christensen（HOME 候補・参加作を全部）	all
 sideman adf3879a-e091-4f73-8792-861a7a3e3abe	Don Cherry（HOME 候補・参加作を全部）	all
