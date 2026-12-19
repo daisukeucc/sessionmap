@@ -5,14 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-sideman ca0e5f9d-838a-4685-9b82-e30e35ff4bf1	Reggie Workman（HOME 候補・参加作を全部）	all
-sideman 1b34c019-0d99-40d6-a1fd-d0648a66304c	Jon Christensen（HOME 候補・参加作を全部）	all
-sideman adf3879a-e091-4f73-8792-861a7a3e3abe	Don Cherry（HOME 候補・参加作を全部）	all
-sideman 8dba3cd5-5ed9-4472-8b38-c77ffc52b965	Evan Parker（HOME 候補・参加作を全部）	all
-sideman 021d7a1f-3eb4-4343-9ef9-5b2452d175e4	Han Bennink（HOME 候補・参加作を全部）	all
-sideman 58060aaa-a27b-46d4-9b30-21d45decf674	Palle Danielsson（HOME 候補・参加作を全部）	all
-sideman 23f68d2b-edef-4e97-9250-8cee9ceb992c	Charles Tolliver（HOME 候補・参加作を全部）	all
-sideman bfb665cf-1701-4e26-8e46-551b9da1ee7d	Arild Andersen（HOME 候補・参加作を全部）	all
 sideman b33420e0-1eba-4fa1-9d5c-3a8d8af79ee8	Harold Mabern（HOME 候補・参加作を全部）	all
 sideman cf362673-150d-4a99-8e7b-22a5fbaaf713	Cecil McBee（HOME 候補・参加作を全部）	all
 sideman 5a8f286f-cb7c-4e31-b021-935173f160ed	Larry Coryell（HOME 候補・参加作を全部）	all
