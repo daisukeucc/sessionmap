@@ -35,7 +35,10 @@ jobs:
     outputs:
       added: ${{ steps.import.outputs.added }}
     steps:
+      # 待っている間に前の回が push しても、その結果から始める（起動したときの古い main から始めると、同じ取り込みをやり直してしまう）
       - uses: actions/checkout@v5
+        with:
+          ref: main
 
       - uses: actions/setup-node@v5
         with:
