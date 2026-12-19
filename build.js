@@ -913,9 +913,8 @@ $('share').onclick = function () {
   var why = function (e) { $('msg').textContent = 'Could not share the image (' + (e && e.name || e) + ', canShare: ' + (navigator.canShare ? navigator.canShare({files: [file]}) : 'none') + '). Use "Save image" and "Copy text".'; };
   if (!navigator.share) { why('no share'); return; }
   navigator.share({files: [file], text: text}).catch(function (e) { if (e.name !== 'AbortError') why(e); });
-  // X のアプリが本文を受け取らないことがあるので、本文はクリップボードにも入れておく（投稿画面で貼り付ければよい）。
-  // 共有画面を開くのが先（スマホでは、ボタンを押した直後でないと共有画面が開かない）
-  copy(text);
+  // 本文のコピーはここではしない（Safari では、共有画面を開いた直後にクリップボードへ書き込むと共有が止まる。
+  // X のアプリが本文を受け取らなかったときは「Copy text」で貼り付ける）
 };
 show();
 </script>
