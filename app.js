@@ -159,6 +159,27 @@ document.addEventListener('click', e => {
   if (b) openClip(b.previousElementSibling);
 });
 
+// ---- 共有ボタン: OS の共有画面が使えるとき（主にスマホ）はそれを開き、使えないときはページの URL をコピーする ----
+document.querySelectorAll('[data-share]').forEach(b => { b.hidden = false; });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-share]');
+  if (!b) return;
+  const url = document.querySelector('link[rel=canonical]')?.href || location.href.split('#')[0];
+  const title = document.title.replace(/ \| SessionMap$/, '');
+  const touch = matchMedia('(pointer: coarse)').matches;
+  if (touch && navigator.share) { try { await navigator.share({title, url}); } catch (err) {} return; }
+  const label = b.querySelector('span');
+  // クリップボードの API が使えないとき（古いブラウザなど）は、隠した入力欄を使ってコピーする
+  let ok = false;
+  try { await navigator.clipboard.writeText(url); ok = true; } catch (err) {
+    const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select();
+    try { ok = document.execCommand('copy'); } catch (err2) {} t.remove();
+  }
+  if (!ok) return;
+  label.textContent = 'Link copied'; b.classList.add('done');
+  clearTimeout(b._t); b._t = setTimeout(() => { label.textContent = 'Share'; b.classList.remove('done'); }, 1800);
+});
+
 // ---- A–Z の絞り込み（レーベル一覧）: 押した頭文字の項目だけを出す。All で元に戻す ----
 const azPick = b => {
   const nav = b.closest('[data-azf]'), box = nav.nextElementSibling, c = b.dataset.az;

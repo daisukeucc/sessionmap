@@ -252,6 +252,8 @@ const shopLinks = r => {
 
 const mlink = id => hasPage(id) ? `<a href="${href(pA(id))}">${esc(M[id].name)}</a>` : `<span class="nolink">${esc(M[id].name)}</span>`;
 const glink = id => `<a href="${href(pG(id))}">${esc(G[id].name)}</a>`;
+// 共有ボタン（スマホは OS の共有画面、パソコンはリンクをコピー。app.js が動かすので、JavaScript が無いときは隠したまま）
+const shareBtn = () => `<button type="button" class="share" data-share hidden><svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M6 1v7M3 3.6 6 .8l3 2.8M2 6.5v4h8v-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button>`;
 const nlink = id => G[id] ? glink(id) : M[id] ? mlink(id) : esc(id);
 // 前もって調べたジャケット画像（mb/covers.json、tools/covers.js が作る）。画像そのものは置かず、配信元の URL を埋め込む
 // レコード（アナログ盤）の発売の一覧（tools/vinyl.js が作る）。作品 ID → {at, v: [[発売日, 国, レーベル, 品番, 注記, 盤の MBID, バーコード], ...]}
@@ -337,7 +339,7 @@ const artistBody = (id, home = false) => {
       <${home ? 'h2' : 'h1'} class="disp"><a class="restart" href="${href(pA(id))}" data-restart>${esc(m.name)}</a></${home ? 'h2' : 'h1'}>
     </div>
     </div>
-    <div class="hmeta">${flags(m.cc)}${wikiTitle(id) ? `<a class="wiki" href="${esc(wikiUrl(wikiTitle(id)))}"${wikiLang(wikiTitle(id))[0] === 'en' ? ` data-wiki="${esc(wikiTitle(id))}"` : ` hreflang="${wikiLang(wikiTitle(id))[0]}"`} target="_blank" rel="noopener">Wikipedia</a>` : ''}</div></div>
+    <div class="hmeta">${flags(m.cc)}${wikiTitle(id) ? `<a class="wiki" href="${esc(wikiUrl(wikiTitle(id)))}"${wikiLang(wikiTitle(id))[0] === 'en' ? ` data-wiki="${esc(wikiTitle(id))}"` : ` hreflang="${wikiLang(wikiTitle(id))[0]}"`} target="_blank" rel="noopener">Wikipedia</a>` : ''}${shareBtn()}</div></div>
     <div class="statrow"><div class="stats"><div><b>${instKeys(m).map(k => INST[k] ? `<a href="${href(pI(k))}" title="${esc(instName(k))}">${esc(k)}</a>` : esc(k)).join(', ')}</b>${esc(L('inst'))}</div>${jstat(lead.length, 'leadWorks', 'lead')}${jstat(grp.length, 'groupWorks', 'grp')}${jstat(side.length, 'sideWorks', 'side')}${jstat(co.length, 'coPlayers', 'co')}</div>${m.groups.length ? `<div class="chips">${m.groups.map(g => `<a href="${href(pG(g))}">${esc(G[g].name)} <small>${esc(G[g].members.find(p => p.id === id).years)}</small></a>`).join('')}</div>` : ''}</div>
     ${home ? '' : artistLede(m, lead, grp, side, co)}
   </div></section>
@@ -549,7 +551,7 @@ const albumBody = id => {
       <p class="where">${r.lead.map(nlink).join(' &amp; ')}${r.grp ? esc(L('groupCredit')) : ''}</p>
       <h1 class="disp">${esc(r.title)}</h1>
       ${native(r.native)}
-      <div class="facts"><span>${ylink(r.year, esc(L('year', yr(r.year))))}</span>${r.label ? `<span>${llink(r.label)}</span>` : ''}<span>${esc(L('nPlayers', r.people.length))}</span></div>
+      <div class="facts"><span>${ylink(r.year, esc(L('year', yr(r.year))))}</span>${r.label ? `<span>${llink(r.label)}</span>` : ''}<span>${esc(L('nPlayers', r.people.length))}</span>${shareBtn()}</div>
       ${stylesOf(r).length ? `<p class="stytags" title="${esc(L('styleSrc'))}">${stylesOf(r).map(stlink).join('')}</p>` : ''}
       ${albumLede(r)}
       <table>
