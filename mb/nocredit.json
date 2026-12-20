@@ -1,4 +1,12 @@
 {
+ "20": [
+  [
+   "Medeski, Martin & Wood",
+   "Medeski Martin & Wood"
+  ],
+  "20",
+  2011
+ ],
  "1995": [
   [
    "富樫雅彦",
@@ -136,6 +144,21 @@
   ],
   "デュオ・ライブ 1984",
   2014
+ ],
+ "1998-06-08-jazz-festival-new-york-ny-usa": [
+  [
+   "Medeski, Martin & Wood",
+   "Medeski Martin & Wood"
+  ],
+  "1998-06-08: Jazz Festival: New York, NY, USA",
+  1998
+ ],
+ "1998-10-13-thomas-wolfe-auditorium-asheville-nc": [
+  [
+   "Medeski, Martin & Wood"
+  ],
+  "1998-10-13 Thomas Wolfe Auditorium, Asheville, NC",
+  1998
  ],
  "1999-2-26-live": [
   [
@@ -5730,6 +5753,14 @@
   "Free Form Improvisation Ensemble 2013",
   2015
  ],
+ "free-magic": [
+  [
+   "Medeski, Martin & Wood",
+   "Medeski Martin & Wood"
+  ],
+  "Free Magic",
+  2012
+ ],
  "freebop": [
   [
    "Benjamin Koppel",
@@ -8111,6 +8142,14 @@
   1986,
   1
  ],
+ "keep-it-blue": [
+  [
+   "Lorenzo",
+   "Medeski, Martin & Wood"
+  ],
+  "Keep It Blue",
+  2003
+ ],
  "keep-searchin": [
   [
    "Steve Turre"
@@ -10281,7 +10320,8 @@
    "Masabumi Kikuchi"
   ],
   "空",
-  1988
+  1988,
+  1
  ],
  "mb-1efc9660": [
   [
@@ -10305,7 +10345,8 @@
    "Masabumi Kikuchi"
   ],
   "風",
-  1988
+  1988,
+  1
  ],
  "mb-285e6204": [
   [
@@ -10313,7 +10354,8 @@
    "Masabumi Kikuchi"
   ],
   "水",
-  1988
+  1988,
+  1
  ],
  "mb-2ad42b80": [
   [
@@ -10471,7 +10513,8 @@
    "Masabumi Kikuchi"
   ],
   "識",
-  1988
+  1988,
+  1
  ],
  "mb-739d75f8": [
   [
@@ -10550,7 +10593,8 @@
    "Masabumi Kikuchi"
   ],
   "地",
-  1988
+  1988,
+  1
  ],
  "mb-8c8f10c6": [
   [
@@ -10645,7 +10689,8 @@
    "Masabumi Kikuchi"
   ],
   "火",
-  1988
+  1988,
+  1
  ],
  "mb-ba749e50": [
   [
@@ -12443,6 +12488,15 @@
   ],
   "Olympia, Mar. 6th, 1965, Part 2",
   2002
+ ],
+ "omnisphere": [
+  [
+   "Medeski, Martin & Wood",
+   "Medeski Martin & Wood",
+   "Alarm Will Sound"
+  ],
+  "Omnisphere",
+  2018
  ],
  "on-fire-again": [
   [
