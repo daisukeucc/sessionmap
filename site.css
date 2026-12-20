@@ -55,6 +55,9 @@ a.lang{display:inline-flex;align-items:center;text-decoration:none}
 /* 再生系のボタンは、PC では横に 1 行、スマホでは縦に 2 段（幅は広い方にそろえる） */
 .shop .listen{gap:10px}
 @media (max-width:700px){.shop .listen{display:grid;justify-content:start}}
+/* 作品ページの再生・販売のボタン: PC はジャケットの下（右の列の下が空かないように）、スマホは共演者の表の下 */
+.shop.sp{display:none}
+@media (max-width:700px){.shop.pc{display:none}.shop.sp{display:grid}}
 /* Index のミュージシャン一覧: 縦の段組みではなく左→右・上→下の順に並べ、頭文字ごとに見出しを入れる
    （A–Z で飛んだあと、下へスクロールすればその頭文字の人を順に全部見られるように） */
 .list.rows{columns:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:32px}

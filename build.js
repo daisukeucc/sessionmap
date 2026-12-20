@@ -247,11 +247,12 @@ const SHOPS = [
 ];
 // 「Listen」の段に縦に並べる再生系のボタン
 const PLAY = new Set(['apple', 'youtube']);
-const shopLinks = r => {
+// at: PC 用（ジャケットの下）は pc、スマホ用（共演者の表の下）は sp。どちらか一方だけ見せる（site.css）
+const shopLinks = (r, at) => {
   const q = encodeURIComponent(`${leaderNames(r)} ${r.title}`);
   // 試聴できる Apple Music は「Listen」の段に目立つボタンで、販売サイトは「Buy」の段に並べる
   const a = ([k, name, g, u]) => `<a href="${esc(k === 'apple' && COVERS[r.id]?.k === 'it' ? COVERS[r.id].l.replace('/us/', g === 'jp' ? '/jp/' : '/us/') : u(q))}" data-shop="${k}" data-region="${g}" data-r="${esc(r.id)}"${PLAY.has(k) ? ' class="play"' : ''} target="_blank" rel="noopener nofollow"${g === 'jp' ? ' hidden' : ''}>${PLAY.has(k) ? '<svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path d="M0 0v12l10-6z" fill="currentColor"/></svg>' : ''}${PLAY.has(k) ? `<b>${esc(name)}</b>` : esc(name)}</a>`;
-  return `<div class="shop"><div class="btns listen" role="group" aria-label="${esc(L('listen'))}">${SHOPS.filter(x => PLAY.has(x[0])).map(a).join('')}</div><div class="btns" role="group" aria-label="${esc(L('buy'))}">${SHOPS.filter(x => !PLAY.has(x[0])).map(a).join('')}</div></div>`;
+  return `<div class="shop ${at}"><div class="btns listen" role="group" aria-label="${esc(L('listen'))}">${SHOPS.filter(x => PLAY.has(x[0])).map(a).join('')}</div><div class="btns" role="group" aria-label="${esc(L('buy'))}">${SHOPS.filter(x => !PLAY.has(x[0])).map(a).join('')}</div></div>`;
 };
 
 const mlink = id => hasPage(id) ? `<a href="${href(pA(id))}">${esc(M[id].name)}</a>` : `<span class="nolink">${esc(M[id].name)}</span>`;
@@ -550,7 +551,7 @@ const albumBody = id => {
   const rel2 = Object.values(R).filter(o => o.id !== id).map(o => [o, o.people.filter(p => ids.has(p.id)).length]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1] || yk(a[0].year) - yk(b[0].year));
   return `
   <section class="band"><div class="in rec">
-    <div>${cover(r, true)}<p class="credit" data-credit="${esc(r.id)}"${coverKnown(r.id) ? ' data-fixed' : ''}>${coverCredit(r)}</p></div>
+    <div>${cover(r, true)}<p class="credit" data-credit="${esc(r.id)}"${coverKnown(r.id) ? ' data-fixed' : ''}>${coverCredit(r)}</p>${shopLinks(r, 'pc')}</div>
     <div>
       <p class="where">${r.lead.map(nlink).join(' &amp; ')}${r.grp ? esc(L('groupCredit')) : ''}</p>
       <h1 class="disp">${esc(r.title)}</h1>
@@ -563,7 +564,7 @@ const albumBody = id => {
         <tbody>${r.people.map(p => `<tr><td>${mlink(p.id)}${r.lead.includes(p.id) ? `<span class="ldr">${esc(L('leader'))}</span>` : isMember(r.grp, p.id) ? `<span class="ldr mem">${esc(L('member'))}</span>` : ''}</td><td><span class="role">${esc(p.role)}</span></td><td class="num">${recsOf(p.id).length}</td></tr>`).join('')}</tbody>
       </table>
       ${DGCREW.has(id) && HANDCREW[id] && HANDCREW[id].p ? `<p class="vsrc">${esc(L('crewSrcHand'))}</p>` : DGCREW.has(id) && (DISCOGS[id] || {}).pr ? `<p class="vsrc">${esc(L('crewSrc'))} (<a href="https://www.discogs.com/release/${DISCOGS[id].pr}" target="_blank" rel="noopener">data provided by Discogs</a>)</p>` : ''}
-      ${shopLinks(r)}
+      ${shopLinks(r, 'sp')}
     </div>
   </div></section>
   ${trackList(r)}
