@@ -112,7 +112,17 @@ async function pickRelease(rgid) {
   for (const c of cands.slice(0, 3)) {
     const r = await ws(`release/${c.id}`, REL_INC);
     if (!best) best = r;
-    if (performers(r)) return r;
+    if (performers(r)) { best = r; break; }
+  }
+  // 日本盤は本国の盤より数日〜数週間早く出ることが多い。日本盤を選んだときに、1 年以内に出たほかの国の盤があれば、
+  // レーベルはそちら（本国の盤）を使う（例: Medeski Martin & Wood『The Dropper』は日本盤が東芝EMI、本国は Blue Note）
+  if (best && best.country === 'JP' && best.date) {
+    const day = d => Date.parse(d.padEnd(10, '-01').slice(0, 10)), t0 = day(best.date);
+    const home = cands.find(c => c.country && c.country !== 'JP' && c.date && day(c.date) - t0 < 365 * 864e5);
+    if (home) {
+      const h = await ws(`release/${home.id}`, REL_INC);
+      if ((h['label-info'] || []).some(l => l.label)) best = {...best, 'label-info': h['label-info']};
+    }
   }
   return best;
 }

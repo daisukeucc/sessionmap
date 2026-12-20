@@ -5,6 +5,7 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
+6eed1ed9-ab02-45cd-a306-828bc1b98671	Medeski Martin & Wood（リーダー作を全部）	all
 sideman c6a841d8-78d4-4b76-afa0-b848afaf5edb	Olu Dara（HOME 候補・参加作を全部）	all
 sideman 67e01698-0843-4b46-adce-79b3328e8828	Onaje Allan Gumbs（HOME 候補・参加作を全部）	all
 sideman e73a9a6f-4636-4fbf-887d-622741725a24	Jimmy Owens（HOME 候補・参加作を全部）	all
