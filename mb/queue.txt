@@ -5,8 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-sideman 255497f8-26fb-4044-b97e-d4787d5974f6	Billy Cobham（HOME 候補・参加作を全部）	all
-sideman c0050289-6969-437d-be83-0fcb608ead5c	Bennie Maupin（HOME 候補・参加作を全部）	all
 sideman 5ab6ca23-9e17-43f2-ad92-869d28bdbf11	Stanley Clarke（HOME 候補・参加作を全部）	all
 sideman dfe8c9e1-10c0-49ab-a07a-5b4c60179611	Joe Zawinul（HOME 候補・参加作を全部）	all
 sideman fd64e185-9973-44d5-ad09-5d5562804292	Abdullah Ibrahim（HOME 候補・参加作を全部）	all
