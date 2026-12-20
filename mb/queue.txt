@@ -5,6 +5,12 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
+4b1fbfac-7773-433e-a923-4861503d66f8	菊地成孔（リーダー作を全部）	all
+bd734f4a-1390-4060-bec0-fb1d5d2865cd	DATE COURSE PENTAGON ROYAL GARDEN（菊地成孔のバンド・全部）	all
+0f651544-665b-42b1-92cd-4228d1699575	Naruyoshi Kikuchi Dub Sextet（全部）	all
+a2375c86-697d-41ca-918f-e4a1d586b182	菊地成孔とペペ・トルメント・アスカラール（全部）	all
+ae39624c-8714-49f9-8b45-974a577a0689	Tipographica（菊地成孔が参加したバンド・全部）	all
+846e63e3-ce7b-441b-a600-f1660f11be00	Otomo Yoshihide’s New Jazz Ensemble（菊地成孔が参加したバンド・全部）	all
 sideman 5ab6ca23-9e17-43f2-ad92-869d28bdbf11	Stanley Clarke（HOME 候補・参加作を全部）	all
 sideman dfe8c9e1-10c0-49ab-a07a-5b4c60179611	Joe Zawinul（HOME 候補・参加作を全部）	all
 sideman fd64e185-9973-44d5-ad09-5d5562804292	Abdullah Ibrahim（HOME 候補・参加作を全部）	all
