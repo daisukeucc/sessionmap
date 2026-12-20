@@ -241,13 +241,15 @@ const SHOPS = [
   ['hmv', 'HMV', 'jp', q => `https://www.hmv.co.jp/search/keyword_${q}/sort_datedesc/target_ALL/type_sr/`],
   ['diskunion', 'disk union', 'jp', q => `https://diskunion.net/search/product?base_search%5Bkeyword_search%5D=${q}`],
   ['rakuten', 'Rakuten Books', 'jp', q => `https://books.rakuten.co.jp/search?sitem=${q}&g=002`],
-  ['discogs', 'Discogs (used copies)', 'all', q => `https://www.discogs.com/search/?q=${q}&type=release`]
+  ['discogs', 'Discogs (used copies)', 'all', q => `https://www.discogs.com/search/?q=${q}&type=release`],
+  // Apple Music に無いレアな作品も聴けることがあるので、「Listen」の段に YouTube の検索結果へのリンクも出す（作品があるかは確かめない）
+  ['youtube', 'Search on YouTube', 'all', q => `https://www.youtube.com/results?search_query=${q}`]
 ];
 const shopLinks = r => {
   const q = encodeURIComponent(`${leaderNames(r)} ${r.title}`);
   // 試聴できる Apple Music は「Listen」の段に目立つボタンで、販売サイトは「Buy」の段に並べる
   const a = ([k, name, g, u]) => `<a href="${esc(k === 'apple' && COVERS[r.id]?.k === 'it' ? COVERS[r.id].l.replace('/us/', g === 'jp' ? '/jp/' : '/us/') : u(q))}" data-shop="${k}" data-region="${g}" data-r="${esc(r.id)}"${k === 'apple' ? ' class="play"' : ''} target="_blank" rel="noopener nofollow"${g === 'jp' ? ' hidden' : ''}>${k === 'apple' ? '<svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path d="M0 0v12l10-6z" fill="currentColor"/></svg>' : ''}${k === 'apple' ? `<b>${esc(name)}</b>` : esc(name)}</a>`;
-  return `<div class="shop"><div class="btns" role="group" aria-label="${esc(L('listen'))}">${SHOPS.filter(x => x[0] === 'apple').map(a).join('')}</div><div class="btns" role="group" aria-label="${esc(L('buy'))}">${SHOPS.filter(x => x[0] !== 'apple').map(a).join('')}</div></div>`;
+  return `<div class="shop"><div class="btns" role="group" aria-label="${esc(L('listen'))}">${SHOPS.filter(x => x[0] === 'apple' || x[0] === 'youtube').map(a).join('')}</div><div class="btns" role="group" aria-label="${esc(L('buy'))}">${SHOPS.filter(x => x[0] !== 'apple' && x[0] !== 'youtube').map(a).join('')}</div></div>`;
 };
 
 const mlink = id => hasPage(id) ? `<a href="${href(pA(id))}">${esc(M[id].name)}</a>` : `<span class="nolink">${esc(M[id].name)}</span>`;
