@@ -5,14 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-sideman d446a688-e55b-4c4c-8d53-a21fa77588e2	Leroy Jenkins（HOME 候補・参加作を全部）	all
-sideman fcd2167b-ad73-4980-bf5f-7d71cfe94144	Lisle Atkinson（HOME 候補・参加作を全部）	all
-sideman b7eb7b38-7f51-45e9-b583-64303b24eabe	Lonnie Liston Smith（HOME 候補・参加作を全部）	all
-sideman 9b477a2b-02f6-4192-adaf-14991aa58629	Makaya Ntshoko（HOME 候補・参加作を全部）	all
-sideman 92f64d31-11a6-4fe1-b2a4-58f04cefb9e9	Malachi Favors（HOME 候補・参加作を全部）	all
-sideman 354203a0-fa53-4296-9094-12a232da0503	Marshall Allen（HOME 候補・参加作を全部）	all
-sideman 53b9e1e3-ee9f-4c73-9cc8-6781ee976cf6	James Mtume（HOME 候補・参加作を全部）	all
-sideman e58cdacf-c655-4848-a570-7d3f3fb11935	Oliver Lake（HOME 候補・参加作を全部）	all
 sideman c6a841d8-78d4-4b76-afa0-b848afaf5edb	Olu Dara（HOME 候補・参加作を全部）	all
 sideman 67e01698-0843-4b46-adce-79b3328e8828	Onaje Allan Gumbs（HOME 候補・参加作を全部）	all
 sideman e73a9a6f-4636-4fbf-887d-622741725a24	Jimmy Owens（HOME 候補・参加作を全部）	all
