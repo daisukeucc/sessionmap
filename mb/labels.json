@@ -1,0 +1,14 @@
+{
+ "#": ["手で直したレーベル。MusicBrainz の盤の情報では最初に出したレーベルを正しく選べない作品用。キーは release-group の MBID、値は [レーベル名, 作品名]", ""],
+ "88bb0b69-c1fe-3b36-9d48-b179a05e212e": ["Philips", "Dizzy Gillespie & The Double Six of Paris"],
+ "80abeaef-6c4f-45c6-abe7-0029b33dd2e1": ["Pacific Jazz", "Joe Pass / For Django"],
+ "2907df97-1f1e-35fb-88e3-44d90438e876": ["Horizon", "Charlie Haden / The Golden Number"],
+ "a304480f-4c72-4915-ad50-9d7febe69b81": ["Nimbus West Records", "Adele Sebastian / Desert Fairy Princess"],
+ "6814da23-84cd-3353-902b-cfb83de507dc": ["Columbia", "Miles Davis / In Concert: Live at Philharmonic Hall"],
+ "19c93342-8698-348a-bd0e-2d6dfc0c91d4": ["Columbia", "Herbie Hancock & Foday Musa Suso / Village Life"],
+ "4942f382-8e44-3d31-9b50-07fb940598ea": ["Verve", "Herbie Hancock / Gershwin's World"],
+ "d7350d84-9890-4570-b300-cfe49e9e37f1": ["Resonance Records", "Charles Mingus / The Lost Album from Ronnie Scott's"],
+ "71f35408-d829-3462-b574-00ad2fe4d661": ["Nessa Records", "Roscoe Mitchell Art Ensemble / Congliptious"],
+ "f0c89a63-6cb0-4b5f-9ced-79396b58a191": ["Brainfeeder", "Thundercat / Drunk"],
+ "bc44e92a-12d5-4299-ad8f-fd80f1fc8d95": ["Columbia", "Bill Evans & George Russell Orchestra / Living Time"]
+}

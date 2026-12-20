@@ -105,6 +105,9 @@ const dgRole = s => {
 const SKIP_TYPES = ['Compilation', 'DJ-mix', 'Remix', 'Demo', 'Mixtape/Street', 'Interview', 'Audiobook', 'Spokenword'];
 const REL_INC = 'inc=artist-credits+labels+recordings+release-groups+artist-rels+recording-level-rels';
 const performers = rel => [...(rel.relations || []), ...rel.media.flatMap(m => (m.tracks || []).flatMap(t => t.recording.relations || []))].filter(r => roleOf(r).length).length;
+// 海外の作品を日本で出していたレーベル（日本盤のレーベルがこれなら、本国の盤のレーベルに置き換える）。
+// DIW のような日本で最初に作品を出すレーベルや、日本盤でも本国のレーベル名（Impulse! など）が載っている盤はそのまま
+const JP_LICENSEE = /東芝|toshiba|emi music japan|victor|ビクター|cbs\/sony|sony records|sony music|epic\/sony|^king|キング|nippon columbia|日本コロムビア|teichiku|テイチク|warner-pioneer|ワーナー|polydor|ポリドール|polystar|universal|bmg|alfa|vap|pony canyon|ポニー|beat records|eastworld|avex|tokuma|徳間|phonogram|フォノグラム/i;
 async function pickRelease(rgid) {
   const list = (await ws('release', `release-group=${rgid}&limit=100&inc=media`)).releases;
   const cands = list.filter(r => (r.status || 'Official') === 'Official').sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
@@ -114,11 +117,14 @@ async function pickRelease(rgid) {
     if (!best) best = r;
     if (performers(r)) { best = r; break; }
   }
-  // 日本盤は本国の盤より数日〜数週間早く出ることが多い。日本盤を選んだときに、1 年以内に出たほかの国の盤があれば、
-  // レーベルはそちら（本国の盤）を使う（例: Medeski Martin & Wood『The Dropper』は日本盤が東芝EMI、本国は Blue Note）
-  if (best && best.country === 'JP' && best.date) {
-    const day = d => Date.parse(d.padEnd(10, '-01').slice(0, 10)), t0 = day(best.date);
-    const home = cands.find(c => c.country && c.country !== 'JP' && c.date && day(c.date) - t0 < 365 * 864e5);
+  // 日本盤は本国の盤より数日〜数週間早く出ることが多い。いちばん早い盤が日本盤で、その後 1 年以内にほかの国の盤が出ていれば、
+  // レーベルはそちら（本国の盤）を使う（例: Medeski Martin & Wood『The Dropper』は日本盤が東芝EMI、本国は Blue Note）。
+  // 日本盤が後から出た再発盤のときや、日本盤のレーベルが JP_LICENSEE に当たらないときは、日本盤のレーベルのまま
+  const day = d => Date.parse(d.padEnd(10, '-01').slice(0, 10));
+  const jpLabel = (best && best['label-info'] || []).map(l => l.label && l.label.name).filter(Boolean);
+  if (best && best.country === 'JP' && best.date && cands[0] && cands[0].date === best.date && jpLabel.length && jpLabel.every(n => JP_LICENSEE.test(n))) {
+    const t0 = day(best.date);
+    const home = cands.find(c => c.country && c.country !== 'JP' && c.date && day(c.date) >= t0 && day(c.date) - t0 < 365 * 864e5);
     if (home) {
       const h = await ws(`release/${home.id}`, REL_INC);
       if ((h['label-info'] || []).some(l => l.label)) best = {...best, 'label-info': h['label-info']};
@@ -126,6 +132,9 @@ async function pickRelease(rgid) {
   }
   return best;
 }
+
+let labelFix = null;
+const LABEL_FIX = () => labelFix ||= Object.fromEntries(Object.entries(readJson(path.join(MB, 'labels.json'), {})).filter(([k]) => !k.startsWith('#')).map(([k, v]) => [k, v[0]]));
 
 async function addAlbum(rgid, albums) {
   if (albums.includes(rgid) || notJazz().has(rgid)) return false;
@@ -357,7 +366,9 @@ async function build() {
     // レーベル: 手入力にあるレーベル名（表記もそちらに合わせる）> レーベルコードのあるもの > 最初のもの
     const labs = (r['label-info'] || []).map(l => l.label).filter(Boolean);
     const known = labs.map(l => handLabels[norm(l.name)]).find(Boolean);
-    const label = clean(known || (labs.find(l => l['label-code']) || labs[0] || {name: ''}).name);
+    // mb/labels.json（手で直したレーベル。MusicBrainz の盤の情報では正しく選べない作品用）が最優先
+    const fix = LABEL_FIX()[rgid];
+    const label = clean(fix ? handLabels[norm(fix)] || fix : known || (labs.find(l => l['label-code']) || labs[0] || {name: ''}).name);
 
     // 手入力の作品と同じなら、手入力を優先して飛ばす（id の対応だけ記録）
     const hand = D.records.find(h => norm(h[1]) === norm(title) && Math.abs(h[2] - year) <= 1);
@@ -540,7 +551,7 @@ function candidates(min, maxlead) {
 }
 
 // tools/mbdump.js（ダンプからの取り込み）と同じ判定・置き場所を使うため
-module.exports = {roleOf, cacheFile, REL_INC, SKIP_TYPES, MB, CACHE, ALBUMS, IDS, NOTJAZZ, isClassical, isClassicalRg, CLASSICAL_TITLE};
+module.exports = {pickRelease, roleOf, cacheFile, REL_INC, SKIP_TYPES, MB, CACHE, ALBUMS, IDS, NOTJAZZ, isClassical, isClassicalRg, CLASSICAL_TITLE};
 
 // ---- 入口 ----
 if (require.main === module) (async () => {
