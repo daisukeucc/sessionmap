@@ -245,11 +245,13 @@ const SHOPS = [
   // Apple Music に無いレアな作品も聴けることがあるので、「Listen」の段に YouTube の検索結果へのリンクも出す（作品があるかは確かめない）
   ['youtube', 'Search on YouTube', 'all', q => `https://www.youtube.com/results?search_query=${q}`]
 ];
+// 「Listen」の段に縦に並べる再生系のボタン
+const PLAY = new Set(['apple', 'youtube']);
 const shopLinks = r => {
   const q = encodeURIComponent(`${leaderNames(r)} ${r.title}`);
   // 試聴できる Apple Music は「Listen」の段に目立つボタンで、販売サイトは「Buy」の段に並べる
-  const a = ([k, name, g, u]) => `<a href="${esc(k === 'apple' && COVERS[r.id]?.k === 'it' ? COVERS[r.id].l.replace('/us/', g === 'jp' ? '/jp/' : '/us/') : u(q))}" data-shop="${k}" data-region="${g}" data-r="${esc(r.id)}"${k === 'apple' ? ' class="play"' : ''} target="_blank" rel="noopener nofollow"${g === 'jp' ? ' hidden' : ''}>${k === 'apple' ? '<svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path d="M0 0v12l10-6z" fill="currentColor"/></svg>' : ''}${k === 'apple' ? `<b>${esc(name)}</b>` : esc(name)}</a>`;
-  return `<div class="shop"><div class="btns" role="group" aria-label="${esc(L('listen'))}">${SHOPS.filter(x => x[0] === 'apple' || x[0] === 'youtube').map(a).join('')}</div><div class="btns" role="group" aria-label="${esc(L('buy'))}">${SHOPS.filter(x => x[0] !== 'apple' && x[0] !== 'youtube').map(a).join('')}</div></div>`;
+  const a = ([k, name, g, u]) => `<a href="${esc(k === 'apple' && COVERS[r.id]?.k === 'it' ? COVERS[r.id].l.replace('/us/', g === 'jp' ? '/jp/' : '/us/') : u(q))}" data-shop="${k}" data-region="${g}" data-r="${esc(r.id)}"${PLAY.has(k) ? ' class="play"' : ''} target="_blank" rel="noopener nofollow"${g === 'jp' ? ' hidden' : ''}>${PLAY.has(k) ? '<svg viewBox="0 0 10 12" width="10" height="12" aria-hidden="true"><path d="M0 0v12l10-6z" fill="currentColor"/></svg>' : ''}${PLAY.has(k) ? `<b>${esc(name)}</b>` : esc(name)}</a>`;
+  return `<div class="shop"><div class="btns listen" role="group" aria-label="${esc(L('listen'))}">${SHOPS.filter(x => PLAY.has(x[0])).map(a).join('')}</div><div class="btns" role="group" aria-label="${esc(L('buy'))}">${SHOPS.filter(x => !PLAY.has(x[0])).map(a).join('')}</div></div>`;
 };
 
 const mlink = id => hasPage(id) ? `<a href="${href(pA(id))}">${esc(M[id].name)}</a>` : `<span class="nolink">${esc(M[id].name)}</span>`;
