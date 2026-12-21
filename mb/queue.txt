@@ -5,22 +5,3 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-sideman 7f6f1530-6c20-4a1e-95b1-6c18d1c72f4a	Charles Davis（HOME 候補・参加作を全部）	all
-sideman d761ac5f-8457-4d94-8571-cebcf6691e97	Clifford Thornton（HOME 候補・参加作を全部）	all
-sideman 60d3fa1e-05eb-457c-ae11-9eee4bcf51b8	Terumasa Hino（HOME 候補・参加作を全部）	all
-sideman 04bbec22-7716-4371-b86e-d016bd3bf715	Masahiko Satoh（HOME 候補・参加作を全部）	all
-sideman 3c27fd75-2bed-46b1-96d0-54bbec36ae6c	Yoshio Suzuki（HOME 候補・参加作を全部）	all
-sideman 48f8ee0c-8770-41ff-b458-bfb236e4d808	Aki Takase（HOME 候補・参加作を全部）	all
-sideman 4d0594f6-6809-4b45-8df7-47c53b8542a5	Dave Burrell（HOME 候補・参加作を全部）	all
-sideman febcd333-6085-429b-9274-b6e8e5711729	Horace Tapscott（HOME 候補・参加作を全部）	all
-sideman e03a1f26-23b5-43b9-bb7b-0f3314049abc	Alphonse Mouzon（HOME 候補・参加作を全部）	all
-sideman 79128a2b-33e9-4800-9a5c-89dfcb218bbc	Carlos Ward（HOME 候補・参加作を全部）	all
-sideman 77de7e8d-cbc5-417a-975e-1d28c7ba6a60	Masahiko Togashi（HOME 候補・参加作を全部）	all
-sideman 8935ef74-e1ac-4683-858f-64ebc7808fad	Azar Lawrence（HOME 候補・参加作を全部）	all
-sideman cf594e51-031b-453b-85cf-95bfef2ecae0	Isao Suzuki（HOME 候補・参加作を全部）	all
-sideman b9d2be2a-1d31-4371-a2b6-3f69ebcd5386	Masaru Imada（HOME 候補・参加作を全部）	all
-sideman 7648be5c-2024-415e-8d49-e5f19ed514d1	Craig Harris（HOME 候補・参加作を全部）	all
-sideman 74061fae-e2c8-4fea-92b9-b03012cc81ef	Joe Chambers（HOME 候補・参加作を全部）	all
-sideman 5216d6d4-144f-481b-a38a-364d7e72e4e5	Masabumi Kikuchi（HOME 候補・参加作を全部）	all
-sideman e7ad39f8-fc9b-47bb-8810-072a274bcb2a	Baikida Carroll（HOME 候補・参加作を全部）	all
-sideman 55a95705-8d03-4478-b57c-de976206f3cf	Yosuke Yamashita（HOME 候補・参加作を全部）	all
