@@ -5,35 +5,6 @@
 #   label レーベルMBID<TAB>注記<TAB>年の範囲    そのレーベルの作品を古い順に（全部入るまで毎日続ける）
 #     4列目に jazz と書くと、ジャズの作品だけ取る（ブルースやフォークも多いレーベル用）
 # 扱い終わった行は自動で消える。空なら登場の多い人を自動で選ぶ
-4b1fbfac-7773-433e-a923-4861503d66f8	菊地成孔（リーダー作を全部）	all
-bd734f4a-1390-4060-bec0-fb1d5d2865cd	DATE COURSE PENTAGON ROYAL GARDEN（菊地成孔のバンド・全部）	all
-0f651544-665b-42b1-92cd-4228d1699575	Naruyoshi Kikuchi Dub Sextet（全部）	all
-a2375c86-697d-41ca-918f-e4a1d586b182	菊地成孔とペペ・トルメント・アスカラール（全部）	all
-ae39624c-8714-49f9-8b45-974a577a0689	Tipographica（菊地成孔が参加したバンド・全部）	all
-846e63e3-ce7b-441b-a600-f1660f11be00	Otomo Yoshihide’s New Jazz Ensemble（菊地成孔が参加したバンド・全部）	all
-sideman dfe8c9e1-10c0-49ab-a07a-5b4c60179611	Joe Zawinul（HOME 候補・参加作を全部）	all
-sideman fd64e185-9973-44d5-ad09-5d5562804292	Abdullah Ibrahim（HOME 候補・参加作を全部）	all
-sideman 018b4cb3-12fb-4cf5-8dd6-aaaf792489ad	Clifford Jordan（HOME 候補・参加作を全部）	all
-sideman cd98d00f-324f-4ca8-a7e0-05fe47e88aac	Billy Hart（HOME 候補・参加作を全部）	all
-sideman f86342be-eef7-445b-90c9-250bdf3f0b3b	Sam Rivers（HOME 候補・参加作を全部）	all
-sideman 0cd9e25c-1cb1-45e3-aba2-644705f6e4f4	Gary Peacock（HOME 候補・参加作を全部）	all
-sideman f80dfb12-9c9d-4227-8f56-4915baa0ff20	Takeo Moriyama（HOME 候補・参加作を全部）	all
-sideman e9bfd0ba-87c6-442e-b9a8-a9a1fc87990f	George Lewis（HOME 候補・参加作を全部）	all
-sideman b387f0cb-7ecb-4f3c-9ac1-7401053d3193	Joseph Jarman（HOME 候補・参加作を全部）	all
-sideman 52f469ef-3992-4b0f-9560-c9982d98c146	Roswell Rudd（HOME 候補・参加作を全部）	all
-sideman c6f9002d-d061-4dee-9a35-a3a72a77ae22	Wilber Morris（HOME 候補・参加作を全部）	all
-sideman 34592934-2a0f-4ea0-a220-f404af3617b8	Masayuki Takayanagi（HOME 候補・参加作を全部）	all
-sideman 77493da4-d25b-4fa9-8ab7-bd73faf1c20e	Andy Bey（HOME 候補・参加作を全部）	all
-sideman 85e008fe-58cc-4b40-8654-d4c9069e13c3	Dewey Redman（HOME 候補・参加作を全部）	all
-sideman 1936de45-d7f0-441a-b9b9-45bedfbe2104	Cameron Brown（HOME 候補・参加作を全部）	all
-sideman a16849a0-9329-4115-ba87-32ae7dcefca9	Marion Brown（HOME 候補・参加作を全部）	all
-sideman a569ac3b-f21b-4773-84a6-f180a2b2aaf0	Stanley Cowell（HOME 候補・参加作を全部）	all
-sideman 4e5f99db-d181-4317-9124-602b776f5306	Anthony Braxton（HOME 候補・参加作を全部）	all
-sideman 13fcced1-5246-43eb-85d1-ce57cf182114	Bob Stewart（HOME 候補・参加作を全部）	all
-sideman ae99f5cb-ff41-4541-96a1-843c8128d459	Chico Freeman（HOME 候補・参加作を全部）	all
-sideman f476c597-89be-44fd-ab65-ed27dbd3b951	Alan Silva（HOME 候補・参加作を全部）	all
-sideman d833ca14-1104-44b6-a90a-3b7d6ea5b139	Beaver Harris（HOME 候補・参加作を全部）	all
-sideman e264b101-b07e-4e45-9fbb-77a25c075821	Bobby Few（HOME 候補・参加作を全部）	all
 sideman 7f6f1530-6c20-4a1e-95b1-6c18d1c72f4a	Charles Davis（HOME 候補・参加作を全部）	all
 sideman d761ac5f-8457-4d94-8571-cebcf6691e97	Clifford Thornton（HOME 候補・参加作を全部）	all
 sideman 60d3fa1e-05eb-457c-ae11-9eee4bcf51b8	Terumasa Hino（HOME 候補・参加作を全部）	all
