@@ -108,13 +108,19 @@ const performers = rel => [...(rel.relations || []), ...rel.media.flatMap(m => (
 // 海外の作品を日本で出していたレーベル（日本盤のレーベルがこれなら、本国の盤のレーベルに置き換える）。
 // DIW のような日本で最初に作品を出すレーベルや、日本盤でも本国のレーベル名（Impulse! など）が載っている盤はそのまま
 const JP_LICENSEE = /東芝|toshiba|emi music japan|victor|ビクター|cbs\/sony|sony records|sony music|epic\/sony|^king|キング|nippon columbia|日本コロムビア|teichiku|テイチク|warner-pioneer|ワーナー|polydor|ポリドール|polystar|universal|bmg|alfa|vap|pony canyon|ポニー|beat records|eastworld|avex|tokuma|徳間|phonogram|フォノグラム/i;
+// 非正規盤（放送やライブの無断録音・著作権切れの寄せ集め）を出しているレーベル。作品のいちばん早い公式盤のレーベルが
+// すべてこれに当たれば、取り込まない・公開しない（本来のレーベルの盤があって、後からこれらが再発しただけの作品はそのまま）
+const UNOFFICIAL = /^(jazz door|west wind( jazz)?|jazz hour|lone hill jazz|gambit( records)?|essential jazz classics|phono|real gone jazz|jazz images|american jazz classics|poll winners records|solar records|jazz factory|hi hat|laserlight( digital| jazz)?|lrc( ltd\.?)?|moon records|enlightenment|jazz lips|giants of jazz|i giganti del jazz|armando curcio editore|unique jazz|bandstand|joker)$/i;
+const labelNames = r => (r && r['label-info'] || []).map(l => l.label && l.label.name).filter(Boolean);
+const isUnofficial = r => { const n = r && r.firstLabels || []; return n.length > 0 && n.every(x => UNOFFICIAL.test(x)); };
 async function pickRelease(rgid) {
   const list = (await ws('release', `release-group=${rgid}&limit=100&inc=media`)).releases;
   const cands = list.filter(r => (r.status || 'Official') === 'Official').sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
   let best = null;
+  let first = null;
   for (const c of cands.slice(0, 3)) {
     const r = await ws(`release/${c.id}`, REL_INC);
-    if (!best) best = r;
+    if (!best) best = first = r;
     if (performers(r)) { best = r; break; }
   }
   // 日本盤は本国の盤より数日〜数週間早く出ることが多い。いちばん早い盤が日本盤で、その後 1 年以内にほかの国の盤が出ていれば、
@@ -130,7 +136,7 @@ async function pickRelease(rgid) {
       if ((h['label-info'] || []).some(l => l.label)) best = {...best, 'label-info': h['label-info']};
     }
   }
-  return best;
+  return best && {...best, firstLabels: labelNames(first)};
 }
 
 let labelFix = null;
@@ -141,6 +147,7 @@ async function addAlbum(rgid, albums) {
   if (await isClassicalRg(rgid)) { console.log(`  （クラシックなので飛ばしました: ${rgid}）`); return false; }
   const r = await pickRelease(rgid);
   if (!r) { console.log(`  （公式盤が無いので飛ばしました: ${rgid}）`); return false; }
+  if (isUnofficial(r)) { console.log(`  （非正規盤のレーベルなので飛ばしました: ${r.title} / ${r.firstLabels.join(', ')}）`); return false; }
   // 演奏者の記載が無い作品も記録はする（保留）。公開するのは、毎月の Discogs の読み込みで共演者が見つかってから（build() を参照）
   albums.push(rgid);
   console.log(`  + ${r['release-group']['first-release-date'] || r.date || '????'} ${r.title}${performers(r) ? '' : '（演奏者の記載なし。Discogs で共演者が見つかれば公開）'}`);
@@ -368,6 +375,7 @@ async function build() {
     const known = labs.map(l => handLabels[norm(l.name)]).find(Boolean);
     // mb/labels.json（手で直したレーベル。MusicBrainz の盤の情報では正しく選べない作品用）が最優先
     const fix = LABEL_FIX()[rgid];
+    if (!fix && isUnofficial(r)) continue; // 非正規盤のレーベルの作品は公開しない（UNOFFICIAL。前に取り込んだ作品もここで外れる）
     const label = clean(fix ? handLabels[norm(fix)] || fix : known || (labs.find(l => l['label-code']) || labs[0] || {name: ''}).name);
 
     // 手入力の作品と同じなら、手入力を優先して飛ばす（id の対応だけ記録）
@@ -551,7 +559,7 @@ function candidates(min, maxlead) {
 }
 
 // tools/mbdump.js（ダンプからの取り込み）と同じ判定・置き場所を使うため
-module.exports = {pickRelease, roleOf, cacheFile, REL_INC, SKIP_TYPES, MB, CACHE, ALBUMS, IDS, NOTJAZZ, isClassical, isClassicalRg, CLASSICAL_TITLE};
+module.exports = {pickRelease, isUnofficial, roleOf, cacheFile, REL_INC, SKIP_TYPES, MB, CACHE, ALBUMS, IDS, NOTJAZZ, isClassical, isClassicalRg, CLASSICAL_TITLE};
 
 // ---- 入口 ----
 if (require.main === module) (async () => {
