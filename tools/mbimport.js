@@ -136,7 +136,13 @@ async function pickRelease(rgid) {
       if ((h['label-info'] || []).some(l => l.label)) best = {...best, 'label-info': h['label-info']};
     }
   }
-  return best && {...best, firstLabels: labelNames(first)};
+  // ダンプからの取り込み（tools/mbdump.js）は盤の一覧に演奏者の記載がある盤 1 枚だけを残すので、それが作品の初出より後の盤なら、
+  // いちばん早い盤のレーベルは分からない（例: Satchmo Plays King Oliver は 1960 年の Audio Fidelity 盤が見えず 1982 年の I Giganti 盤だけになる）。
+  // そのときは非正規盤かどうかを決めない（firstLabels を空にする）
+  const onlyDump = list.length === 1 && !list[0].title;
+  const fd = (best && best['release-group'] || {})['first-release-date'] || '';
+  const later = onlyDump && first && first.date && fd && first.date.slice(0, 4) > fd.slice(0, 4);
+  return best && {...best, firstLabels: later ? [] : labelNames(first)};
 }
 
 let labelFix = null;
