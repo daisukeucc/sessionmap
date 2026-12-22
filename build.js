@@ -598,14 +598,16 @@ const songBody = key => {
 const indexBody = () => {
   // 並べ替えは記号（‘Doc’ などの引用符）とアクセントを無視して、頭文字ごとにまとまるようにする
   const sk = n => n.normalize('NFD').replace(/[^\p{L}\p{N} ]/gu, '').trim();
-  const ms = Object.values(M).filter(m => hasPage(m.id)).sort((a, b) => sk(a.name).localeCompare(sk(b.name), 'en', {sensitivity: 'base'}));
+  // ミュージシャンとグループは A–Z の後に、数字や日本語などで始まるもの（A–Z の「#」）を並べる
+  // 分解しても A–Z にならない文字（Ł・Ø など）は、近いローマ字に寄せてから頭文字を決める（Łukasz は L、Øyvind は O）
+  const fold = n => n.normalize('NFD').replace(/[Łł]/g, 'L').replace(/[Øø]/g, 'O').replace(/[Ææ]/g, 'A').replace(/[Œœ]/g, 'O').replace(/[ĐđÐð]/g, 'D').replace(/[Þþ]/g, 'T').replace(/ß/g, 's');
+  const notAz = n => !/^[A-Za-z]/.test(fold(n).replace(/[^A-Za-z0-9]/g, ''));
+  const ms = Object.values(M).filter(m => hasPage(m.id)).sort((a, b) => notAz(a.name) - notAz(b.name) || sk(a.name).localeCompare(sk(b.name), 'en', {sensitivity: 'base'}));
   const rs = Object.values(R).sort((a, b) => yk(a.year) - yk(b.year) || a.title.localeCompare(b.title));
-  // グループは A–Z の後に、数字や記号で始まるもの（A–Z の絞り込みの「#」）を並べる
-  const notAz = n => !/^[A-Za-z]/.test(n.normalize('NFD').replace(/[^A-Za-z0-9]/g, ''));
   const gs = Object.values(G).sort((a, b) => notAz(a.name) - notAz(b.name) || a.name.localeCompare(b.name));
   const ss = Object.values(S).filter(s => hasSongPage(s.key)).sort((a, b) => songRecs(b.key).length - songRecs(a.key).length || a.title.localeCompare(b.title));
   const item = (p, name, sub, id) => `<a href="${href(p)}"${id ? ` id="${id}"` : ''}><b>${esc(name)}</b><small>${esc(sub)}</small></a>`;
-  const ini = n => { const c = n.normalize('NFD').replace(/[^A-Za-z0-9]/g, '')[0]; return c && /[A-Za-z]/.test(c) ? c.toUpperCase() : '#'; };
+  const ini = n => { const c = fold(n).replace(/[^A-Za-z0-9]/g, '')[0]; return c && /[A-Za-z]/.test(c) ? c.toUpperCase() : '#'; };
   // A–Z の絞り込み（レーベル・グループ・曲・アルバム）: 並び順はそのままで、押した頭文字の項目だけを出す（app.js）
   const azf = names => { const cs = [...new Set(names.map(ini))].sort((x, y) => (x === '#') - (y === '#') || x.localeCompare(y)); return `<nav class="az" aria-label="A–Z" data-azf><button type="button" class="on" data-az="">All</button>${cs.map(c => `<button type="button" data-az="${c}">${c}</button>`).join('')}</nav>`; };
   const azi = (html, name) => html.replace('<a ', `<a data-i="${ini(name)}" `);
