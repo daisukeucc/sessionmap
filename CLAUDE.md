@@ -52,4 +52,3 @@
 - Cloudflare のボット対策（2026-12-26 にカスタムルールを追加）の効き目。持ち主に Cloudflare の Security rules の Events と、Web Analytics の国別の数を見てもらう
 - 2027-01-06 の Discogs 月次の自動実行のあと、保留だった作品（日本のジャズなど）が公開されたか。残りは手で共演者を入れることを提案する
 - ECM の作品の残りを調べるのは、HOME 候補のミュージシャンの取り込みが進んでから
-- まだ確かめていない: 一覧（list.html）でグループとミュージシャンの「#」が最後に並ぶか。Clark Terry Big Band と Eddie Gomez『Discovery』の年が 0 になる件
