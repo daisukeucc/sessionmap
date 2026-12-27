@@ -317,6 +317,13 @@ async function addSideman(mbid, max, albums) {
 // 名前がラテン文字でない人（例: 日野皓正）は、並べ替え用の名前（Hino, Terumasa）から英語表記を作る
 const latinName = a => /[a-z]/i.test(a.name) || !/[a-z]/i.test(a['sort-name'] || '') ? a.name : a['sort-name'].split(/,\s*/).reverse().join(' ');
 
+// 今の data.mb.js の中身。盤や人の情報が取れなかったときに、前回の内容をそのまま使うため
+function prevData() {
+  const DB = {musicians: {}, groups: {}, wiki: {}, records: [], tracks: {}};
+  if (fs.existsSync(OUT)) new Function('window', fs.readFileSync(OUT, 'utf8'))({DB});
+  return DB;
+}
+
 // ---- data.mb.js の生成（キャッシュだけを使う）----
 let lastMissingFlags = [];
 async function build() {
@@ -340,6 +347,8 @@ async function build() {
   // MusicBrainz に演奏者の記載が無い作品: 作品 ID → [[リーダー名...], タイトル, 年, 公開したら 1]（mb/nocredit.json）。
   // tools/discogs.js はここにある作品（公開済みも含む。毎月作り直すため）の共演者を Discogs から集める
   const pending = {};
+  const prev = prevData(), prevRec = new Map(prev.records.map(r => [r[0], r])), prevPending = readJson(path.join(MB, 'nocredit.json'), {});
+  let kept = 0, waiting = 0; // 盤の情報が取れず、前回のまま出した作品・次回に回した作品の数
   const deferred = []; // Discogs の共演者で公開する作品（ミュージシャンの名前がそろってから最後に処理）
   const flagOk = c => fs.existsSync(path.join(ROOT, 'flags', c.toLowerCase() + '.svg'));
   const handByName = {};
@@ -371,8 +380,29 @@ async function build() {
   };
 
   // 参加者の情報（国籍・Wikipedia）を集めるため、artist の詳細はここで取得（キャッシュ済みなら通信なし）
+  // 盤の情報が取れない作品（混雑・時間切れなど）があっても全体を止めない。前回公開した作品は前回の内容のまま出し、
+  // まだ公開していない作品は mb/albums.json に残して次回また取りにいく
+  const keepPrev = (rgid, why) => {
+    const rid = ids.albums[rgid], old = prevRec.get(rid);
+    if (kept + waiting < 10) console.log(`  （${why}。${old ? `前回の内容のまま出します: ${old[1]}` : `次回に回します: ${rgid}`}）`);
+    if (prevPending[rid]) pending[rid] = prevPending[rid];
+    if (!old) { waiting++; return; }
+    kept++;
+    const lead = old[4].split(','), ppl = old[5].split(';').filter(Boolean).map(x => { const i = x.indexOf(':'); return [x.slice(0, i), x.slice(i + 1).split(', ').filter(Boolean)]; });
+    for (const gid of lead) {
+      if (!prev.groups[gid] || D.groups && D.groups[gid]) continue;
+      const g = out.groups[gid] ||= {name: prev.groups[gid][0], mem: new Map()};
+      const here = new Set(ppl.map(x => x[0]));
+      for (const x of prev.groups[gid][1].split(';').filter(Boolean)) { const [pid, k] = x.split(':'); if (here.has(pid) && !g.mem.has(pid)) g.mem.set(pid, k); }
+    }
+    for (const [id, ks] of ppl) { const t = roles[id] ||= new Map(); for (const k of ks) t.set(k, (t.get(k) || 0) + 1); }
+    out.records.push(old);
+    out.tracks[rid] = prev.tracks[rid] || [];
+  };
   for (const rgid of albums) {
-    const r = await pickRelease(rgid);
+    let r, why = '公式盤が見つかりません';
+    try { r = await pickRelease(rgid); } catch (e) { why = e.message; }
+    if (!r) { keepPrev(rgid, why); continue; }
     const rg = r['release-group'];
     const year = +(rg['first-release-date'] || r.date || '0').slice(0, 4);
     const title = clean(rg.title);
@@ -435,6 +465,8 @@ async function build() {
     }));
   }
 
+  if (kept + waiting) console.log(`盤の情報が取れなかった作品: 前回の内容のまま ${kept}、次回に回す ${waiting}`);
+
   // Discogs の共演者で公開する作品。名前でこのサイトの人につなぐ（Discogs の ID ごとに mb/ids.json の discogs に記録して次回も同じ人に）
   ids.discogs ||= {};
   const byName = new Map();
@@ -484,10 +516,24 @@ async function build() {
   const newPeople = Object.entries(ids.artists).filter(([, id]) => !D.musicians[id] && roles[id]);
   const wikidata = {};
   // 混雑などで取れない人がいても全体を止めない（取り込み済みの情報で名前だけ出し、次回また取りにいく）
-  const fallback = mbid => ({name: info[mbid]?.name || mbid, 'sort-name': info[mbid]?.name || '', country: info[mbid]?.country || '', relations: [], failed: true});
+  const fallback = mbid => {
+    const old = prev.musicians[ids.artists[mbid]], name = info[mbid]?.name || old?.[0];
+    return {name: name || mbid, 'sort-name': name || '', country: info[mbid]?.country || old?.[2] || '', relations: [], failed: true};
+  };
+  let keptPeople = 0;
   for (const [mbid, id] of newPeople) {
     let a;
-    try { a = await ws(`artist/${mbid}`, 'inc=url-rels'); } catch (e) { console.log(`  （${e.message}。名前だけで続けます）`); a = fallback(mbid); }
+    try { a = await ws(`artist/${mbid}`, 'inc=url-rels'); } catch (e) {
+      // 前に載せた人なら、国籍・Wikipedia は前回のまま（担当だけ今回の集計にする）
+      const old = prev.musicians[id];
+      if (old) {
+        keptPeople++;
+        out.musicians[id] = [old[0], order(roles[id]).slice(0, 3).join(', '), ...old.slice(2)];
+        if (id in prev.wiki) out.wiki[id] = prev.wiki[id];
+        continue;
+      }
+      console.log(`  （${e.message}。名前だけで続けます）`); a = fallback(mbid);
+    }
     const cc = a.country && a.country !== 'XW' && a.country !== 'XE' ? a.country : '';
     if (cc && !flagOk(cc)) missingFlags.add(cc);
     const inst = order(roles[id]).slice(0, 3).join(', ');
@@ -500,6 +546,7 @@ async function build() {
     else if (wd) wikidata[wd.url.resource.split('/').pop()] = id;
     else out.wiki[id] = ''; // a.failed のときも同じ // 記事が見つからない人はリンクを出さない（同名の別人へのリンクを避ける）
   }
+  if (keptPeople) console.log(`人の情報が取れず、前回の内容のまま出した人: ${keptPeople}`);
   const qids = Object.keys(wikidata);
   for (let i = 0; i < qids.length; i += 50) {
     const chunk = qids.slice(i, i + 50);

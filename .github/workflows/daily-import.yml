@@ -44,12 +44,30 @@ jobs:
         with:
           node-version-file: .node-version
 
+      # mb/cache は 12 万ファイルを超え、フォルダのままだと actions/cache が保存に失敗する（Maximum call stack size exceeded の警告だけで先へ進む）。
+      # 1 つのファイル（mb/cache.tar.zst）にまとめて保存する
       - name: Restore MusicBrainz cache
+        id: cache
+        uses: actions/cache/restore@v5
+        with:
+          path: mb/cache.tar.zst
+          key: mb-cachetar-${{ github.run_id }}
+          restore-keys: mb-cachetar-
+
+      # まとめたものがまだ無いときは、前の形（フォルダのまま）のキャッシュを引き継ぐ
+      - name: Restore MusicBrainz cache (old format)
+        if: steps.cache.outputs.cache-matched-key == ''
         uses: actions/cache/restore@v5
         with:
           path: mb/cache
           key: mb-cache-${{ github.run_id }}
           restore-keys: mb-cache-
+
+      - name: Unpack MusicBrainz cache
+        run: |
+          if [ -f mb/cache.tar.zst ]; then tar --zstd -xf mb/cache.tar.zst -C mb; rm mb/cache.tar.zst; fi
+          mkdir -p mb/cache
+          echo "キャッシュ: $(find mb/cache -type f | wc -l) ファイル"
 
       # mb/dump.json の条件に合う回（設定を変えたとき・前回から 28 日たったとき）は、API の代わりに
       # MusicBrainz のダンプからまとめて取り込む（tools/dumpimport.sh。1〜1.5 時間）
@@ -106,12 +124,18 @@ jobs:
           fi
           git push -q origin HEAD:main
 
+      - name: Pack MusicBrainz cache
+        if: always()
+        run: |
+          tar --zstd -cf mb/cache.tar.zst -C mb cache
+          echo "キャッシュ: $(find mb/cache -type f | wc -l) ファイル、$(du -h mb/cache.tar.zst | cut -f1)"
+
       - name: Save MusicBrainz cache
         if: always()
         uses: actions/cache/save@v5
         with:
-          path: mb/cache
-          key: mb-cache-${{ github.run_id }}
+          path: mb/cache.tar.zst
+          key: mb-cachetar-${{ github.run_id }}
 
   # 次の回を起動する（GITHUB_TOKEN からの workflow_dispatch は新しい実行を作れる）
   chain:
