@@ -21,7 +21,13 @@ for (const f of files) {
 console.log(`html files ${files.length}, broken links ${broken}, missing tags ${missing}, json-ld errors ${ldErr}`);
 console.log(`duplicate titles ${[...titles].filter(x => x[1] > 1).length}, duplicate descriptions ${[...descs].filter(x => x[1] > 1).length}`);
 console.log(`avg page ${(sizes.reduce((a, b) => a + b, 0) / sizes.length / 1024).toFixed(1)} KB, max ${(Math.max(...sizes) / 1024).toFixed(1)} KB`);
-const sm = fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8'); console.log('sitemap urls', (sm.match(/<loc>/g) || []).length);
+// sitemap.xml は目次（サイトマップインデックス）。中身は sitemap-N.xml に分かれている（1 ファイル 5 万件まで）
+const smFiles = fs.readdirSync(dir).filter(n => /^sitemap-\d+\.xml$/.test(n));
+const smCounts = smFiles.map(n => (fs.readFileSync(path.join(dir, n), 'utf8').match(/<loc>/g) || []).length);
+const smIndex = (fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8').match(/<sitemap>/g) || []).length;
+console.log('sitemap urls', smCounts.reduce((a, b) => a + b, 0), `(${smFiles.length} files, index ${smIndex})`);
+const smBad = smIndex !== smFiles.length || smCounts.some(c => c > 50000);
+if (smBad) console.log('BAD SITEMAP');
 // 自動取り込み（GitHub Actions）ではこの終了コードで公開を止める
 const dupTitles = [...titles].filter(x => x[1] > 1).length;
-if (broken || missing || ldErr || dupTitles) { console.log('NG: 公開しないでください'); process.exit(1); }
+if (broken || missing || ldErr || dupTitles || smBad) { console.log('NG: 公開しないでください'); process.exit(1); }

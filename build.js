@@ -834,7 +834,13 @@ fs.writeFileSync(path.join(OUT, 'assets', 'covers-meta.js'), `window.COVER_META=
 const uniqPaths = [...new Set(written)];
 // 更新日（lastmod）は書かない。ビルドのたびに全ページが「今日」になり、あてにならない日付だと Google に判断されるため
 const urls = uniqPaths.map(p => `  <url><loc>${esc(abs(p))}</loc></url>`);
-fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+// 1 ファイルの上限は 5 万件。余裕をみて 2 万 5 千件ずつ sitemap-N.xml に分け、sitemap.xml はそれらの目次（サイトマップインデックス）にする
+const SM_SIZE = 25000, smFiles = [];
+for (let i = 0; i < urls.length; i += SM_SIZE) {
+  const name = `sitemap-${smFiles.length + 1}.xml`; smFiles.push(name);
+  fs.writeFileSync(path.join(OUT, name), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.slice(i, i + SM_SIZE).join('\n')}\n</urlset>\n`);
+}
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${smFiles.map(n => `  <sitemap><loc>${esc(abs(n))}</loc></sitemap>`).join('\n')}\n</sitemapindex>\n`);
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 
 // ---- X に手で投稿するための「今日の投稿」ページ（/post）----
